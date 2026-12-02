@@ -1,0 +1,9 @@
+{
+  "state": "S0_baseline",
+  "samples": 100,
+  "median_ms": 0.5855,
+  "mean_ms": 0.6405,
+  "p95_ms": 0.9649,
+  "min_ms": 0.5176,
+  "max_ms": 1.3633
+}

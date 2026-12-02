@@ -1,0 +1,29 @@
+GroupAggregate  (cost=21.76..21.80 rows=2 width=78) (actual time=0.035..0.035 rows=1 loops=1)
+  Group Key: hh.tenhang
+  Buffers: shared hit=13
+  ->  Sort  (cost=21.76..21.76 rows=2 width=51) (actual time=0.029..0.030 rows=5 loops=1)
+        Sort Key: hh.tenhang
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=13
+        ->  Nested Loop Left Join  (cost=4.85..21.75 rows=2 width=51) (actual time=0.020..0.024 rows=5 loops=1)
+              Buffers: shared hit=13
+              ->  Nested Loop  (cost=0.42..9.50 rows=1 width=38) (actual time=0.011..0.012 rows=1 loops=1)
+                    Join Filter: ((hh.mahang)::text = (hv.mahang)::text)
+                    Rows Removed by Join Filter: 2
+                    Buffers: shared hit=5
+                    ->  Index Scan using hoi_vien_pkey on hoi_vien hv  (cost=0.42..8.44 rows=1 width=37) (actual time=0.006..0.006 rows=1 loops=1)
+                          Index Cond: ((mahoivien)::text = 'HV17603'::text)
+                          Buffers: shared hit=4
+                    ->  Seq Scan on hang_hoi_vien hh  (cost=0.00..1.03 rows=3 width=14) (actual time=0.003..0.003 rows=3 loops=1)
+                          Buffers: shared hit=1
+              ->  Bitmap Heap Scan on hoa_don hd  (cost=4.43..12.23 rows=2 width=21) (actual time=0.007..0.010 rows=5 loops=1)
+                    Recheck Cond: (((mahoivien)::text = 'HV17603'::text) AND ((trangthai)::text = 'Đã thanh toán'::text))
+                    Heap Blocks: exact=5
+                    Buffers: shared hit=8
+                    ->  Bitmap Index Scan on idx_hd_hoivien_paid  (cost=0.00..4.43 rows=2 width=0) (actual time=0.005..0.005 rows=5 loops=1)
+                          Index Cond: ((mahoivien)::text = 'HV17603'::text)
+                          Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=7
+Planning Time: 0.192 ms
+Execution Time: 0.059 ms

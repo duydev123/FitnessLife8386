@@ -1,0 +1,72 @@
+{
+  "partition_safety": {
+    "global_id_parity": {
+      "check_in_count": 350000,
+      "global_id_count": 350000,
+      "missing_in_global_id": 0,
+      "extra_in_global_id": 0,
+      "status": "PASS"
+    },
+    "update_macheckin": {
+      "old_in_gid": 0,
+      "new_in_gid": 1,
+      "status": "PASS"
+    },
+    "delete_and_reinsert": {
+      "gid_after_delete": 0,
+      "status": "PASS"
+    },
+    "direct_partition_insert_dup": {
+      "status": "PASS",
+      "sqlstate": "23505"
+    },
+    "future_partition_and_default": {
+      "part_msg": "Created partition check_in_2027_04 [2027-04-01, 2027-05-01)",
+      "oor_in_default": 1,
+      "status": "PASS"
+    },
+    "fk_and_check_preserved": {
+      "fk_23503": true,
+      "check_23514": true,
+      "status": "PASS"
+    },
+    "truncate_parent_sync": {
+      "gid_after_truncate": 0,
+      "status": "PASS"
+    },
+    "detach_and_drop_sync": {
+      "detach_msg": "Detached check_in_2026_12 and removed 5976 global IDs",
+      "gid_after_detach": 0,
+      "drop_msg": "Dropped check_in_2026_12 and removed 5976 global IDs",
+      "gid_after_drop": 0,
+      "status": "PASS"
+    }
+  },
+  "materialized_view_lifecycle": {
+    "before_mv": 1896266250.0,
+    "stale_before_refresh": true,
+    "after_insert_refresh_mv": 1897266250.0,
+    "delta_after_insert": 1000000.0,
+    "after_cancel_refresh_mv": 1896266250.0,
+    "refresh_concurrently_ms": 147.116,
+    "status": "PASS"
+  },
+  "delete_checkin_latency": {
+    "S0_baseline": {
+      "median_ms": 0.214,
+      "mean_ms": 0.288
+    },
+    "S1_index": {
+      "median_ms": 0.228,
+      "mean_ms": 0.298
+    },
+    "S2_partition": {
+      "median_ms": 1.888,
+      "mean_ms": 3.12
+    },
+    "S3_summary": {
+      "median_ms": 1.799,
+      "mean_ms": 2.839
+    }
+  }
+}

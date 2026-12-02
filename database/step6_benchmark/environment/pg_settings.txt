@@ -1,0 +1,67 @@
+﻿                          version                           
+------------------------------------------------------------
+ PostgreSQL 16.4, compiled by Visual C++ build 1940, 64-bit
+(1 row)
+
+ shared_buffers 
+----------------
+ 128MB
+(1 row)
+
+ work_mem 
+----------
+ 4MB
+(1 row)
+
+ effective_cache_size 
+----------------------
+ 4GB
+(1 row)
+
+ max_connections 
+-----------------
+ 100
+(1 row)
+
+ random_page_cost 
+------------------
+ 4
+(1 row)
+
+ effective_io_concurrency 
+--------------------------
+ 0
+(1 row)
+
+ jit 
+-----
+ on
+(1 row)
+
+ max_parallel_workers_per_gather 
+---------------------------------
+ 2
+(1 row)
+
+ track_io_timing 
+-----------------
+ on
+(1 row)
+
+
+
+Caption        : Microsoft Windows 11 Home Single Language
+Version        : 10.0.26200
+OSArchitecture : 64-bit
+
+
+
+
+
+Name                      : 13th Gen Intel(R) Core(TM) i5-13420H
+NumberOfCores             : 8
+NumberOfLogicalProcessors : 12
+
+
+
+Total RAM (GB): 15.71

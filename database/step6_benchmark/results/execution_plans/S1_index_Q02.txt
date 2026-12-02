@@ -1,0 +1,4 @@
+Function Scan on fn_hoang_thuc_hien_checkin  (cost=0.25..10.25 rows=1000 width=65) (actual time=0.157..0.158 rows=1 loops=1)
+  Buffers: shared hit=27
+Planning Time: 0.016 ms
+Execution Time: 0.165 ms

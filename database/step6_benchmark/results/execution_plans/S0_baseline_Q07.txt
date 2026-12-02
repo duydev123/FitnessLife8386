@@ -1,0 +1,24 @@
+Sort  (cost=3056.83..3057.55 rows=288 width=70) (actual time=20.543..20.545 rows=24 loops=1)
+  Sort Key: (sum(hd.thanhtien)) DESC, hd.machinhanh
+  Sort Method: quicksort  Memory: 26kB
+  Buffers: shared hit=1281
+  ->  HashAggregate  (cost=3041.46..3045.06 rows=288 width=70) (actual time=20.525..20.532 rows=24 loops=1)
+        Group Key: hd.machinhanh, cn.tenchinhanh, hd.kenhlap
+        Batches: 1  Memory Usage: 45kB
+        Buffers: shared hit=1281
+        ->  Hash Join  (cost=1.27..2760.98 rows=22439 width=35) (actual time=0.016..13.822 rows=22200 loops=1)
+              Hash Cond: ((hd.machinhanh)::text = (cn.machinhanh)::text)
+              Buffers: shared hit=1281
+              ->  Seq Scan on hoa_don hd  (cost=0.00..2680.00 rows=22439 width=17) (actual time=0.006..10.135 rows=22200 loops=1)
+                    Filter: ((ngaylap >= '2026-10-01 00:00:00'::timestamp without time zone) AND (ngaylap < '2027-01-01 00:00:00'::timestamp without time zone) AND ((trangthai)::text = 'Đã thanh toán'::text))
+                    Rows Removed by Filter: 57800
+                    Buffers: shared hit=1280
+              ->  Hash  (cost=1.12..1.12 rows=12 width=23) (actual time=0.007..0.007 rows=12 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                    Buffers: shared hit=1
+                    ->  Seq Scan on chi_nhanh cn  (cost=0.00..1.12 rows=12 width=23) (actual time=0.003..0.004 rows=12 loops=1)
+                          Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=11
+Planning Time: 0.164 ms
+Execution Time: 20.574 ms

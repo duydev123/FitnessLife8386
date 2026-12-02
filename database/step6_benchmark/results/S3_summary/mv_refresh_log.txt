@@ -1,0 +1,6 @@
+﻿Timing is on.
+REFRESH MATERIALIZED VIEW
+Time: 693,308 ms
+REFRESH MATERIALIZED VIEW
+Time: 129,098 ms
+Timing is off.

@@ -1,0 +1,46 @@
+Sort  (cost=7652.28..7652.31 rows=12 width=67) (actual time=27.614..29.901 rows=12 loops=1)
+  Sort Key: (round((((count(DISTINCT ci.mahoivien))::numeric / (sc.succhuatoida)::numeric) * '100'::numeric), 2)) DESC, cn.machinhanh
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=4034
+  ->  GroupAggregate  (cost=1556.41..7652.06 rows=12 width=67) (actual time=26.925..29.891 rows=12 loops=1)
+        Group Key: cn.machinhanh, sc.succhuatoida
+        Buffers: shared hit=4034
+        ->  Incremental Sort  (cost=1556.41..7650.29 rows=200 width=35) (actual time=26.820..29.823 rows=397 loops=1)
+              Sort Key: cn.machinhanh, sc.succhuatoida, ci.mahoivien
+              Presorted Key: cn.machinhanh
+              Full-sort Groups: 8  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+              Pre-sorted Groups: 6  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+              Buffers: shared hit=4034
+              ->  Nested Loop Left Join  (cost=1002.67..7643.49 rows=200 width=35) (actual time=1.591..29.434 rows=397 loops=1)
+                    Join Filter: ((ci.machinhanh)::text = (cn.machinhanh)::text)
+                    Rows Removed by Join Filter: 4367
+                    Buffers: shared hit=4034
+                    ->  Merge Join  (cost=2.67..2.91 rows=12 width=27) (actual time=0.021..0.030 rows=12 loops=1)
+                          Merge Cond: ((cn.machinhanh)::text = (sc.machinhanh)::text)
+                          Buffers: shared hit=2
+                          ->  Sort  (cost=1.34..1.37 rows=12 width=23) (actual time=0.012..0.014 rows=12 loops=1)
+                                Sort Key: cn.machinhanh
+                                Sort Method: quicksort  Memory: 25kB
+                                Buffers: shared hit=1
+                                ->  Seq Scan on chi_nhanh cn  (cost=0.00..1.12 rows=12 width=23) (actual time=0.006..0.007 rows=12 loops=1)
+                                      Buffers: shared hit=1
+                          ->  Sort  (cost=1.34..1.37 rows=12 width=9) (actual time=0.007..0.008 rows=12 loops=1)
+                                Sort Key: sc.machinhanh
+                                Sort Method: quicksort  Memory: 25kB
+                                Buffers: shared hit=1
+                                ->  Seq Scan on hoang_temp_suc_chua_chi_nhanh sc  (cost=0.00..1.12 rows=12 width=9) (actual time=0.003..0.004 rows=12 loops=1)
+                                      Buffers: shared hit=1
+                    ->  Materialize  (cost=1000.00..7605.08 rows=200 width=13) (actual time=0.062..2.422 rows=397 loops=12)
+                          Buffers: shared hit=4032
+                          ->  Gather  (cost=1000.00..7604.08 rows=200 width=13) (actual time=0.738..28.800 rows=397 loops=1)
+                                Workers Planned: 2
+                                Workers Launched: 2
+                                Buffers: shared hit=4032
+                                ->  Parallel Seq Scan on check_in ci  (cost=0.00..6584.08 rows=83 width=13) (actual time=0.145..8.134 rows=132 loops=3)
+                                      Filter: ((thoigianvao >= '2026-11-15 00:00:00'::timestamp without time zone) AND (thoigianvao <= '2026-11-15 18:00:00'::timestamp without time zone) AND ((thoigianra IS NULL) OR (thoigianra > '2026-11-15 18:00:00'::timestamp without time zone)))
+                                      Rows Removed by Filter: 116534
+                                      Buffers: shared hit=4032
+Planning:
+  Buffers: shared hit=15
+Planning Time: 0.231 ms
+Execution Time: 29.973 ms

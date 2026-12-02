@@ -1,0 +1,19 @@
+Sort  (cost=16.91..17.02 rows=43 width=70) (actual time=0.056..0.058 rows=24 loops=1)
+  Sort Key: (sum(doanhthuthucthu)) DESC, machinhanh
+  Sort Method: quicksort  Memory: 26kB
+  Buffers: shared hit=4
+  ->  HashAggregate  (cost=14.99..15.75 rows=43 width=70) (actual time=0.042..0.048 rows=24 loops=1)
+        Group Key: machinhanh, tenchinhanh, kenhlap
+        Batches: 1  Memory Usage: 48kB
+        Buffers: shared hit=4
+        ->  Bitmap Heap Scan on mv_doanh_thu_thang_chinhanh  (cost=5.01..14.09 rows=72 width=46) (actual time=0.010..0.013 rows=72 loops=1)
+              Recheck Cond: ((thang >= '2026-10-01'::date) AND (thang < '2027-01-01'::date))
+              Heap Blocks: exact=2
+              Buffers: shared hit=4
+              ->  Bitmap Index Scan on idx_mv_dt_thang_cn_kenh  (cost=0.00..5.00 rows=72 width=0) (actual time=0.006..0.006 rows=72 loops=1)
+                    Index Cond: ((thang >= '2026-10-01'::date) AND (thang < '2027-01-01'::date))
+                    Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=2
+Planning Time: 0.078 ms
+Execution Time: 0.080 ms

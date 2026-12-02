@@ -1,0 +1,49 @@
+Limit  (cost=67.51..67.53 rows=9 width=69) (actual time=0.078..0.080 rows=10 loops=1)
+  Buffers: shared hit=30
+  ->  Sort  (cost=67.51..67.53 rows=9 width=69) (actual time=0.077..0.079 rows=10 loops=1)
+        Sort Key: ci.thoigianvao DESC
+        Sort Method: quicksort  Memory: 26kB
+        Buffers: shared hit=30
+        ->  Hash Join  (cost=1.56..67.37 rows=9 width=69) (actual time=0.048..0.072 rows=10 loops=1)
+              Hash Cond: ((ci.machinhanh)::text = (cn.machinhanh)::text)
+              Buffers: shared hit=30
+              ->  Append  (cost=0.29..66.06 rows=9 width=51) (actual time=0.034..0.056 rows=10 loops=1)
+                    Buffers: shared hit=29
+                    ->  Index Scan using check_in_2026_06_mahoivien_thoigianvao_machinhanh_thoigianr_idx on check_in_2026_06 ci_1  (cost=0.29..8.31 rows=1 width=51) (actual time=0.007..0.007 rows=0 loops=1)
+                          Index Cond: (((mahoivien)::text = 'HV17603'::text) AND (thoigianvao >= '2026-06-01 00:00:00'::timestamp without time zone) AND (thoigianvao < '2026-12-03 00:00:00'::timestamp without time zone))
+                          Buffers: shared hit=2
+                    ->  Index Scan using check_in_2026_07_mahoivien_thoigianvao_machinhanh_thoigianr_idx on check_in_2026_07 ci_2  (cost=0.29..8.31 rows=1 width=51) (actual time=0.004..0.004 rows=0 loops=1)
+                          Index Cond: (((mahoivien)::text = 'HV17603'::text) AND (thoigianvao >= '2026-06-01 00:00:00'::timestamp without time zone) AND (thoigianvao < '2026-12-03 00:00:00'::timestamp without time zone))
+                          Buffers: shared hit=2
+                    ->  Index Scan using check_in_2026_08_mahoivien_thoigianvao_machinhanh_thoigianr_idx on check_in_2026_08 ci_3  (cost=0.41..8.43 rows=1 width=51) (actual time=0.005..0.005 rows=0 loops=1)
+                          Index Cond: (((mahoivien)::text = 'HV17603'::text) AND (thoigianvao >= '2026-06-01 00:00:00'::timestamp without time zone) AND (thoigianvao < '2026-12-03 00:00:00'::timestamp without time zone))
+                          Buffers: shared hit=3
+                    ->  Index Scan using check_in_2026_09_mahoivien_thoigianvao_machinhanh_thoigianr_idx on check_in_2026_09 ci_4  (cost=0.41..8.43 rows=1 width=51) (actual time=0.006..0.006 rows=0 loops=1)
+                          Index Cond: (((mahoivien)::text = 'HV17603'::text) AND (thoigianvao >= '2026-06-01 00:00:00'::timestamp without time zone) AND (thoigianvao < '2026-12-03 00:00:00'::timestamp without time zone))
+                          Buffers: shared hit=3
+                    ->  Bitmap Heap Scan on check_in_2026_10 ci_5  (cost=4.44..12.08 rows=2 width=51) (actual time=0.011..0.014 rows=5 loops=1)
+                          Recheck Cond: (((mahoivien)::text = 'HV17603'::text) AND (thoigianvao >= '2026-06-01 00:00:00'::timestamp without time zone) AND (thoigianvao < '2026-12-03 00:00:00'::timestamp without time zone))
+                          Heap Blocks: exact=5
+                          Buffers: shared hit=8
+                          ->  Bitmap Index Scan on check_in_2026_10_mahoivien_thoigianvao_machinhanh_thoigianr_idx  (cost=0.00..4.44 rows=2 width=0) (actual time=0.008..0.008 rows=5 loops=1)
+                                Index Cond: (((mahoivien)::text = 'HV17603'::text) AND (thoigianvao >= '2026-06-01 00:00:00'::timestamp without time zone) AND (thoigianvao < '2026-12-03 00:00:00'::timestamp without time zone))
+                                Buffers: shared hit=3
+                    ->  Bitmap Heap Scan on check_in_2026_11 ci_6  (cost=4.44..12.14 rows=2 width=51) (actual time=0.008..0.011 rows=3 loops=1)
+                          Recheck Cond: (((mahoivien)::text = 'HV17603'::text) AND (thoigianvao >= '2026-06-01 00:00:00'::timestamp without time zone) AND (thoigianvao < '2026-12-03 00:00:00'::timestamp without time zone))
+                          Heap Blocks: exact=4
+                          Buffers: shared hit=7
+                          ->  Bitmap Index Scan on check_in_2026_11_mahoivien_thoigianvao_machinhanh_thoigianr_idx  (cost=0.00..4.44 rows=2 width=0) (actual time=0.007..0.007 rows=7 loops=1)
+                                Index Cond: (((mahoivien)::text = 'HV17603'::text) AND (thoigianvao >= '2026-06-01 00:00:00'::timestamp without time zone) AND (thoigianvao < '2026-12-03 00:00:00'::timestamp without time zone))
+                                Buffers: shared hit=3
+                    ->  Index Scan using check_in_2026_12_mahoivien_thoigianvao_machinhanh_thoigianr_idx on check_in_2026_12 ci_7  (cost=0.28..8.30 rows=1 width=51) (actual time=0.005..0.007 rows=2 loops=1)
+                          Index Cond: (((mahoivien)::text = 'HV17603'::text) AND (thoigianvao >= '2026-06-01 00:00:00'::timestamp without time zone) AND (thoigianvao < '2026-12-03 00:00:00'::timestamp without time zone))
+                          Buffers: shared hit=4
+              ->  Hash  (cost=1.12..1.12 rows=12 width=23) (actual time=0.008..0.009 rows=12 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                    Buffers: shared hit=1
+                    ->  Seq Scan on chi_nhanh cn  (cost=0.00..1.12 rows=12 width=23) (actual time=0.004..0.005 rows=12 loops=1)
+                          Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=51
+Planning Time: 0.553 ms
+Execution Time: 0.145 ms

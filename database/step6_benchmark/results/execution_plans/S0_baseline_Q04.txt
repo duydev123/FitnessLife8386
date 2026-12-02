@@ -1,0 +1,25 @@
+GroupAggregate  (cost=45522.28..54113.68 rows=286380 width=43) (actual time=638.137..854.068 rows=144 loops=1)
+  Group Key: ((date_trunc('month'::text, ci.thoigianvao))::date), ci.machinhanh, cn.tenchinhanh
+  Buffers: shared hit=4033, temp read=1585 written=1591
+  I/O Timings: temp read=6.057 write=22.587
+  ->  Sort  (cost=45522.28..46238.23 rows=286380 width=35) (actual time=637.817..796.641 rows=285315 loops=1)
+        Sort Key: ((date_trunc('month'::text, ci.thoigianvao))::date) DESC, ci.machinhanh, cn.tenchinhanh, ci.mahoivien
+        Sort Method: external merge  Disk: 12680kB
+        Buffers: shared hit=4033, temp read=1585 written=1591
+        I/O Timings: temp read=6.057 write=22.587
+        ->  Hash Join  (cost=1.27..11732.42 rows=286380 width=35) (actual time=0.025..127.148 rows=285315 loops=1)
+              Hash Cond: ((ci.machinhanh)::text = (cn.machinhanh)::text)
+              Buffers: shared hit=4033
+              ->  Seq Scan on check_in ci  (cost=0.00..9282.00 rows=286380 width=21) (actual time=0.009..39.220 rows=285315 loops=1)
+                    Filter: ((thoigianvao >= '2026-01-01 00:00:00'::timestamp without time zone) AND (thoigianvao < '2027-01-01 00:00:00'::timestamp without time zone))
+                    Rows Removed by Filter: 64685
+                    Buffers: shared hit=4032
+              ->  Hash  (cost=1.12..1.12 rows=12 width=23) (actual time=0.010..0.011 rows=12 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                    Buffers: shared hit=1
+                    ->  Seq Scan on chi_nhanh cn  (cost=0.00..1.12 rows=12 width=23) (actual time=0.004..0.006 rows=12 loops=1)
+                          Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.206 ms
+Execution Time: 883.005 ms
