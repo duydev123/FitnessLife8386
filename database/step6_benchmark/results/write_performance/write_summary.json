@@ -1,0 +1,58 @@
+[
+  {
+    "state": "S0_baseline",
+    "operation": "INSERT CHECK_IN (single)",
+    "samples": 50,
+    "median_ms": 0.366,
+    "mean_ms": 1.995
+  },
+  {
+    "state": "S0_baseline",
+    "operation": "INSERT+PAY HOA_DON (with triggers)",
+    "samples": 30,
+    "median_ms": 6.257,
+    "mean_ms": 8.196
+  },
+  {
+    "state": "S1_index",
+    "operation": "INSERT CHECK_IN (single)",
+    "samples": 50,
+    "median_ms": 0.658,
+    "mean_ms": 1.651
+  },
+  {
+    "state": "S1_index",
+    "operation": "INSERT+PAY HOA_DON (with triggers)",
+    "samples": 30,
+    "median_ms": 6.307,
+    "mean_ms": 9.817
+  },
+  {
+    "state": "S2_partition",
+    "operation": "INSERT CHECK_IN (single)",
+    "samples": 50,
+    "median_ms": 0.401,
+    "mean_ms": 1.353
+  },
+  {
+    "state": "S2_partition",
+    "operation": "INSERT+PAY HOA_DON (with triggers)",
+    "samples": 30,
+    "median_ms": 6.491,
+    "mean_ms": 7.947
+  },
+  {
+    "state": "S3_summary",
+    "operation": "INSERT CHECK_IN (single)",
+    "samples": 50,
+    "median_ms": 0.336,
+    "mean_ms": 0.761
+  },
+  {
+    "state": "S3_summary",
+    "operation": "INSERT+PAY HOA_DON (with triggers)",
+    "samples": 30,
+    "median_ms": 6.439,
+    "mean_ms": 7.777
+  }
+]

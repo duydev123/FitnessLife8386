@@ -1,0 +1,24 @@
+GroupAggregate  (cost=0.55..2500.72 rows=2 width=78) (actual time=13.420..13.421 rows=1 loops=1)
+  Group Key: hh.tenhang
+  Buffers: shared hit=1286
+  ->  Nested Loop Left Join  (cost=0.55..2500.68 rows=2 width=51) (actual time=0.403..13.407 rows=5 loops=1)
+        Buffers: shared hit=1286
+        ->  Nested Loop  (cost=0.55..20.66 rows=1 width=38) (actual time=0.013..0.019 rows=1 loops=1)
+              Join Filter: ((hh.mahang)::text = (hv.mahang)::text)
+              Rows Removed by Join Filter: 2
+              Buffers: shared hit=6
+              ->  Index Scan using hang_hoi_vien_tenhang_key on hang_hoi_vien hh  (cost=0.13..12.18 rows=3 width=14) (actual time=0.002..0.005 rows=3 loops=1)
+                    Buffers: shared hit=2
+              ->  Materialize  (cost=0.42..8.44 rows=1 width=37) (actual time=0.003..0.003 rows=1 loops=3)
+                    Buffers: shared hit=4
+                    ->  Index Scan using hoi_vien_pkey on hoi_vien hv  (cost=0.42..8.44 rows=1 width=37) (actual time=0.007..0.007 rows=1 loops=1)
+                          Index Cond: ((mahoivien)::text = 'HV17603'::text)
+                          Buffers: shared hit=4
+        ->  Seq Scan on hoa_don hd  (cost=0.00..2480.00 rows=2 width=21) (actual time=0.389..13.384 rows=5 loops=1)
+              Filter: (((trangthai)::text = 'Đã thanh toán'::text) AND ((mahoivien)::text = 'HV17603'::text))
+              Rows Removed by Filter: 79995
+              Buffers: shared hit=1280
+Planning:
+  Buffers: shared hit=7
+Planning Time: 0.184 ms
+Execution Time: 13.446 ms

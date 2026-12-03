@@ -1,0 +1,9 @@
+state,operation,samples,median_ms,mean_ms
+S0_baseline,INSERT CHECK_IN (single),50,0.366,1.995
+S0_baseline,INSERT+PAY HOA_DON (with triggers),30,6.257,8.196
+S1_index,INSERT CHECK_IN (single),50,0.658,1.651
+S1_index,INSERT+PAY HOA_DON (with triggers),30,6.307,9.817
+S2_partition,INSERT CHECK_IN (single),50,0.401,1.353
+S2_partition,INSERT+PAY HOA_DON (with triggers),30,6.491,7.947
+S3_summary,INSERT CHECK_IN (single),50,0.336,0.761
+S3_summary,INSERT+PAY HOA_DON (with triggers),30,6.439,7.777

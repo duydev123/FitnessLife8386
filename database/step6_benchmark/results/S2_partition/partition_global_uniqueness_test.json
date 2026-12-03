@@ -1,0 +1,28 @@
+[
+  {
+    "test": "1_cross_partition_duplicate",
+    "status": "PASS",
+    "sqlstate": "23505"
+  },
+  {
+    "test": "2A_concurrent_insert_commit",
+    "status": "REJECTED",
+    "sqlstate": "23505"
+  },
+  {
+    "test": "2B_concurrent_insert_rollback",
+    "status": "COMMITTED",
+    "sqlstate": "00000"
+  },
+  {
+    "test": "3_update_cross_partition_move",
+    "status": "PASS",
+    "in_dec_partition": 1,
+    "global_id_ts": "2026-12-02 15:00:00"
+  },
+  {
+    "test": "4_rollback_clean_global_id",
+    "status": "PASS",
+    "global_id_count": 0
+  }
+]

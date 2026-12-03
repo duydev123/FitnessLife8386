@@ -1,0 +1,9 @@
+{
+  "state": "S2_partition",
+  "samples": 100,
+  "median_ms": 0.2701,
+  "mean_ms": 0.3343,
+  "p95_ms": 0.5049,
+  "min_ms": 0.2442,
+  "max_ms": 1.7589
+}

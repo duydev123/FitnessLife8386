@@ -1,0 +1,15 @@
+GroupAggregate  (cost=7886.83..10193.90 rows=61482 width=108) (actual time=51.236..76.248 rows=12 loops=1)
+  Group Key: ((date_trunc('month'::text, ngaylap))::date)
+  Buffers: shared hit=1280, temp read=228 written=229
+  I/O Timings: temp read=1.700 write=6.657
+  ->  Sort  (cost=7886.83..8040.78 rows=61582 width=19) (actual time=50.107..57.516 rows=61623 loops=1)
+        Sort Key: ((date_trunc('month'::text, ngaylap))::date)
+        Sort Method: external merge  Disk: 1824kB
+        Buffers: shared hit=1280, temp read=228 written=229
+        I/O Timings: temp read=1.700 write=6.657
+        ->  Seq Scan on hoa_don  (cost=0.00..2987.91 rows=61582 width=19) (actual time=0.013..23.733 rows=61623 loops=1)
+              Filter: ((ngaylap >= '2026-01-01 00:00:00'::timestamp without time zone) AND (ngaylap < '2027-01-01 00:00:00'::timestamp without time zone) AND ((trangthai)::text = 'Đã thanh toán'::text))
+              Rows Removed by Filter: 18377
+              Buffers: shared hit=1280
+Planning Time: 0.111 ms
+Execution Time: 99.674 ms

@@ -1,0 +1,18 @@
+Sort  (cost=2708.37..2708.38 rows=1 width=77) (actual time=4.447..4.448 rows=5 loops=1)
+  Sort Key: dk.ngayketthuc DESC
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=837
+  ->  Nested Loop  (cost=0.00..2708.36 rows=1 width=77) (actual time=0.263..4.441 rows=5 loops=1)
+        Join Filter: ((g.magoi)::text = (dk.magoi)::text)
+        Rows Removed by Join Filter: 52
+        Buffers: shared hit=837
+        ->  Seq Scan on dang_ky_goi dk  (cost=0.00..2707.00 rows=1 width=47) (actual time=0.250..4.406 rows=5 loops=1)
+              Filter: (((mahoivien)::text = 'HV17603'::text) AND ((trangthai)::text = 'Đang hiệu lực'::text) AND (ngaybatdau <= CURRENT_DATE) AND (ngayketthuc >= CURRENT_DATE))
+              Rows Removed by Filter: 74995
+              Buffers: shared hit=832
+        ->  Seq Scan on goi_dich_vu g  (cost=0.00..1.16 rows=16 width=36) (actual time=0.001..0.001 rows=11 loops=5)
+              Buffers: shared hit=5
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.119 ms
+Execution Time: 4.465 ms

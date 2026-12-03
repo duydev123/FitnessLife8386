@@ -1,0 +1,59 @@
+GroupAggregate  (cost=45082.02..53646.75 rows=285491 width=43) (actual time=470.015..553.568 rows=144 loops=1)
+  Group Key: ((date_trunc('month'::text, ci.thoigianvao))::date), ci.machinhanh, cn.tenchinhanh
+  Buffers: shared hit=3252, temp read=1585 written=1591
+  I/O Timings: temp read=5.538 write=10.176
+  ->  Sort  (cost=45082.02..45795.75 rows=285491 width=35) (actual time=469.913..508.374 rows=285315 loops=1)
+        Sort Key: ((date_trunc('month'::text, ci.thoigianvao))::date) DESC, ci.machinhanh, cn.tenchinhanh, ci.mahoivien
+        Sort Method: external merge  Disk: 12680kB
+        Buffers: shared hit=3252, temp read=1585 written=1591
+        I/O Timings: temp read=5.538 write=10.176
+        ->  Hash Join  (cost=1.27..11403.63 rows=285491 width=35) (actual time=0.021..101.192 rows=285315 loops=1)
+              Hash Cond: ((ci.machinhanh)::text = (cn.machinhanh)::text)
+              Buffers: shared hit=3252
+              ->  Append  (cost=0.00..8960.82 rows=285491 width=21) (actual time=0.009..40.931 rows=285315 loops=1)
+                    Buffers: shared hit=3251
+                    ->  Seq Scan on check_in_2026_01 ci_1  (cost=0.00..321.29 rows=12153 width=21) (actual time=0.008..1.119 rows=12153 loops=1)
+                          Filter: ((thoigianvao >= '2026-01-01 00:00:00'::timestamp without time zone) AND (thoigianvao < '2027-01-01 00:00:00'::timestamp without time zone))
+                          Buffers: shared hit=139
+                    ->  Seq Scan on check_in_2026_02 ci_2  (cost=0.00..326.41 rows=12361 width=21) (actual time=0.015..1.016 rows=12361 loops=1)
+                          Filter: ((thoigianvao >= '2026-01-01 00:00:00'::timestamp without time zone) AND (thoigianvao < '2027-01-01 00:00:00'::timestamp without time zone))
+                          Buffers: shared hit=141
+                    ->  Seq Scan on check_in_2026_03 ci_3  (cost=0.00..407.81 rows=15454 width=21) (actual time=0.010..1.245 rows=15454 loops=1)
+                          Filter: ((thoigianvao >= '2026-01-01 00:00:00'::timestamp without time zone) AND (thoigianvao < '2027-01-01 00:00:00'::timestamp without time zone))
+                          Buffers: shared hit=176
+                    ->  Seq Scan on check_in_2026_04 ci_4  (cost=0.00..437.25 rows=16550 width=21) (actual time=0.009..1.389 rows=16550 loops=1)
+                          Filter: ((thoigianvao >= '2026-01-01 00:00:00'::timestamp without time zone) AND (thoigianvao < '2027-01-01 00:00:00'::timestamp without time zone))
+                          Buffers: shared hit=189
+                    ->  Seq Scan on check_in_2026_05 ci_5  (cost=0.00..509.55 rows=19303 width=21) (actual time=0.024..3.622 rows=19303 loops=1)
+                          Filter: ((thoigianvao >= '2026-01-01 00:00:00'::timestamp without time zone) AND (thoigianvao < '2027-01-01 00:00:00'::timestamp without time zone))
+                          Buffers: shared hit=220
+                    ->  Seq Scan on check_in_2026_06 ci_6  (cost=0.00..553.44 rows=20963 width=21) (actual time=0.019..3.612 rows=20963 loops=1)
+                          Filter: ((thoigianvao >= '2026-01-01 00:00:00'::timestamp without time zone) AND (thoigianvao < '2027-01-01 00:00:00'::timestamp without time zone))
+                          Buffers: shared hit=239
+                    ->  Seq Scan on check_in_2026_07 ci_7  (cost=0.00..646.32 rows=24488 width=21) (actual time=0.017..2.590 rows=24488 loops=1)
+                          Filter: ((thoigianvao >= '2026-01-01 00:00:00'::timestamp without time zone) AND (thoigianvao < '2027-01-01 00:00:00'::timestamp without time zone))
+                          Buffers: shared hit=279
+                    ->  Seq Scan on check_in_2026_08 ci_8  (cost=0.00..746.41 rows=28294 width=21) (actual time=0.023..2.440 rows=28294 loops=1)
+                          Filter: ((thoigianvao >= '2026-01-01 00:00:00'::timestamp without time zone) AND (thoigianvao < '2027-01-01 00:00:00'::timestamp without time zone))
+                          Buffers: shared hit=322
+                    ->  Seq Scan on check_in_2026_09 ci_9  (cost=0.00..848.40 rows=32160 width=21) (actual time=0.017..2.902 rows=32160 loops=1)
+                          Filter: ((thoigianvao >= '2026-01-01 00:00:00'::timestamp without time zone) AND (thoigianvao < '2027-01-01 00:00:00'::timestamp without time zone))
+                          Buffers: shared hit=366
+                    ->  Seq Scan on check_in_2026_10 ci_10  (cost=0.00..1076.28 rows=40819 width=21) (actual time=0.016..3.446 rows=40819 loops=1)
+                          Filter: ((thoigianvao >= '2026-01-01 00:00:00'::timestamp without time zone) AND (thoigianvao < '2027-01-01 00:00:00'::timestamp without time zone))
+                          Buffers: shared hit=464
+                    ->  Seq Scan on check_in_2026_11 ci_11  (cost=0.00..1497.91 rows=56794 width=21) (actual time=0.039..4.888 rows=56794 loops=1)
+                          Filter: ((thoigianvao >= '2026-01-01 00:00:00'::timestamp without time zone) AND (thoigianvao < '2027-01-01 00:00:00'::timestamp without time zone))
+                          Buffers: shared hit=646
+                    ->  Seq Scan on check_in_2026_12 ci_12  (cost=0.00..162.28 rows=6152 width=21) (actual time=0.014..0.491 rows=5976 loops=1)
+                          Filter: ((thoigianvao >= '2026-01-01 00:00:00'::timestamp without time zone) AND (thoigianvao < '2027-01-01 00:00:00'::timestamp without time zone))
+                          Buffers: shared hit=70
+              ->  Hash  (cost=1.12..1.12 rows=12 width=23) (actual time=0.008..0.009 rows=12 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                    Buffers: shared hit=1
+                    ->  Seq Scan on chi_nhanh cn  (cost=0.00..1.12 rows=12 width=23) (actual time=0.004..0.004 rows=12 loops=1)
+                          Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=81
+Planning Time: 0.872 ms
+Execution Time: 591.718 ms

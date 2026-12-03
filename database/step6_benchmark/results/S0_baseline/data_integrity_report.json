@@ -1,0 +1,233 @@
+{
+  "table_counts": {
+    "HANG_HOI_VIEN": 3,
+    "CHI_NHANH": 12,
+    "GOI_DICH_VU": 16,
+    "SAN_PHAM": 20,
+    "NHAN_VIEN": 300,
+    "LICH_SU_CONG_TAC": 592,
+    "HOI_VIEN": 75000,
+    "TON_KHO": 240,
+    "HOA_DON": 80000,
+    "CHI_TIET_SAN_PHAM": 45000,
+    "CHI_TIET_DICH_VU": 75000,
+    "DANG_KY_GOI": 75000,
+    "LICH_LAM_VIEC_PT": 1326,
+    "LICH_HEN_PT": 75000,
+    "CHECK_IN": 350000,
+    "PHIEU_CHUYEN_KHO": 500,
+    "CHI_TIET_PHIEU_CHUYEN_KHO": 1500
+  },
+  "orphan_fks": {
+    "HOI_VIEN -> HANG_HOI_VIEN": 0,
+    "NHAN_VIEN -> CHI_NHANH": 0,
+    "LICH_SU_CONG_TAC -> NHAN_VIEN": 0,
+    "LICH_SU_CONG_TAC -> CHI_NHANH": 0,
+    "TON_KHO -> SAN_PHAM": 0,
+    "TON_KHO -> CHI_NHANH": 0,
+    "PHIEU_CHUYEN_KHO -> CHI_NHANH (Xuat)": 0,
+    "PHIEU_CHUYEN_KHO -> CHI_NHANH (Nhap)": 0,
+    "PHIEU_CHUYEN_KHO -> NHAN_VIEN": 0,
+    "CHI_TIET_PHIEU_CHUYEN_KHO -> PHIEU_CHUYEN_KHO": 0,
+    "CHI_TIET_PHIEU_CHUYEN_KHO -> SAN_PHAM": 0,
+    "HOA_DON -> NHAN_VIEN (when not null)": 0,
+    "HOA_DON -> HOI_VIEN": 0,
+    "HOA_DON -> CHI_NHANH": 0,
+    "CHI_TIET_SAN_PHAM -> HOA_DON": 0,
+    "CHI_TIET_SAN_PHAM -> SAN_PHAM": 0,
+    "CHI_TIET_DICH_VU -> HOA_DON": 0,
+    "CHI_TIET_DICH_VU -> GOI_DICH_VU": 0,
+    "DANG_KY_GOI -> HOI_VIEN": 0,
+    "DANG_KY_GOI -> GOI_DICH_VU": 0,
+    "DANG_KY_GOI -> HOA_DON": 0,
+    "LICH_LAM_VIEC_PT -> NHAN_VIEN": 0,
+    "LICH_LAM_VIEC_PT -> CHI_NHANH": 0,
+    "LICH_HEN_PT -> HOI_VIEN": 0,
+    "LICH_HEN_PT -> NHAN_VIEN": 0,
+    "LICH_HEN_PT -> CHI_NHANH": 0,
+    "CHECK_IN -> HOI_VIEN": 0,
+    "CHECK_IN -> CHI_NHANH": 0
+  },
+  "integrity_checks": {
+    "dup_hoivien_sdt": 0,
+    "dup_hoivien_cccd": 0,
+    "dup_checkin_id": 0,
+    "derived_hoivien_mismatch": 0,
+    "hoadon_totals_mismatch": 0,
+    "dkg_invalid_dates": 0,
+    "hoivien_invalid_age_or_reg": 0,
+    "hoadon_cancel_invalid": 0,
+    "checkin_invalid_out": 0,
+    "disabled_triggers": 0,
+    "session_replication_role": "origin",
+    "overlapping_member_checkins_sample": 1000
+  },
+  "distributions": {
+    "checkin_by_month": [
+      [
+        "2024-12-01",
+        291
+      ],
+      [
+        "2025-01-01",
+        967
+      ],
+      [
+        "2025-02-01",
+        1483
+      ],
+      [
+        "2025-03-01",
+        2362
+      ],
+      [
+        "2025-04-01",
+        2940
+      ],
+      [
+        "2025-05-01",
+        3933
+      ],
+      [
+        "2025-06-01",
+        4572
+      ],
+      [
+        "2025-07-01",
+        5467
+      ],
+      [
+        "2025-08-01",
+        6528
+      ],
+      [
+        "2025-09-01",
+        7129
+      ],
+      [
+        "2025-10-01",
+        8608
+      ],
+      [
+        "2025-11-01",
+        9411
+      ],
+      [
+        "2025-12-01",
+        10994
+      ],
+      [
+        "2026-01-01",
+        12153
+      ],
+      [
+        "2026-02-01",
+        12361
+      ],
+      [
+        "2026-03-01",
+        15454
+      ],
+      [
+        "2026-04-01",
+        16550
+      ],
+      [
+        "2026-05-01",
+        19303
+      ],
+      [
+        "2026-06-01",
+        20963
+      ],
+      [
+        "2026-07-01",
+        24488
+      ],
+      [
+        "2026-08-01",
+        28294
+      ],
+      [
+        "2026-09-01",
+        32160
+      ],
+      [
+        "2026-10-01",
+        40819
+      ],
+      [
+        "2026-11-01",
+        56794
+      ],
+      [
+        "2026-12-01",
+        5976
+      ]
+    ],
+    "checkin_by_branch": [
+      [
+        "CN01",
+        29120
+      ],
+      [
+        "CN02",
+        29132
+      ],
+      [
+        "CN03",
+        29176
+      ],
+      [
+        "CN04",
+        29245
+      ],
+      [
+        "CN05",
+        29291
+      ],
+      [
+        "CN06",
+        29083
+      ],
+      [
+        "CN07",
+        29107
+      ],
+      [
+        "CN08",
+        29122
+      ],
+      [
+        "CN09",
+        29224
+      ],
+      [
+        "CN10",
+        29142
+      ],
+      [
+        "CN11",
+        29211
+      ],
+      [
+        "CN12",
+        29147
+      ]
+    ],
+    "hoadon_by_status": [
+      [
+        "Chưa thanh toán",
+        1575
+      ],
+      [
+        "Đã hủy",
+        2437
+      ],
+      [
+        "Đã thanh toán",
+        75988
+      ]
+    ]
+  }
+}

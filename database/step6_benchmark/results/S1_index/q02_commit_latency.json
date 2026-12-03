@@ -1,0 +1,9 @@
+{
+  "state": "S1_index",
+  "samples": 100,
+  "median_ms": 0.3236,
+  "mean_ms": 0.3665,
+  "p95_ms": 0.5346,
+  "min_ms": 0.2606,
+  "max_ms": 1.2719
+}

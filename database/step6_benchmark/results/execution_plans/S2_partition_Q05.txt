@@ -1,0 +1,37 @@
+Sort  (cost=105.81..105.84 rows=12 width=67) (actual time=0.503..0.504 rows=12 loops=1)
+  Sort Key: (round((((count(DISTINCT ci.mahoivien))::numeric / (sc.succhuatoida)::numeric) * '100'::numeric), 2)) DESC, cn.machinhanh
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=13
+  ->  GroupAggregate  (cost=98.49..105.59 rows=12 width=67) (actual time=0.444..0.497 rows=12 loops=1)
+        Group Key: cn.machinhanh, sc.succhuatoida
+        Buffers: shared hit=13
+        ->  Sort  (cost=98.49..100.20 rows=683 width=35) (actual time=0.433..0.443 rows=397 loops=1)
+              Sort Key: cn.machinhanh, sc.succhuatoida, ci.mahoivien
+              Sort Method: quicksort  Memory: 50kB
+              Buffers: shared hit=13
+              ->  Hash Join  (cost=2.96..66.34 rows=683 width=35) (actual time=0.028..0.203 rows=397 loops=1)
+                    Hash Cond: ((cn.machinhanh)::text = (sc.machinhanh)::text)
+                    Buffers: shared hit=13
+                    ->  Hash Right Join  (cost=1.69..62.64 rows=683 width=31) (actual time=0.017..0.148 rows=397 loops=1)
+                          Hash Cond: ((ci.machinhanh)::text = (cn.machinhanh)::text)
+                          Buffers: shared hit=12
+                          ->  Index Only Scan using check_in_2026_11_thoigianvao_machinhanh_mahoivien_thoigianr_idx on check_in_2026_11 ci  (cost=0.41..58.94 rows=683 width=13) (actual time=0.010..0.094 rows=397 loops=1)
+                                Index Cond: ((thoigianvao >= '2026-11-15 00:00:00'::timestamp without time zone) AND (thoigianvao <= '2026-11-15 18:00:00'::timestamp without time zone))
+                                Filter: ((thoigianra IS NULL) OR (thoigianra > '2026-11-15 18:00:00'::timestamp without time zone))
+                                Rows Removed by Filter: 747
+                                Heap Fetches: 0
+                                Buffers: shared hit=11
+                          ->  Hash  (cost=1.12..1.12 rows=12 width=23) (actual time=0.005..0.005 rows=12 loops=1)
+                                Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                Buffers: shared hit=1
+                                ->  Seq Scan on chi_nhanh cn  (cost=0.00..1.12 rows=12 width=23) (actual time=0.003..0.004 rows=12 loops=1)
+                                      Buffers: shared hit=1
+                    ->  Hash  (cost=1.12..1.12 rows=12 width=9) (actual time=0.009..0.009 rows=12 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                          Buffers: shared hit=1
+                          ->  Seq Scan on hoang_temp_suc_chua_chi_nhanh sc  (cost=0.00..1.12 rows=12 width=9) (actual time=0.005..0.006 rows=12 loops=1)
+                                Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=15
+Planning Time: 0.273 ms
+Execution Time: 0.528 ms

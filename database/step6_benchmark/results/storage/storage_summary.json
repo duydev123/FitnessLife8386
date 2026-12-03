@@ -1,0 +1,46 @@
+[
+  {
+    "check_in_table_mb": 31.531,
+    "check_in_index_mb": 10.727,
+    "check_in_total_mb": 42.258,
+    "check_in_global_id_mb": 0.0,
+    "dang_ky_goi_total_mb": 8.797,
+    "hoa_don_total_mb": 11.758,
+    "mv_total_mb": 0.0,
+    "db_total_mb": 123.153,
+    "state": "S0_baseline"
+  },
+  {
+    "check_in_table_mb": 31.531,
+    "check_in_index_mb": 53.148,
+    "check_in_total_mb": 84.68,
+    "check_in_global_id_mb": 0.0,
+    "dang_ky_goi_total_mb": 9.852,
+    "hoa_don_total_mb": 18.359,
+    "mv_total_mb": 0.0,
+    "db_total_mb": 173.231,
+    "state": "S1_index"
+  },
+  {
+    "check_in_table_mb": 31.953,
+    "check_in_index_mb": 57.289,
+    "check_in_total_mb": 89.242,
+    "check_in_global_id_mb": 28.016,
+    "dang_ky_goi_total_mb": 9.852,
+    "hoa_don_total_mb": 18.359,
+    "mv_total_mb": 0.0,
+    "db_total_mb": 206.653,
+    "state": "S2_partition"
+  },
+  {
+    "check_in_table_mb": 31.961,
+    "check_in_index_mb": 57.312,
+    "check_in_total_mb": 89.273,
+    "check_in_global_id_mb": 28.023,
+    "dang_ky_goi_total_mb": 9.852,
+    "hoa_don_total_mb": 18.359,
+    "mv_total_mb": 0.172,
+    "db_total_mb": 206.934,
+    "state": "S3_summary"
+  }
+]

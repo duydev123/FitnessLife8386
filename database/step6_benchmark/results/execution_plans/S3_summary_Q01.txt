@@ -1,0 +1,19 @@
+Sort  (cost=9.57..9.57 rows=1 width=77) (actual time=0.043..0.044 rows=5 loops=1)
+  Sort Key: dk.ngayketthuc DESC
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=8
+  ->  Hash Join  (cost=8.33..9.56 rows=1 width=77) (actual time=0.036..0.038 rows=5 loops=1)
+        Hash Cond: ((g.magoi)::text = (dk.magoi)::text)
+        Buffers: shared hit=8
+        ->  Seq Scan on goi_dich_vu g  (cost=0.00..1.16 rows=16 width=36) (actual time=0.011..0.012 rows=16 loops=1)
+              Buffers: shared hit=1
+        ->  Hash  (cost=8.31..8.31 rows=1 width=47) (actual time=0.020..0.020 rows=5 loops=1)
+              Buckets: 1024  Batches: 1  Memory Usage: 9kB
+              Buffers: shared hit=7
+              ->  Index Scan using idx_dkg_hoivien_active on dang_ky_goi dk  (cost=0.29..8.31 rows=1 width=47) (actual time=0.011..0.017 rows=5 loops=1)
+                    Index Cond: (((mahoivien)::text = 'HV17603'::text) AND (ngaybatdau <= CURRENT_DATE) AND (ngayketthuc >= CURRENT_DATE))
+                    Buffers: shared hit=7
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.274 ms
+Execution Time: 0.062 ms
