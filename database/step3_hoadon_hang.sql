@@ -1,0 +1,331 @@
+-- ============================================================================
+-- STEP 3: ĐỒNG BỘ THUỘC TÍNH SUY DIỄN & GIẢI BÀI TOÁN 4 (VĐ-04)
+-- File: database/step3_hoadon_hang.sql
+-- Hệ quản trị: PostgreSQL 16
+-- Hệ thống: FitLife Hub (Nhóm ADB.24C03.14)
+-- Tương thích 100% với schema trong database/table.sql
+-- ============================================================================
+
+SET client_encoding = 'UTF8';
+
+BEGIN;
+
+-- ============================================================================
+-- SECTION 0: DỌN DẸP TRIGGER / FUNCTION CŨ (NẾU CÓ)
+-- ============================================================================
+DROP TRIGGER IF EXISTS trg_hd_tinh_thanhtien ON HOA_DON;
+DROP TRIGGER IF EXISTS trg_ctsp_capnhat_tongtien_hd ON CHI_TIET_SAN_PHAM;
+DROP TRIGGER IF EXISTS trg_ctdv_capnhat_tongtien_hd ON CHI_TIET_DICH_VU;
+DROP TRIGGER IF EXISTS trg_dkg_tinh_ngayketthuc ON DANG_KY_GOI;
+DROP TRIGGER IF EXISTS trg_hd_capnhat_diem_hang ON HOA_DON;
+DROP TRIGGER IF EXISTS trg_kich_hoat_goi_sau_thanh_toan ON HOA_DON;
+
+DROP FUNCTION IF EXISTS fn_tinh_thanhtien_hoadon() CASCADE;
+DROP FUNCTION IF EXISTS fn_capnhat_tongtien_hoadon() CASCADE;
+DROP FUNCTION IF EXISTS fn_tinh_ngayketthuc_dangkygoi() CASCADE;
+DROP FUNCTION IF EXISTS fn_xet_hang_hoivien(NUMERIC) CASCADE;
+DROP FUNCTION IF EXISTS fn_tinh_giamgia_theo_hang(VARCHAR, NUMERIC) CASCADE;
+DROP FUNCTION IF EXISTS fn_capnhat_diem_hang_hoivien() CASCADE;
+DROP FUNCTION IF EXISTS fn_kich_hoat_dangkygoi_sau_thanh_toan() CASCADE;
+
+
+-- ============================================================================
+-- PHẦN 1: ĐỒNG BỘ TongTien VÀ ThanhTien TRÊN HOA_DON
+-- ============================================================================
+
+-- 1.1. Kiểm tra 0 <= GiamGia <= TongTien và tự động tính ThanhTien = TongTien - GiamGia
+CREATE OR REPLACE FUNCTION fn_tinh_thanhtien_hoadon()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.TongTien := COALESCE(NEW.TongTien, 0);
+    NEW.GiamGia  := COALESCE(NEW.GiamGia, 0);
+
+    IF NEW.GiamGia < 0 THEN
+        RAISE EXCEPTION 'GiamGia khong duoc am: %', NEW.GiamGia;
+    END IF;
+
+    IF NEW.GiamGia > NEW.TongTien THEN
+        RAISE EXCEPTION 'GiamGia (%) khong duoc lon hon TongTien (%)', NEW.GiamGia, NEW.TongTien;
+    END IF;
+
+    NEW.ThanhTien := GREATEST(NEW.TongTien - NEW.GiamGia, 0);
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_hd_tinh_thanhtien
+BEFORE INSERT OR UPDATE OF TongTien, GiamGia ON HOA_DON
+FOR EACH ROW
+EXECUTE FUNCTION fn_tinh_thanhtien_hoadon();
+
+
+-- 1.2. Tự động cộng tổng ThanhTien từ CHI_TIET_SAN_PHAM + CHI_TIET_DICH_VU vào HOA_DON.TongTien
+CREATE OR REPLACE FUNCTION fn_capnhat_tongtien_hoadon()
+RETURNS TRIGGER AS $$
+DECLARE
+    v_ma_hd   VARCHAR(20);
+    v_tong_sp NUMERIC(15, 2);
+    v_tong_dv NUMERIC(15, 2);
+BEGIN
+    v_ma_hd := CASE WHEN TG_OP = 'DELETE' THEN OLD.MaHoaDon ELSE NEW.MaHoaDon END;
+
+    SELECT COALESCE(SUM(ThanhTien), 0)
+    INTO v_tong_sp
+    FROM CHI_TIET_SAN_PHAM
+    WHERE MaHoaDon = v_ma_hd;
+
+    SELECT COALESCE(SUM(ThanhTien), 0)
+    INTO v_tong_dv
+    FROM CHI_TIET_DICH_VU
+    WHERE MaHoaDon = v_ma_hd;
+
+    UPDATE HOA_DON
+    SET TongTien = v_tong_sp + v_tong_dv
+    WHERE MaHoaDon = v_ma_hd;
+
+    -- Nếu UPDATE đổi MaHoaDon, đồng bộ lại cả hóa đơn cũ
+    IF TG_OP = 'UPDATE' AND OLD.MaHoaDon IS DISTINCT FROM NEW.MaHoaDon THEN
+        SELECT COALESCE(SUM(ThanhTien), 0)
+        INTO v_tong_sp
+        FROM CHI_TIET_SAN_PHAM
+        WHERE MaHoaDon = OLD.MaHoaDon;
+
+        SELECT COALESCE(SUM(ThanhTien), 0)
+        INTO v_tong_dv
+        FROM CHI_TIET_DICH_VU
+        WHERE MaHoaDon = OLD.MaHoaDon;
+
+        UPDATE HOA_DON
+        SET TongTien = v_tong_sp + v_tong_dv
+        WHERE MaHoaDon = OLD.MaHoaDon;
+    END IF;
+
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_ctsp_capnhat_tongtien_hd
+AFTER INSERT OR UPDATE OR DELETE ON CHI_TIET_SAN_PHAM
+FOR EACH ROW
+EXECUTE FUNCTION fn_capnhat_tongtien_hoadon();
+
+CREATE TRIGGER trg_ctdv_capnhat_tongtien_hd
+AFTER INSERT OR UPDATE OR DELETE ON CHI_TIET_DICH_VU
+FOR EACH ROW
+EXECUTE FUNCTION fn_capnhat_tongtien_hoadon();
+
+
+-- ============================================================================
+-- PHẦN 2: ĐỒNG BỘ NgayKetThuc TRÊN DANG_KY_GOI
+-- ============================================================================
+
+-- Tự động tra cứu GOI_DICH_VU.ThoiHanSuDung để tính NgayKetThuc khi INSERT/UPDATE DANG_KY_GOI
+CREATE OR REPLACE FUNCTION fn_tinh_ngayketthuc_dangkygoi()
+RETURNS TRIGGER AS $$
+DECLARE
+    v_thoi_han INTEGER;
+BEGIN
+    SELECT ThoiHanSuDung
+    INTO v_thoi_han
+    FROM GOI_DICH_VU
+    WHERE MaGoi = NEW.MaGoi;
+
+    IF v_thoi_han IS NOT NULL AND v_thoi_han > 0 THEN
+        NEW.NgayKetThuc := NEW.NgayBatDau + v_thoi_han;
+    ELSIF NEW.NgayKetThuc IS NULL THEN
+        -- Gói vé lẻ (ThoiHanSuDung IS NULL): hiệu lực trong ngày
+        NEW.NgayKetThuc := NEW.NgayBatDau;
+    END IF;
+
+    IF NEW.NgayKetThuc < NEW.NgayBatDau THEN
+        RAISE EXCEPTION 'NgayKetThuc (%) phai >= NgayBatDau (%)', NEW.NgayKetThuc, NEW.NgayBatDau;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_dkg_tinh_ngayketthuc
+BEFORE INSERT OR UPDATE OF MaGoi, NgayBatDau ON DANG_KY_GOI
+FOR EACH ROW
+EXECUTE FUNCTION fn_tinh_ngayketthuc_dangkygoi();
+
+
+-- ============================================================================
+-- PHẦN 3: GIẢI QUYẾT VĐ-04 - ĐIỂM TÍCH LŨY, TỔNG CHI TIÊU NĂM & HẠNG HỘI VIÊN
+-- ============================================================================
+
+-- 3.1. Hàm xét hạng hội viên dựa trên Tổng chi tiêu năm so với bảng HANG_HOI_VIEN
+CREATE OR REPLACE FUNCTION fn_xet_hang_hoivien(p_tong_chi_tieu NUMERIC)
+RETURNS VARCHAR(10) AS $$
+DECLARE
+    v_ma_hang VARCHAR(10);
+BEGIN
+    SELECT MaHang
+    INTO v_ma_hang
+    FROM HANG_HOI_VIEN
+    WHERE DieuKienChiTieu <= COALESCE(p_tong_chi_tieu, 0)
+    ORDER BY DieuKienChiTieu DESC
+    LIMIT 1;
+
+    RETURN COALESCE(v_ma_hang, 'SILVER');
+END;
+$$ LANGUAGE plpgsql;
+
+
+-- 3.2. Hàm tiện ích tính số tiền giảm giá theo hạng hiện tại của hội viên
+-- Lưu ý: HANG_HOI_VIEN.TyLeChietKhau lưu dạng thập phân 0..1 (vd: 0.050, 0.100, 0.150)
+CREATE OR REPLACE FUNCTION fn_tinh_giamgia_theo_hang(
+    p_ma_hoi_vien VARCHAR,
+    p_tong_tien   NUMERIC
+)
+RETURNS NUMERIC AS $$
+DECLARE
+    v_ty_le NUMERIC(4, 3);
+BEGIN
+    IF p_ma_hoi_vien IS NULL OR p_tong_tien IS NULL OR p_tong_tien <= 0 THEN
+        RETURN 0;
+    END IF;
+
+    SELECT hh.TyLeChietKhau
+    INTO v_ty_le
+    FROM HOI_VIEN hv
+    JOIN HANG_HOI_VIEN hh ON hv.MaHang = hh.MaHang
+    WHERE hv.MaHoiVien = p_ma_hoi_vien;
+
+    IF NOT FOUND OR v_ty_le IS NULL THEN
+        RETURN 0;
+    END IF;
+
+    RETURN ROUND(p_tong_tien * v_ty_le, 0);
+END;
+$$ LANGUAGE plpgsql;
+
+
+-- 3.3. Trigger xử lý tăng/giảm trực tiếp TongChiTieuNam, DiemTichLuy & MaHang (VĐ-04)
+CREATE OR REPLACE FUNCTION fn_capnhat_diem_hang_hoivien()
+RETURNS TRIGGER AS $$
+DECLARE
+    v_gia_tri_hd        NUMERIC(15, 2);
+    v_diem_hd           INTEGER;
+    v_tong_chi_tieu_moi NUMERIC(15, 2);
+    v_diem_moi          INTEGER;
+    v_hang_moi          VARCHAR(10);
+    v_so_goi_huy        INTEGER;
+BEGIN
+    IF NEW.MaHoiVien IS NULL THEN
+        RETURN NULL;
+    END IF;
+
+    v_gia_tri_hd := COALESCE(NEW.ThanhTien, 0);
+    v_diem_hd    := FLOOR(v_gia_tri_hd / 100000)::INTEGER;
+
+    -- Case 1: Hóa đơn chuyển sang 'Đã thanh toán' (từ trạng thái khác hoặc INSERT thẳng)
+    IF NEW.TrangThai = 'Đã thanh toán'
+       AND (TG_OP = 'INSERT' OR OLD.TrangThai IS DISTINCT FROM 'Đã thanh toán') THEN
+
+        UPDATE HOI_VIEN
+        SET TongChiTieuNam = TongChiTieuNam + v_gia_tri_hd,
+            DiemTichLuy    = DiemTichLuy + v_diem_hd
+        WHERE MaHoiVien = NEW.MaHoiVien
+        RETURNING TongChiTieuNam, DiemTichLuy INTO v_tong_chi_tieu_moi, v_diem_moi;
+
+        v_hang_moi := fn_xet_hang_hoivien(v_tong_chi_tieu_moi);
+
+        UPDATE HOI_VIEN
+        SET MaHang = v_hang_moi
+        WHERE MaHoiVien = NEW.MaHoiVien;
+
+        RAISE NOTICE '[VĐ-04] Thanh toán HOA_DON %: +%đ, +% điểm -> TongChiTieuNam=%, DiemTichLuy=%, MaHang=%',
+            NEW.MaHoaDon, v_gia_tri_hd, v_diem_hd, v_tong_chi_tieu_moi, v_diem_moi, v_hang_moi;
+
+    -- Case 2: Hóa đơn chuyển sang 'Đã hủy' sau khi đã thanh toán
+    ELSIF NEW.TrangThai = 'Đã hủy'
+          AND TG_OP = 'UPDATE'
+          AND OLD.TrangThai = 'Đã thanh toán' THEN
+
+        IF NEW.NgayHuy IS NULL OR NEW.LyDoHuy IS NULL OR LENGTH(TRIM(NEW.LyDoHuy)) = 0 THEN
+            RAISE EXCEPTION 'Huy hoa don % bat buoc co NgayHuy va LyDoHuy', NEW.MaHoaDon;
+        END IF;
+
+        v_gia_tri_hd := COALESCE(OLD.ThanhTien, 0);
+        v_diem_hd    := FLOOR(v_gia_tri_hd / 100000)::INTEGER;
+
+        UPDATE HOI_VIEN
+        SET TongChiTieuNam = GREATEST(TongChiTieuNam - v_gia_tri_hd, 0),
+            DiemTichLuy    = GREATEST(DiemTichLuy - v_diem_hd, 0)
+        WHERE MaHoiVien = NEW.MaHoiVien
+        RETURNING TongChiTieuNam, DiemTichLuy INTO v_tong_chi_tieu_moi, v_diem_moi;
+
+        v_hang_moi := fn_xet_hang_hoivien(v_tong_chi_tieu_moi);
+
+        UPDATE HOI_VIEN
+        SET MaHang = v_hang_moi
+        WHERE MaHoiVien = NEW.MaHoiVien;
+
+        -- Hủy các gói đăng ký liên kết với hóa đơn này
+        UPDATE DANG_KY_GOI
+        SET TrangThai = 'Đã hủy'
+        WHERE MaHoaDon = NEW.MaHoaDon
+          AND TrangThai IN ('Chờ thanh toán', 'Đang hiệu lực', 'Tạm dừng');
+
+        GET DIAGNOSTICS v_so_goi_huy = ROW_COUNT;
+
+        RAISE NOTICE '[VĐ-04] Hủy HOA_DON %: -%đ, -% điểm -> TongChiTieuNam=%, DiemTichLuy=%, MaHang=% (Hủy % gói)',
+            NEW.MaHoaDon, v_gia_tri_hd, v_diem_hd, v_tong_chi_tieu_moi, v_diem_moi, v_hang_moi, v_so_goi_huy;
+    END IF;
+
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_hd_capnhat_diem_hang
+AFTER INSERT OR UPDATE OF TrangThai, ThanhTien, NgayHuy, LyDoHuy ON HOA_DON
+FOR EACH ROW
+EXECUTE FUNCTION fn_capnhat_diem_hang_hoivien();
+
+
+-- ============================================================================
+-- PHẦN 4: TỰ ĐỘNG KÍCH HOẠT GÓI ĐĂNG KÝ KHI HÓA ĐƠN THANH TOÁN
+-- ============================================================================
+CREATE OR REPLACE FUNCTION fn_kich_hoat_dangkygoi_sau_thanh_toan()
+RETURNS TRIGGER AS $$
+DECLARE
+    v_dk       RECORD;
+    v_thoi_han INTEGER;
+    v_ngay_kt  DATE;
+BEGIN
+    FOR v_dk IN
+        SELECT MaDangKy, MaGoi
+        FROM DANG_KY_GOI
+        WHERE MaHoaDon = NEW.MaHoaDon
+          AND TrangThai = 'Chờ thanh toán'
+    LOOP
+        SELECT ThoiHanSuDung INTO v_thoi_han
+        FROM GOI_DICH_VU
+        WHERE MaGoi = v_dk.MaGoi;
+
+        IF v_thoi_han IS NOT NULL AND v_thoi_han > 0 THEN
+            v_ngay_kt := CURRENT_DATE + v_thoi_han;
+        ELSE
+            v_ngay_kt := CURRENT_DATE;
+        END IF;
+
+        UPDATE DANG_KY_GOI
+        SET TrangThai   = 'Đang hiệu lực',
+            NgayBatDau  = CURRENT_DATE,
+            NgayKetThuc = v_ngay_kt
+        WHERE MaDangKy = v_dk.MaDangKy;
+    END LOOP;
+
+    RETURN NULL;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_kich_hoat_goi_sau_thanh_toan
+AFTER UPDATE OF TrangThai ON HOA_DON
+FOR EACH ROW
+WHEN (OLD.TrangThai IS DISTINCT FROM 'Đã thanh toán' AND NEW.TrangThai = 'Đã thanh toán')
+EXECUTE FUNCTION fn_kich_hoat_dangkygoi_sau_thanh_toan();
+
+COMMIT;
