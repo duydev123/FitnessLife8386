@@ -1,6 +1,21 @@
 # Thứ tự Cài đặt Cơ sở dữ liệu Chuẩn (`DATABASE_INSTALLATION_ORDER.md`)
 
+## 0. Khi nào sử dụng từng tệp cài đặt?
+| Tệp | Mục đích & Khi nào sử dụng |
+|---|---|
+| `database/install.sql` | **Khuyên dùng khi cài đặt mới từ đầu:** Script tổng hợp chạy tuần tự 13 bước theo đúng thứ tự chuẩn (`\ir` + `ON_ERROR_STOP=on`), dễ bảo trì và kiểm toán từng bước. |
+
+| `database/table.sql` | **DDL nền tảng (Step 1–2):** Chỉ dùng làm bước đầu tiên khi dựng thủ công hoặc đối chiếu thiết kế lõi `17` bảng gốc. |
+| Các tệp `database/step*.sql` riêng lẻ | **Dùng khi nâng cấp DB đã có dữ liệu** (theo Mục 2) hoặc kiểm thử từng phân hệ độc lập. |
+
 ## 1. Cài đặt mới (PostgreSQL 16, `ON_ERROR_STOP=1`)
+Cách nhanh nhất:
+```bash
+psql -v ON_ERROR_STOP=1 -U <admin_user> -d <target_db> -f database/install.sql
+```
+*(Hoặc chạy `psql -v ON_ERROR_STOP=1 -U <admin_user> -d <target_db> -f database/schema_final.sql`)*
+
+Thứ tự chi tiết bên trong `database/install.sql`:
 1. `database/table.sql` — 17 bảng lõi & ràng buộc.
 2. `database/step3_hoadon_hang.sql` — Trigger tổng tiền, chi tiêu năm, hạng/điểm, bất biến hóa đơn và kích hoạt gói.
 3. `database/step3_vd02_vd05.sql` — `SoBuoiPT`, `SoBuoiConLai`, `LICH_HEN_PT.MaDangKy`, chống overbooking `btree_gist`, lịch PT & hoa hồng.
