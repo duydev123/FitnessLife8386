@@ -1,0 +1,1549 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kho hàng &amp; chuyển kho — FitnessLife</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="1bcf9d4d8d26aca1===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#242424',
+        'on-primary': '#FFFFFF',
+        'background': '#FFFFFF',
+        'on-background': '#242424',
+        'surface': '#F3F4F6',
+        'on-surface': '#242424',
+        'surface-container': '#FFFFFF',
+        'on-surface-variant': '#676B75',
+        'muted': '#676B75',
+        'border': '#E5E7EB',
+        'focus-ring': '#9CA3AF',
+        'sidebar-surface': '#FAFAFA',
+        'sidebar-ink': '#171717',
+        'chart-gray': '#777778',
+        'destructive': '#E40014',
+        'on-destructive': '#FFFFFF',
+        'destructive-container': '#FEF2F2',
+        'on-destructive-container': '#991B1B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#166534',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.9px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-background text-on-background font-body antialiased min-h-screen flex">
+
+  <!-- Branch Manager Shared Sidebar (240px) -->
+  <aside id="manager-sidebar" class="hidden lg:flex lg:flex-col w-60 shrink-0 bg-sidebar-surface border-r border-border min-h-screen justify-between">
+    <div>
+      <!-- Brand Logo -->
+      <div class="h-16 px-lg flex items-center gap-sm border-b border-border">
+        <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center">
+          <i data-lucide="dumbbell" class="w-5 h-5" aria-hidden="true"></i>
+        </div>
+        <span class="font-headline text-headline-sm text-sidebar-ink" data-design-text-token="headline-sm">FitnessLife</span>
+      </div>
+
+      <!-- Branch Manager Navigation -->
+      <nav aria-label="Điều hướng quản lý chi nhánh" class="p-md flex flex-col gap-xs">
+        <a href="../branch-dashboard/BranchDashboard.html" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg transition-colors duration-state-change">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg">Tổng quan chi nhánh</span>
+        </a>
+        <a href="../branch-invoices/BranchInvoices.html" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg transition-colors duration-state-change">
+          <i data-lucide="receipt" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg">Quản lý hóa đơn</span>
+        </a>
+        <a href="#kho-hang-chuyen-kho" aria-current="page" class="flex items-center gap-md px-md py-md rounded bg-background border border-border text-sidebar-ink font-title text-title-md">
+          <i data-lucide="package" class="w-4 h-4 shrink-0 text-sidebar-ink" aria-hidden="true"></i>
+          <span data-design-text-token="title-md">Kho hàng &amp; chuyển kho</span>
+        </a>
+        <a href="#van-hanh-hoi-vien" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg transition-colors duration-state-change">
+          <i data-lucide="users" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg">Vận hành &amp; hội viên</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Bottom Account Section -->
+    <div class="p-md border-t border-border flex flex-col gap-sm">
+      <div class="flex items-center gap-sm px-sm py-xs">
+        <div class="w-9 h-9 rounded-full bg-surface border border-border flex items-center justify-center font-title text-label-md text-sidebar-ink shrink-0">
+          TB
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="font-title text-title-md text-sidebar-ink truncate" data-design-text-token="title-md">Nguyễn Thanh Bình</p>
+          <p class="font-body text-body-sm text-muted truncate" data-design-text-token="body-sm">Quản lý chi nhánh</p>
+        </div>
+      </div>
+      <a href="../login/Login.html" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface hover:text-destructive font-label text-label-md transition-colors duration-state-change">
+        <i data-lucide="log-out" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span data-design-text-token="label-md">Đăng xuất</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Mobile Navigation Drawer -->
+  <dialog id="mobile-nav-drawer" data-component-id="modal-drawer" data-component-type="modal" data-component-variant="drawer" aria-labelledby="mobile-drawer-title" class="m-0 h-full max-h-none w-72 border-r border-border bg-sidebar-surface p-0">
+    <div class="min-h-screen flex flex-col justify-between">
+      <div>
+        <header class="h-16 px-lg flex items-center justify-between border-b border-border">
+          <div class="flex items-center gap-sm">
+            <div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center">
+              <i data-lucide="dumbbell" class="w-4 h-4" aria-hidden="true"></i>
+            </div>
+            <span id="mobile-drawer-title" class="font-headline text-title-lg text-sidebar-ink" data-design-text-token="title-lg">FitnessLife</span>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;mobile-nav-drawer&#39;).close()" aria-label="Đóng menu" class="p-xs rounded text-muted hover:bg-surface">
+            <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </header>
+        <nav aria-label="Điều hướng di động" class="p-md flex flex-col gap-xs">
+          <a href="../branch-dashboard/BranchDashboard.html" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Tổng quan chi nhánh</span>
+          </a>
+          <a href="../branch-invoices/BranchInvoices.html" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg">
+            <i data-lucide="receipt" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Quản lý hóa đơn</span>
+          </a>
+          <a href="#kho-hang-chuyen-kho" aria-current="page" class="flex items-center gap-md px-md py-md rounded bg-background border border-border text-sidebar-ink font-title text-title-md">
+            <i data-lucide="package" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="title-md">Kho hàng &amp; chuyển kho</span>
+          </a>
+          <a href="#van-hanh-hoi-vien" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg">
+            <i data-lucide="users" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Vận hành &amp; hội viên</span>
+          </a>
+        </nav>
+      </div>
+      <div class="p-md border-t border-border">
+        <a href="../login/Login.html" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface hover:text-destructive font-label text-label-md">
+          <i data-lucide="log-out" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Đăng xuất</span>
+        </a>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Main Column -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Header (64px) -->
+    <header class="h-16 px-lg lg:px-2xl border-b border-border bg-background flex items-center justify-between gap-md sticky top-0 z-10">
+      <div class="flex items-center gap-md min-w-0">
+        <button type="button" onclick="document.getElementById(&#39;mobile-nav-drawer&#39;).showModal()" aria-label="Mở menu điều hướng" class="lg:hidden p-sm rounded border border-border text-on-background hover:bg-surface">
+          <i data-lucide="menu" class="w-4 h-4" aria-hidden="true"></i>
+        </button>
+
+        <!-- Breadcrumb -->
+        <nav data-component-id="breadcrumb-standard" data-component-type="breadcrumb" data-component-variant="standard" aria-label="Breadcrumb" class="flex items-center gap-xs min-w-0">
+          <ol class="flex items-center gap-xs">
+            <li class="hidden sm:flex items-center gap-xs">
+              <span class="font-body text-body-sm text-muted" data-design-text-token="body-sm">Quản lý chi nhánh</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-muted" aria-hidden="true"></i>
+            </li>
+            <li aria-current="page">
+              <span class="font-title text-title-md text-on-background truncate" data-design-text-token="title-md">Kho hàng &amp; chuyển kho</span>
+            </li>
+          </ol>
+        </nav>
+      </div>
+
+      <!-- Assigned Branch & Manager Account Dropdown (no global branch switcher) -->
+      <div class="flex items-center gap-md shrink-0">
+        <span class="hidden md:inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface border border-border font-label text-label-sm text-on-background" data-design-text-token="label-sm">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-on-surface-variant" aria-hidden="true"></i>
+          <span>FitnessLife Quận 1 — Nguyễn Huệ</span>
+        </span>
+
+        <details class="relative">
+          <summary class="list-none cursor-pointer inline-flex items-center gap-xs px-md py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background">
+            <span>Nguyễn Thanh Bình</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-muted" aria-hidden="true"></i>
+          </summary>
+          <div class="absolute right-0 mt-xs w-56 rounded-md border border-border bg-background shadow-md p-xs z-20">
+            <div class="px-md py-sm border-b border-border">
+              <p class="font-title text-title-md text-on-background">Nguyễn Thanh Bình</p>
+              <p class="font-body text-body-sm text-on-surface-variant">Vai trò: Quản lý chi nhánh</p>
+            </div>
+            <a href="../login/Login.html" class="mt-xs flex items-center gap-sm px-md py-sm rounded text-body-sm text-destructive hover:bg-surface">
+              <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Đăng xuất</span>
+            </a>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-lg lg:px-2xl lg:py-lg max-w-[1360px] w-full mx-auto flex flex-col gap-md pb-24">
+
+      <!-- Page Header -->
+      <section aria-label="Tiêu đề kho hàng và chuyển kho" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-sm">
+        <div class="flex flex-col gap-0.5">
+          <h1 class="font-headline text-headline-lg text-on-background" data-design-text-token="headline-lg">Kho hàng &amp; chuyển kho</h1>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Theo dõi tồn kho và điều phối hàng hóa giữa các chi nhánh.
+          </p>
+        </div>
+
+        <button type="button" onclick="openCreateTransferDrawer()" class="inline-flex items-center gap-xs px-lg py-sm rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md self-start sm:self-auto shrink-0 transition-colors duration-state-change">
+          <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+          <span>Lập phiếu chuyển kho</span>
+        </button>
+      </section>
+
+      <!-- Four Compact Monochrome KPI Cards -->
+      <section aria-label="Chỉ số kho hàng chi nhánh" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-md items-stretch">
+        <article data-component-id="card-outlined" data-component-type="card" class="h-full bg-background border border-border rounded-md p-lg flex flex-col justify-between gap-xs">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Mặt hàng trong kho</span>
+            <i data-lucide="package" class="w-4 h-4 text-muted shrink-0" aria-hidden="true"></i>
+          </div>
+          <p id="kpi-sku-count" class="font-headline text-headline-lg text-on-background tabular-nums" data-design-text-token="headline-lg">48</p>
+          <span class="font-body text-body-sm text-on-surface-variant">Đang quản lý tại chi nhánh</span>
+        </article>
+
+        <article data-component-id="card-outlined" data-component-type="card" class="h-full bg-background border border-border rounded-md p-lg flex flex-col justify-between gap-xs">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Tổng số lượng tồn</span>
+            <i data-lucide="layers" class="w-4 h-4 text-muted shrink-0" aria-hidden="true"></i>
+          </div>
+          <p id="kpi-total-units" class="font-headline text-headline-lg text-on-background tabular-nums" data-design-text-token="headline-lg">1.286</p>
+          <span class="font-body text-body-sm text-on-surface-variant">Đơn vị sản phẩm khả dụng</span>
+        </article>
+
+        <article data-component-id="card-outlined" data-component-type="card" class="h-full bg-background border border-border rounded-md p-lg flex flex-col justify-between gap-xs">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Sắp hết hàng</span>
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-muted shrink-0" aria-hidden="true"></i>
+          </div>
+          <p id="kpi-low-stock" class="font-headline text-headline-lg text-on-background tabular-nums" data-design-text-token="headline-lg">5</p>
+          <span class="font-body text-body-sm text-on-surface-variant">Theo ngưỡng cảnh báo cấu hình</span>
+        </article>
+
+        <article data-component-id="card-outlined" data-component-type="card" class="h-full bg-background border border-border rounded-md p-lg flex flex-col justify-between gap-xs">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Phiếu chờ duyệt</span>
+            <i data-lucide="clipboard-list" class="w-4 h-4 text-muted shrink-0" aria-hidden="true"></i>
+          </div>
+          <p id="kpi-pending-transfers" class="font-headline text-headline-lg text-on-background tabular-nums" data-design-text-token="headline-lg">3</p>
+          <span class="font-body text-body-sm text-on-surface-variant">Liên quan đến chi nhánh</span>
+        </article>
+      </section>
+
+      <!-- Main Tabs -->
+      <div class="border-b border-border flex items-center justify-between gap-md">
+        <div role="tablist" aria-label="Phân hệ kho hàng và chuyển kho" class="flex items-center gap-lg">
+          <button id="tab-btn-inventory" type="button" role="tab" aria-selected="true" aria-controls="tab-panel-inventory" onclick="switchTab(&#39;inventory&#39;)" class="py-sm border-b-2 border-primary font-title text-title-md text-on-background inline-flex items-center gap-xs transition-colors duration-state-change">
+            <span>Tồn kho</span>
+            <span class="px-sm py-0.5 rounded-full bg-surface border border-border font-mono text-label-sm text-on-background tabular-nums">48</span>
+          </button>
+          <button id="tab-btn-transfers" type="button" role="tab" aria-selected="false" aria-controls="tab-panel-transfers" onclick="switchTab(&#39;transfers&#39;)" class="py-sm border-b-2 border-transparent font-label text-label-lg text-on-surface-variant hover:text-on-background inline-flex items-center gap-xs transition-colors duration-state-change">
+            <span>Phiếu chuyển kho</span>
+            <span id="tab-transfer-badge" class="px-sm py-0.5 rounded-full bg-surface border border-border font-mono text-label-sm text-on-surface-variant tabular-nums">12</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: INVENTORY (Default Active) -->
+      <section id="tab-panel-inventory" role="tabpanel" aria-labelledby="tab-btn-inventory" class="flex flex-col gap-md">
+        <!-- Inventory Filters -->
+        <div class="bg-background border border-border rounded-md p-lg flex flex-col gap-sm">
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-sm items-end">
+            <div class="xl:col-span-5 flex flex-col gap-xs">
+              <label for="inv-search" class="font-label text-label-md text-on-surface-variant">Tìm kiếm sản phẩm</label>
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+                <input id="inv-search" type="search" oninput="onInventoryFilterChange()" placeholder="Nhập mã sản phẩm hoặc tên sản phẩm..." class="w-full pl-9 pr-md py-xs rounded border border-border bg-background font-body text-body-sm text-on-background placeholder:text-muted focus:border-focus-ring focus:ring-0">
+              </div>
+            </div>
+
+            <div class="xl:col-span-3 flex flex-col gap-xs">
+              <label for="inv-status-filter" class="font-label text-label-md text-on-surface-variant">Trạng thái tồn kho</label>
+              <select id="inv-status-filter" onchange="onInventoryFilterChange()" class="w-full px-md py-xs rounded border border-border bg-background font-body text-body-sm text-on-background focus:border-focus-ring focus:ring-0">
+                <option value="all">Tất cả trạng thái</option>
+                <option value="in_stock">Còn hàng</option>
+                <option value="low_stock">Sắp hết hàng</option>
+                <option value="out_of_stock">Hết hàng</option>
+              </select>
+            </div>
+
+            <div class="xl:col-span-3 flex flex-col gap-xs">
+              <label for="inv-sort" class="font-label text-label-md text-on-surface-variant">Sắp xếp theo</label>
+              <select id="inv-sort" onchange="onInventoryFilterChange()" class="w-full px-md py-xs rounded border border-border bg-background font-body text-body-sm text-on-background focus:border-focus-ring focus:ring-0">
+                <option value="default">Mặc định</option>
+                <option value="name_asc">Tên sản phẩm (A–Z)</option>
+                <option value="name_desc">Tên sản phẩm (Z–A)</option>
+                <option value="qty_asc">Số lượng tồn (Thấp → Cao)</option>
+                <option value="qty_desc">Số lượng tồn (Cao → Thấp)</option>
+              </select>
+            </div>
+
+            <div class="xl:col-span-1 flex justify-end">
+              <button type="button" onclick="resetInventoryFilters()" class="w-full xl:w-auto inline-flex items-center justify-center gap-xs px-md py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background whitespace-nowrap transition-colors duration-state-change">
+                <span>Xóa bộ lọc</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inventory Table Card -->
+        <div class="bg-background border border-border rounded-md flex flex-col">
+          <div class="px-lg py-md border-b border-border flex flex-wrap items-center justify-between gap-md">
+            <div class="flex items-center gap-sm">
+              <h2 class="font-title text-title-lg text-on-background" data-design-text-token="title-lg">Danh mục tồn kho chi nhánh</h2>
+              <span id="inv-total-badge" class="px-sm py-0.5 rounded-full bg-surface border border-border font-mono text-label-sm text-on-background tabular-nums">48</span>
+            </div>
+            <button type="button" onclick="simulateInventoryRefresh()" class="inline-flex items-center gap-xs px-md py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background transition-colors duration-state-change">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5" aria-hidden="true"></i>
+              <span>Làm mới</span>
+            </button>
+          </div>
+
+          <!-- Loading Skeleton -->
+          <div id="inv-loading-state" class="hidden p-lg flex-col gap-sm" aria-hidden="true">
+            <div class="h-11 bg-surface rounded animate-pulse"></div>
+            <div class="h-11 bg-surface rounded animate-pulse"></div>
+            <div class="h-11 bg-surface rounded animate-pulse"></div>
+          </div>
+
+          <!-- Error State -->
+          <div id="inv-error-state" class="hidden p-2xl flex-col items-center text-center gap-sm">
+            <i data-lucide="alert-triangle" class="w-6 h-6 text-destructive" aria-hidden="true"></i>
+            <p class="font-title text-title-md text-on-background">Không thể tải dữ liệu tồn kho</p>
+            <p class="font-body text-body-sm text-on-surface-variant">Vui lòng thử lại sau ít phút.</p>
+          </div>
+
+          <!-- Empty State -->
+          <div id="inv-empty-state" class="hidden p-2xl flex-col items-center text-center gap-xs">
+            <i data-lucide="package" class="w-6 h-6 text-muted" aria-hidden="true"></i>
+            <p class="font-title text-title-md text-on-background">Không tìm thấy sản phẩm phù hợp</p>
+            <p class="font-body text-body-sm text-on-surface-variant">Thử điều chỉnh từ khóa tìm kiếm hoặc bộ lọc trạng thái tồn kho.</p>
+          </div>
+
+          <!-- Table -->
+          <div id="inv-table-wrap" class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-sidebar-surface border-b border-border">
+                  <th class="px-lg py-sm font-label text-label-md text-on-background whitespace-nowrap">Mã sản phẩm</th>
+                  <th class="px-lg py-sm font-label text-label-md text-on-background whitespace-nowrap">Tên sản phẩm</th>
+                  <th class="px-lg py-sm font-label text-label-md text-on-background text-right whitespace-nowrap">Đơn giá</th>
+                  <th class="px-lg py-sm font-label text-label-md text-on-background text-right whitespace-nowrap">Số lượng tồn</th>
+                  <th class="px-lg py-sm font-label text-label-md text-on-background whitespace-nowrap">Trạng thái</th>
+                  <th class="px-lg py-sm font-label text-label-md text-on-background text-right whitespace-nowrap">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="inv-table-body" class="divide-y divide-border">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <div id="inv-pagination" class="px-lg py-md border-t border-border bg-sidebar-surface flex flex-wrap items-center justify-between gap-md">
+            <span id="inv-page-info" class="font-body text-body-sm text-on-surface-variant tabular-nums">Hiển thị 1–8 / 48 mặt hàng</span>
+            <div class="inline-flex items-center gap-xs">
+              <button id="btn-prev-inv" type="button" onclick="changeInventoryPage(-1)" class="px-md py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background disabled:bg-surface disabled:text-on-surface-variant disabled:pointer-events-none">
+                Trước
+              </button>
+              <span id="inv-page-number" class="px-sm font-body text-label-md text-on-surface-variant tabular-nums">Trang 1 / 6</span>
+              <button id="btn-next-inv" type="button" onclick="changeInventoryPage(1)" class="px-md py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background disabled:bg-surface disabled:text-on-surface-variant disabled:pointer-events-none">
+                Sau
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: STOCK TRANSFERS (Hidden by default) -->
+      <section id="tab-panel-transfers" role="tabpanel" aria-labelledby="tab-btn-transfers" class="hidden flex-col gap-md">
+        <!-- Transfer Filters -->
+        <div class="bg-background border border-border rounded-md p-lg flex flex-col gap-sm">
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-sm items-end">
+            <div class="xl:col-span-3 flex flex-col gap-xs">
+              <label for="tr-search" class="font-label text-label-md text-on-surface-variant">Tìm mã phiếu</label>
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+                <input id="tr-search" type="search" oninput="onTransferFilterChange()" placeholder="VD: PCK-2026-1207-012" class="w-full pl-9 pr-md py-xs rounded border border-border bg-background font-body text-body-sm text-on-background placeholder:text-muted focus:border-focus-ring focus:ring-0">
+              </div>
+            </div>
+
+            <div class="xl:col-span-2 flex flex-col gap-xs">
+              <label for="tr-direction" class="font-label text-label-md text-on-surface-variant">Luồng chuyển</label>
+              <select id="tr-direction" onchange="onTransferFilterChange()" class="w-full px-md py-xs rounded border border-border bg-background font-body text-body-sm text-on-background focus:border-focus-ring focus:ring-0">
+                <option value="all">Tất cả</option>
+                <option value="outgoing">Chuyển đi</option>
+                <option value="incoming">Nhận về</option>
+              </select>
+            </div>
+
+            <div class="xl:col-span-3 grid grid-cols-2 gap-xs">
+              <div class="flex flex-col gap-xs">
+                <label for="tr-date-from" class="font-label text-label-md text-on-surface-variant">Từ ngày</label>
+                <input id="tr-date-from" type="text" value="01/12/2026" placeholder="DD/MM/YYYY" onchange="onTransferFilterChange()" class="w-full px-sm py-xs rounded border border-border bg-background font-body text-body-sm text-on-background tabular-nums focus:border-focus-ring focus:ring-0">
+              </div>
+              <div class="flex flex-col gap-xs">
+                <label for="tr-date-to" class="font-label text-label-md text-on-surface-variant">Đến ngày</label>
+                <input id="tr-date-to" type="text" value="07/12/2026" placeholder="DD/MM/YYYY" onchange="onTransferFilterChange()" class="w-full px-sm py-xs rounded border border-border bg-background font-body text-body-sm text-on-background tabular-nums focus:border-focus-ring focus:ring-0">
+              </div>
+            </div>
+
+            <div class="xl:col-span-2 flex flex-col gap-xs">
+              <label for="tr-status" class="font-label text-label-md text-on-surface-variant">Trạng thái</label>
+              <select id="tr-status" onchange="onTransferFilterChange()" class="w-full px-md py-xs rounded border border-border bg-background font-body text-body-sm text-on-background focus:border-focus-ring focus:ring-0">
+                <option value="all">Tất cả trạng thái</option>
+                <option value="pending">Chờ duyệt</option>
+                <option value="approved">Đã duyệt</option>
+                <option value="completed">Hoàn tất</option>
+                <option value="canceled">Đã hủy</option>
+              </select>
+            </div>
+
+            <div class="xl:col-span-2 flex flex-col gap-xs">
+              <label for="tr-branch" class="font-label text-label-md text-on-surface-variant">Chi nhánh liên quan</label>
+              <select id="tr-branch" onchange="onTransferFilterChange()" class="w-full px-md py-xs rounded border border-border bg-background font-body text-body-sm text-on-background focus:border-focus-ring focus:ring-0">
+                <option value="all">Tất cả chi nhánh</option>
+                <option value="FitnessLife Quận 3 — Võ Văn Tần">Quận 3 — Võ Văn Tần</option>
+                <option value="FitnessLife Quận 7 — Phú Mỹ Hưng">Quận 7 — Phú Mỹ Hưng</option>
+                <option value="FitnessLife Bình Thạnh — Landmark">Bình Thạnh — Landmark</option>
+                <option value="FitnessLife Thủ Đức — Thảo Điền">Thủ Đức — Thảo Điền</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Transfers Table Card -->
+        <div class="bg-background border border-border rounded-md flex flex-col">
+          <div class="px-lg py-md border-b border-border flex flex-wrap items-center justify-between gap-md">
+            <div class="flex items-center gap-sm">
+              <h2 class="font-title text-title-lg text-on-background" data-design-text-token="title-lg">Danh sách phiếu chuyển kho</h2>
+              <span id="tr-total-badge" class="px-sm py-0.5 rounded-full bg-surface border border-border font-mono text-label-sm text-on-background tabular-nums">12</span>
+            </div>
+            <button type="button" onclick="resetTransferFilters()" class="inline-flex items-center gap-xs px-md py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background transition-colors duration-state-change">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5" aria-hidden="true"></i>
+              <span>Xóa bộ lọc</span>
+            </button>
+          </div>
+
+          <div id="tr-empty-state" class="hidden p-2xl flex-col items-center text-center gap-xs">
+            <i data-lucide="arrow-left-right" class="w-6 h-6 text-muted" aria-hidden="true"></i>
+            <p class="font-title text-title-md text-on-background">Không tìm thấy phiếu chuyển kho phù hợp</p>
+            <p class="font-body text-body-sm text-on-surface-variant">Thử thay đổi bộ lọc luồng chuyển, khoảng ngày hoặc trạng thái.</p>
+          </div>
+
+          <div id="tr-table-wrap" class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-sidebar-surface border-b border-border">
+                  <th class="px-lg py-sm font-label text-label-md text-on-surface-variant whitespace-nowrap">Mã phiếu</th>
+                  <th class="px-lg py-sm font-label text-label-md text-on-surface-variant whitespace-nowrap">Chi nhánh xuất</th>
+                  <th class="px-lg py-sm font-label text-label-md text-on-surface-variant whitespace-nowrap">Chi nhánh nhập</th>
+                  <th class="px-lg py-sm font-label text-label-md text-on-surface-variant whitespace-nowrap">Ngày lập</th>
+                  <th class="px-lg py-sm font-label text-label-md text-on-surface-variant whitespace-nowrap">Người lập</th>
+                  <th class="px-lg py-sm font-label text-label-md text-on-surface-variant whitespace-nowrap">Trạng thái</th>
+                  <th class="px-lg py-sm font-label text-label-md text-on-surface-variant text-right whitespace-nowrap">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="tr-table-body" class="divide-y divide-border">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- RIGHT-SIDE DRAWER: PRODUCT STOCK DETAIL (Read-Only) -->
+  <div id="product-drawer-backdrop" onclick="closeProductDrawer()" class="fixed inset-0 z-30 bg-primary/30 hidden" aria-hidden="true"></div>
+  <aside id="product-detail-drawer" role="dialog" aria-modal="true" aria-labelledby="product-drawer-title" class="fixed top-0 right-0 z-40 h-full w-full max-w-md bg-background border-l border-border shadow-lg hidden flex-col">
+    <div class="h-16 px-xl border-b border-border flex items-center justify-between gap-md shrink-0">
+      <h2 id="product-drawer-title" class="font-headline text-headline-sm text-on-background truncate">Chi tiết tồn kho</h2>
+      <button type="button" onclick="closeProductDrawer()" aria-label="Đóng chi tiết sản phẩm" class="p-xs rounded text-muted hover:bg-surface">
+        <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div id="product-drawer-body" class="flex-1 overflow-y-auto p-xl flex flex-col gap-md"></div>
+    <div class="px-xl py-md border-t border-border bg-sidebar-surface flex items-center justify-end">
+      <button type="button" onclick="closeProductDrawer()" class="px-lg py-xs rounded bg-primary text-on-primary font-label text-label-md">Đóng</button>
+    </div>
+  </aside>
+
+  <!-- RIGHT-SIDE DRAWER: CREATE STOCK TRANSFER -->
+  <div id="create-drawer-backdrop" onclick="closeCreateTransferDrawer()" class="fixed inset-0 z-30 bg-primary/30 hidden" aria-hidden="true"></div>
+  <aside id="create-transfer-drawer" role="dialog" aria-modal="true" aria-labelledby="create-drawer-title" class="fixed top-0 right-0 z-40 h-full w-full max-w-2xl bg-background border-l border-border shadow-lg hidden flex-col">
+    <div class="h-16 px-xl border-b border-border flex items-center justify-between gap-md shrink-0">
+      <h2 id="create-drawer-title" class="font-headline text-headline-sm text-on-background">Lập phiếu chuyển kho</h2>
+      <button type="button" onclick="closeCreateTransferDrawer()" aria-label="Đóng biểu mẫu chuyển kho" class="p-xs rounded text-muted hover:bg-surface">
+        <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-xl flex flex-col gap-lg">
+      <!-- Transfer Metadata -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+        <div class="flex flex-col gap-xs">
+          <label for="ct-source-branch" class="font-label text-label-md text-on-surface-variant">Chi nhánh xuất</label>
+          <input id="ct-source-branch" type="text" value="FitnessLife Quận 1 — Nguyễn Huệ" readonly class="w-full px-md py-xs rounded border border-border bg-surface font-body text-body-sm text-on-surface-variant">
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <label for="ct-dest-branch" class="font-label text-label-md text-on-background">Chi nhánh nhập <span class="text-destructive">*</span></label>
+          <select id="ct-dest-branch" onchange="validateCreateTransferForm()" class="w-full px-md py-xs rounded border border-border bg-background font-body text-body-sm text-on-background focus:border-focus-ring focus:ring-0">
+            <option value>Chọn chi nhánh nhận...</option>
+            <option value="FitnessLife Quận 3 — Võ Văn Tần">FitnessLife Quận 3 — Võ Văn Tần</option>
+            <option value="FitnessLife Quận 7 — Phú Mỹ Hưng">FitnessLife Quận 7 — Phú Mỹ Hưng</option>
+            <option value="FitnessLife Bình Thạnh — Landmark">FitnessLife Bình Thạnh — Landmark</option>
+            <option value="FitnessLife Thủ Đức — Thảo Điền">FitnessLife Thủ Đức — Thảo Điền</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <label for="ct-date" class="font-label text-label-md text-on-surface-variant">Ngày lập</label>
+          <input id="ct-date" type="text" value="07/12/2026 10:15" readonly class="w-full px-md py-xs rounded border border-border bg-surface font-body text-body-sm text-on-surface-variant tabular-nums">
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <label for="ct-creator" class="font-label text-label-md text-on-surface-variant">Người lập</label>
+          <input id="ct-creator" type="text" value="Nguyễn Thanh Bình" readonly class="w-full px-md py-xs rounded border border-border bg-surface font-body text-body-sm text-on-surface-variant">
+        </div>
+
+        <div class="sm:col-span-2 flex flex-col gap-xs">
+          <label for="ct-note" class="font-label text-label-md text-on-surface-variant">Ghi chú</label>
+          <textarea id="ct-note" rows="2" placeholder="Nhập ghi chú điều phối (không bắt buộc)..." class="w-full px-md py-xs rounded border border-border bg-background font-body text-body-sm text-on-background placeholder:text-muted focus:border-focus-ring focus:ring-0"></textarea>
+        </div>
+      </section>
+
+      <!-- Add Product Row -->
+      <section class="flex flex-col gap-sm">
+        <div class="flex flex-col gap-xs">
+          <label for="ct-product-search" class="font-label text-label-md text-on-background">Tìm kiếm sản phẩm</label>
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+            <input id="ct-product-search" type="search" oninput="filterCreateTransferProducts()" placeholder="Tìm theo mã hoặc tên sản phẩm..." class="w-full pl-9 pr-md py-xs rounded border border-border bg-background font-body text-body-sm text-on-background placeholder:text-muted focus:border-focus-ring focus:ring-0">
+          </div>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-end gap-sm">
+          <div class="flex-1 flex flex-col gap-xs">
+            <label for="ct-product-select" class="font-label text-label-md text-on-background">Chọn sản phẩm chuyển</label>
+            <select id="ct-product-select" class="w-full px-md py-xs rounded border border-border bg-background font-body text-body-sm text-on-background focus:border-focus-ring focus:ring-0">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+          <button type="button" onclick="addProductToTransfer()" class="inline-flex items-center justify-center gap-xs px-md py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background shrink-0">
+            <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+            <span>Thêm sản phẩm</span>
+          </button>
+        </div>
+
+        <p id="ct-validation-error" class="hidden font-body text-body-sm text-destructive"></p>
+
+        <!-- Selected Items Table -->
+        <div class="rounded-md border border-border overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-sidebar-surface border-b border-border">
+                <th class="px-md py-xs font-label text-label-sm text-on-surface-variant">Mã SP</th>
+                <th class="px-md py-xs font-label text-label-sm text-on-surface-variant">Tên sản phẩm</th>
+                <th class="px-md py-xs font-label text-label-sm text-on-surface-variant text-right">Tồn khả dụng</th>
+                <th class="px-md py-xs font-label text-label-sm text-on-surface-variant text-right">SL chuyển</th>
+                <th class="px-md py-xs font-label text-label-sm text-on-surface-variant text-right">Xóa</th>
+              </tr>
+            </thead>
+            <tbody id="ct-items-body" class="divide-y divide-border">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="rounded-md border border-border bg-surface px-md py-sm flex items-center justify-between font-body text-body-sm">
+          <span class="text-on-surface-variant">Tổng số loại sản phẩm: <strong id="ct-total-types" class="font-title text-on-background tabular-nums">0</strong></span>
+          <span class="text-on-surface-variant">Tổng số lượng chuyển: <strong id="ct-total-qty" class="font-title text-on-background tabular-nums">0</strong></span>
+        </div>
+      </section>
+    </div>
+
+    <div class="px-xl py-md border-t border-border bg-sidebar-surface flex items-center justify-end gap-sm shrink-0">
+      <button type="button" onclick="closeCreateTransferDrawer()" class="px-lg py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background">
+        Hủy
+      </button>
+      <button id="btn-submit-transfer" type="button" onclick="submitCreateTransfer()" disabled class="px-lg py-xs rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md disabled:bg-surface disabled:text-on-surface-variant disabled:pointer-events-none">
+        Lập phiếu chuyển kho
+      </button>
+    </div>
+  </aside>
+
+  <!-- RIGHT-SIDE DRAWER: TRANSFER DETAIL -->
+  <div id="transfer-drawer-backdrop" onclick="closeTransferDetailDrawer()" class="fixed inset-0 z-30 bg-primary/30 hidden" aria-hidden="true"></div>
+  <aside id="transfer-detail-drawer" role="dialog" aria-modal="true" aria-labelledby="transfer-drawer-title" class="fixed top-0 right-0 z-40 h-full w-full max-w-xl bg-background border-l border-border shadow-lg hidden flex-col">
+    <div class="h-16 px-xl border-b border-border flex items-center justify-between gap-md shrink-0">
+      <div class="flex items-center gap-sm min-w-0">
+        <h2 id="transfer-drawer-title" class="font-headline text-headline-sm text-on-background truncate">Chi tiết phiếu chuyển kho</h2>
+        <span id="transfer-drawer-badge"></span>
+      </div>
+      <button type="button" onclick="closeTransferDetailDrawer()" aria-label="Đóng chi tiết phiếu chuyển kho" class="p-xs rounded text-muted hover:bg-surface">
+        <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div id="transfer-drawer-body" class="flex-1 overflow-y-auto p-xl flex flex-col gap-lg"></div>
+    <div id="transfer-drawer-footer" class="px-xl py-md border-t border-border bg-sidebar-surface flex items-center justify-between gap-md shrink-0"></div>
+  </aside>
+
+  <!-- CONFIRMATION MODAL FOR TRANSFER APPROVAL / COMPLETION / CANCELLATION -->
+  <div id="confirm-modal-backdrop" class="fixed inset-0 z-50 bg-primary/40 hidden items-center justify-center p-lg">
+    <div role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" class="w-full max-w-md rounded-lg border border-border bg-background shadow-lg flex flex-col overflow-hidden">
+      <div class="px-xl py-lg border-b border-border flex items-center justify-between gap-md">
+        <h2 id="confirm-modal-title" class="font-headline text-headline-sm text-on-background">Xác nhận thao tác</h2>
+        <button type="button" onclick="closeConfirmModal()" aria-label="Đóng hộp thoại" class="p-xs rounded text-muted hover:bg-surface">
+          <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="p-xl flex flex-col gap-sm">
+        <p id="confirm-modal-message" class="font-body text-body-md text-on-surface-variant"></p>
+      </div>
+      <div class="px-xl py-md border-t border-border bg-sidebar-surface flex items-center justify-end gap-sm">
+        <button type="button" onclick="closeConfirmModal()" class="px-lg py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background">Quay lại</button>
+        <button id="confirm-modal-action-btn" type="button" onclick="executeTransferAction()" class="px-lg py-xs rounded bg-primary text-on-primary font-label text-label-md">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-notification" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-50 hidden items-center gap-sm px-lg py-md rounded-md bg-primary text-on-primary shadow-lg">
+    <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+    <span id="toast-message" class="font-label text-label-md"></span>
+  </div>
+
+  <script>
+    const ASSIGNED_BRANCH = 'FitnessLife Quận 1 — Nguyễn Huệ';
+    const LOW_STOCK_THRESHOLD = 10;
+
+    const FEATURED_PRODUCTS = [
+      { code: 'SP-001', name: 'Bình nước giữ nhiệt 750ml', price: 320000, qty: 48 },
+      { code: 'SP-002', name: 'Khăn tập FitnessLife', price: 120000, qty: 85 },
+      { code: 'SP-003', name: 'Găng tay tập gym', price: 250000, qty: 4 },
+      { code: 'SP-004', name: 'Bình lắc protein', price: 180000, qty: 0 },
+      { code: 'SP-005', name: 'Túi thể thao', price: 450000, qty: 32 }
+    ];
+
+    // Generate 48 total products summing to exactly 1,286 units with exactly 5 low-stock items
+    const INVENTORY_ITEMS = (() => {
+      const names = [
+        'Dây kháng lực Mini Band', 'Dây nhảy tốc độ lõi thép', 'Đai lưng tập tạ da bò',
+        'Thảm tập Yoga TPE 6mm', 'Bình lắc Inox 600ml', 'Áo thun tập luyện DryFit',
+        'Quần short thể thao nam', 'Vớ thể thao cổ trung', 'Dây kéo lưng Lifting Straps',
+        'Băng cổ tay hỗ trợ tập nặng', 'Bóng massage phục hồi cơ', 'Con lăn giãn cơ Foam Roller',
+        'Gói Whey Protein lẻ', 'Thanh năng lượng Protein Bar', 'Nước điện giải bổ sung khoáng',
+        'Khóa tủ đồ cá nhân 4 số', 'Túi đựng giày chống thấm', 'Bình nước thể thao 1000ml',
+        'Áo bra thể thao nữ', 'Găng tay hở ngón Pro', 'Băng đầu gối hỗ trợ Squat',
+        'Khăn lau mồ hôi cỡ lớn', 'Mũ lưỡi trai FitnessLife', 'Dây kháng lực Heavy Band',
+        'Thanh đẩy hít đất Push-up Bar', 'Kìm bóp tay điều chỉnh lực', 'Bình giữ nhiệt nắp bật',
+        'Áo hoodie khoác tập', 'Túi đeo chéo phòng tập', 'Ống bọc thanh đòn Barbell Pad',
+        'Vớ chống trượt Yoga/Pilates', 'Băng trán thấm mồ hôi', 'Bột phấn tay Liquid Chalk',
+        'Dây móc cổ chân tập mông', 'Gối lót đầu gối tập bụng', 'Khăn lạnh thể thao',
+        'Bình nước nhựa Tritan 700ml', 'Bộ dây kháng lực 5 mức', 'Túi giặt đồ tập lưới',
+        'Áo tanktop thoáng khí', 'Dây đeo bình nước tiện lợi', 'Vòng kháng lực vải Fabric',
+        'Bộ vệ sinh bình lắc'
+      ];
+      const prices = [150000, 190000, 220000, 280000, 350000, 390000, 420000, 490000, 550000];
+      // Total target = 1286; featured sum = 48+85+4+0+32 = 169 -> remaining 43 items need 1117 units, with 4 more low_stock (total 5)
+      const list = [...FEATURED_PRODUCTS];
+      const remainingQtyPool = [
+        6, 8, 5, 7, // 4 more low-stock items (total = 5 with SP-003)
+        0, 0, // 2 more out-of-stock items
+        38, 42, 29, 34, 26, 31, 25, 28, 36, 22,
+        30, 25, 33, 18, 27, 35, 24, 39, 28, 31,
+        29, 37, 26, 34, 23, 32, 28, 35, 27, 30,
+        25, 33, 29, 31, 26, 28, 17 // sum check: 26 + 0 + 1091 = 1117 -> 1117 + 169 = 1286
+      ];
+
+      for (let i = 0; i < 43; i++) {
+        list.push({
+          code: `SP-${String(i + 6).padStart(3, '0')}`,
+          name: names[i],
+          price: prices[i % prices.length],
+          qty: remainingQtyPool[i]
+        });
+      }
+      return list;
+    })();
+
+    const TRANSFERS = [
+      {
+        code: 'PCK-2026-1207-012',
+        sourceBranch: 'FitnessLife Quận 1 — Nguyễn Huệ',
+        destBranch: 'FitnessLife Quận 3 — Võ Văn Tần',
+        dateISO: '2026-12-07',
+        dateDisplay: '07/12/2026 09:30',
+        creator: 'Nguyễn Thanh Bình',
+        status: 'pending',
+        note: 'Bổ sung bình nước và khăn tập cho cuối tuần.',
+        items: [
+          { code: 'SP-001', name: 'Bình nước giữ nhiệt 750ml', qty: 10 },
+          { code: 'SP-002', name: 'Khăn tập FitnessLife', qty: 15 }
+        ]
+      },
+      {
+        code: 'PCK-2026-1207-011',
+        sourceBranch: 'FitnessLife Quận 7 — Phú Mỹ Hưng',
+        destBranch: 'FitnessLife Quận 1 — Nguyễn Huệ',
+        dateISO: '2026-12-07',
+        dateDisplay: '07/12/2026 08:45',
+        creator: 'Trần Quốc Hưng',
+        status: 'pending',
+        note: 'Điều chuyển bổ sung găng tay tập gym.',
+        items: [
+          { code: 'SP-003', name: 'Găng tay tập gym', qty: 20 }
+        ]
+      },
+      {
+        code: 'PCK-2026-1206-010',
+        sourceBranch: 'FitnessLife Bình Thạnh — Landmark',
+        destBranch: 'FitnessLife Quận 1 — Nguyễn Huệ',
+        dateISO: '2026-12-06',
+        dateDisplay: '06/12/2026 16:20',
+        creator: 'Lê Hoàng Mai',
+        status: 'pending',
+        note: 'Cấp bù bình lắc protein đang hết hàng.',
+        items: [
+          { code: 'SP-004', name: 'Bình lắc protein', qty: 25 }
+        ]
+      },
+      {
+        code: 'PCK-2026-1206-009',
+        sourceBranch: 'FitnessLife Quận 1 — Nguyễn Huệ',
+        destBranch: 'FitnessLife Thủ Đức — Thảo Điền',
+        dateISO: '2026-12-06',
+        dateDisplay: '06/12/2026 11:10',
+        creator: 'Nguyễn Thanh Bình',
+        status: 'approved',
+        note: 'Đã đóng gói, chờ xe vận chuyển nội bộ.',
+        items: [
+          { code: 'SP-005', name: 'Túi thể thao', qty: 8 }
+        ]
+      },
+      {
+        code: 'PCK-2026-1205-008',
+        sourceBranch: 'FitnessLife Quận 1 — Nguyễn Huệ',
+        destBranch: 'FitnessLife Quận 3 — Võ Văn Tần',
+        dateISO: '2026-12-05',
+        dateDisplay: '05/12/2026 14:00',
+        creator: 'Nguyễn Thanh Bình',
+        status: 'completed',
+        note: 'Đã bàn giao đủ số lượng.',
+        items: [
+          { code: 'SP-002', name: 'Khăn tập FitnessLife', qty: 20 }
+        ]
+      },
+      {
+        code: 'PCK-2026-1204-007',
+        sourceBranch: 'FitnessLife Quận 3 — Võ Văn Tần',
+        destBranch: 'FitnessLife Quận 1 — Nguyễn Huệ',
+        dateISO: '2026-12-04',
+        dateDisplay: '04/12/2026 10:15',
+        creator: 'Phạm Minh Đức',
+        status: 'completed',
+        note: 'Nhập bổ sung đầu tháng.',
+        items: [
+          { code: 'SP-001', name: 'Bình nước giữ nhiệt 750ml', qty: 15 }
+        ]
+      },
+      {
+        code: 'PCK-2026-1203-006',
+        sourceBranch: 'FitnessLife Quận 1 — Nguyễn Huệ',
+        destBranch: 'FitnessLife Quận 7 — Phú Mỹ Hưng',
+        dateISO: '2026-12-03',
+        dateDisplay: '03/12/2026 15:40',
+        creator: 'Nguyễn Thanh Bình',
+        status: 'canceled',
+        note: 'Chi nhánh nhận đã tự nhập đủ hàng.',
+        items: [
+          { code: 'SP-005', name: 'Túi thể thao', qty: 5 }
+        ]
+      },
+      {
+        code: 'PCK-2026-1202-005',
+        sourceBranch: 'FitnessLife Thủ Đức — Thảo Điền',
+        destBranch: 'FitnessLife Quận 1 — Nguyễn Huệ',
+        dateISO: '2026-12-02',
+        dateDisplay: '02/12/2026 09:20',
+        creator: 'Võ Ngọc Lan',
+        status: 'completed',
+        note: 'Hoàn tất đối soát kho.',
+        items: [
+          { code: 'SP-002', name: 'Khăn tập FitnessLife', qty: 30 }
+        ]
+      },
+      {
+        code: 'PCK-2026-1202-004',
+        sourceBranch: 'FitnessLife Quận 1 — Nguyễn Huệ',
+        destBranch: 'FitnessLife Bình Thạnh — Landmark',
+        dateISO: '2026-12-02',
+        dateDisplay: '02/12/2026 13:50',
+        creator: 'Nguyễn Thanh Bình',
+        status: 'completed',
+        note: '',
+        items: [
+          { code: 'SP-001', name: 'Bình nước giữ nhiệt 750ml', qty: 12 }
+        ]
+      },
+      {
+        code: 'PCK-2026-1201-003',
+        sourceBranch: 'FitnessLife Quận 1 — Nguyễn Huệ',
+        destBranch: 'FitnessLife Quận 3 — Võ Văn Tần',
+        dateISO: '2026-12-01',
+        dateDisplay: '01/12/2026 17:05',
+        creator: 'Nguyễn Thanh Bình',
+        status: 'completed',
+        note: '',
+        items: [
+          { code: 'SP-005', name: 'Túi thể thao', qty: 6 }
+        ]
+      },
+      {
+        code: 'PCK-2026-1201-002',
+        sourceBranch: 'FitnessLife Quận 7 — Phú Mỹ Hưng',
+        destBranch: 'FitnessLife Quận 1 — Nguyễn Huệ',
+        dateISO: '2026-12-01',
+        dateDisplay: '01/12/2026 11:30',
+        creator: 'Trần Quốc Hưng',
+        status: 'completed',
+        note: '',
+        items: [
+          { code: 'SP-002', name: 'Khăn tập FitnessLife', qty: 25 }
+        ]
+      },
+      {
+        code: 'PCK-2026-1201-001',
+        sourceBranch: 'FitnessLife Quận 1 — Nguyễn Huệ',
+        destBranch: 'FitnessLife Thủ Đức — Thảo Điền',
+        dateISO: '2026-12-01',
+        dateDisplay: '01/12/2026 08:15',
+        creator: 'Nguyễn Thanh Bình',
+        status: 'canceled',
+        note: 'Thay đổi kế hoạch điều phối.',
+        items: [
+          { code: 'SP-001', name: 'Bình nước giữ nhiệt 750ml', qty: 10 }
+        ]
+      }
+    ];
+
+    const INV_PAGE_SIZE = 8;
+    let invPage = 1;
+    let draftTransferItems = [];
+    let activeTransferCode = null;
+    let pendingModalAction = null;
+
+    function formatVND(amount) {
+      return amount.toLocaleString('vi-VN') + ' ₫';
+    }
+
+    function getStockStatus(qty) {
+      if (qty === 0) return 'out_of_stock';
+      if (qty < LOW_STOCK_THRESHOLD) return 'low_stock';
+      return 'in_stock';
+    }
+
+    function getStockBadgeHTML(qty) {
+      const s = getStockStatus(qty);
+      if (s === 'in_stock') {
+        return '<span class="inline-flex items-center px-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm border border-success/20">Còn hàng</span>';
+      }
+      if (s === 'low_stock') {
+        return '<span class="inline-flex items-center px-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm border border-warning/20">Sắp hết hàng</span>';
+      }
+      return '<span class="inline-flex items-center px-sm py-0.5 rounded-full bg-destructive-container text-on-destructive-container font-label text-label-sm border border-destructive/20">Hết hàng</span>';
+    }
+
+    function getTransferStatusBadgeHTML(status) {
+      if (status === 'pending') {
+        return '<span class="inline-flex items-center px-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm border border-warning/20">Chờ duyệt</span>';
+      }
+      if (status === 'approved') {
+        return '<span class="inline-flex items-center px-sm py-0.5 rounded-full bg-surface text-on-background font-label text-label-sm border border-border">Đã duyệt</span>';
+      }
+      if (status === 'completed') {
+        return '<span class="inline-flex items-center px-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm border border-success/20">Hoàn tất</span>';
+      }
+      return '<span class="inline-flex items-center px-sm py-0.5 rounded-full bg-destructive-container text-on-destructive-container font-label text-label-sm border border-destructive/20">Đã hủy</span>';
+    }
+
+    function renderKPIs() {
+      const skuCount = INVENTORY_ITEMS.length;
+      const totalUnits = INVENTORY_ITEMS.reduce((s, i) => s + i.qty, 0);
+      const lowStockCount = INVENTORY_ITEMS.filter(i => getStockStatus(i.qty) === 'low_stock').length;
+      const pendingTransfers = TRANSFERS.filter(t => t.status === 'pending').length;
+
+      document.getElementById('kpi-sku-count').textContent = skuCount;
+      document.getElementById('kpi-total-units').textContent = totalUnits.toLocaleString('vi-VN');
+      document.getElementById('kpi-low-stock').textContent = lowStockCount;
+      document.getElementById('kpi-pending-transfers').textContent = pendingTransfers;
+      document.getElementById('tab-transfer-badge').textContent = TRANSFERS.length;
+    }
+
+    function switchTab(tab) {
+      const invBtn = document.getElementById('tab-btn-inventory');
+      const trBtn = document.getElementById('tab-btn-transfers');
+      const invPanel = document.getElementById('tab-panel-inventory');
+      const trPanel = document.getElementById('tab-panel-transfers');
+
+      if (tab === 'inventory') {
+        invBtn.setAttribute('aria-selected', 'true');
+        invBtn.className = 'py-sm border-b-2 border-primary font-title text-title-md text-on-background inline-flex items-center gap-xs transition-colors duration-state-change';
+        trBtn.setAttribute('aria-selected', 'false');
+        trBtn.className = 'py-sm border-b-2 border-transparent font-label text-label-lg text-on-surface-variant hover:text-on-background inline-flex items-center gap-xs transition-colors duration-state-change';
+        invPanel.classList.remove('hidden');
+        invPanel.classList.add('flex');
+        trPanel.classList.add('hidden');
+        trPanel.classList.remove('flex');
+      } else {
+        trBtn.setAttribute('aria-selected', 'true');
+        trBtn.className = 'py-sm border-b-2 border-primary font-title text-title-md text-on-background inline-flex items-center gap-xs transition-colors duration-state-change';
+        invBtn.setAttribute('aria-selected', 'false');
+        invBtn.className = 'py-sm border-b-2 border-transparent font-label text-label-lg text-on-surface-variant hover:text-on-background inline-flex items-center gap-xs transition-colors duration-state-change';
+        trPanel.classList.remove('hidden');
+        trPanel.classList.add('flex');
+        invPanel.classList.add('hidden');
+        invPanel.classList.remove('flex');
+      }
+    }
+
+    function renderInventoryTable() {
+      const q = document.getElementById('inv-search').value.trim().toLowerCase();
+      const status = document.getElementById('inv-status-filter').value;
+      const sort = document.getElementById('inv-sort').value;
+
+      let filtered = INVENTORY_ITEMS.filter(item => {
+        if (q && !item.code.toLowerCase().includes(q) && !item.name.toLowerCase().includes(q)) return false;
+        if (status !== 'all' && getStockStatus(item.qty) !== status) return false;
+        return true;
+      });
+
+      if (sort === 'name_asc') filtered.sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+      else if (sort === 'name_desc') filtered.sort((a, b) => b.name.localeCompare(a.name, 'vi'));
+      else if (sort === 'qty_asc') filtered.sort((a, b) => a.qty - b.qty);
+      else if (sort === 'qty_desc') filtered.sort((a, b) => b.qty - a.qty);
+
+      const total = filtered.length;
+      document.getElementById('inv-total-badge').textContent = total;
+
+      const emptyEl = document.getElementById('inv-empty-state');
+      const wrapEl = document.getElementById('inv-table-wrap');
+      const pagEl = document.getElementById('inv-pagination');
+
+      if (total === 0) {
+        emptyEl.classList.remove('hidden');
+        emptyEl.classList.add('flex');
+        wrapEl.classList.add('hidden');
+        pagEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      emptyEl.classList.remove('flex');
+      wrapEl.classList.remove('hidden');
+      pagEl.classList.remove('hidden');
+
+      const totalPages = Math.max(1, Math.ceil(total / INV_PAGE_SIZE));
+      if (invPage > totalPages) invPage = totalPages;
+
+      const startIdx = (invPage - 1) * INV_PAGE_SIZE;
+      const pageItems = filtered.slice(startIdx, startIdx + INV_PAGE_SIZE);
+
+      document.getElementById('inv-page-info').textContent = `Hiển thị ${startIdx + 1}–${startIdx + pageItems.length} / ${total} mặt hàng`;
+      document.getElementById('inv-page-number').textContent = `Trang ${invPage} / ${totalPages}`;
+      document.getElementById('btn-prev-inv').disabled = invPage <= 1;
+      document.getElementById('btn-next-inv').disabled = invPage >= totalPages;
+
+      document.getElementById('inv-table-body').innerHTML = pageItems.map(item => `
+        <tr class="hover:bg-surface/60 transition-colors duration-state-change">
+          <td class="px-lg py-sm font-mono text-body-sm text-on-background tabular-nums whitespace-nowrap">${item.code}</td>
+          <td class="px-lg py-sm font-title text-title-md text-on-background whitespace-nowrap">${item.name}</td>
+          <td class="px-lg py-sm font-body text-body-sm text-on-background text-right tabular-nums whitespace-nowrap">${formatVND(item.price)}</td>
+          <td class="px-lg py-sm font-title text-title-md text-on-background text-right tabular-nums whitespace-nowrap">${item.qty}</td>
+          <td class="px-lg py-sm whitespace-nowrap">${getStockBadgeHTML(item.qty)}</td>
+          <td class="px-lg py-sm text-right whitespace-nowrap">
+            <button type="button" onclick="openProductDrawer('${item.code}')" class="px-md py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background transition-colors duration-state-change">
+              Chi tiết
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function onInventoryFilterChange() {
+      invPage = 1;
+      renderInventoryTable();
+    }
+
+    function resetInventoryFilters() {
+      document.getElementById('inv-search').value = '';
+      document.getElementById('inv-status-filter').value = 'all';
+      document.getElementById('inv-sort').value = 'default';
+      invPage = 1;
+      renderInventoryTable();
+      showToast('Đã xóa bộ lọc tồn kho.');
+    }
+
+    function changeInventoryPage(delta) {
+      invPage += delta;
+      renderInventoryTable();
+    }
+
+    function simulateInventoryRefresh() {
+      const loading = document.getElementById('inv-loading-state');
+      const wrap = document.getElementById('inv-table-wrap');
+      wrap.classList.add('hidden');
+      loading.classList.remove('hidden');
+      loading.classList.add('flex');
+      setTimeout(() => {
+        loading.classList.add('hidden');
+        loading.classList.remove('flex');
+        renderInventoryTable();
+        showToast('Đã cập nhật số liệu tồn kho từ hệ thống.');
+      }, 350);
+    }
+
+    function openProductDrawer(code) {
+      const item = INVENTORY_ITEMS.find(p => p.code === code);
+      if (!item) return;
+
+      document.getElementById('product-drawer-title').textContent = `${item.code} — ${item.name}`;
+      document.getElementById('product-drawer-body').innerHTML = `
+        <div class="rounded-md border border-border bg-surface/50 p-md grid grid-cols-2 gap-md">
+          <div>
+            <p class="font-label text-label-sm text-on-surface-variant">Mã sản phẩm</p>
+            <p class="font-mono text-body-sm text-on-background mt-0.5 tabular-nums">${item.code}</p>
+          </div>
+          <div>
+            <p class="font-label text-label-sm text-on-surface-variant">Trạng thái</p>
+            <div class="mt-0.5">${getStockBadgeHTML(item.qty)}</div>
+          </div>
+          <div class="col-span-2">
+            <p class="font-label text-label-sm text-on-surface-variant">Tên sản phẩm</p>
+            <p class="font-title text-title-md text-on-background mt-0.5">${item.name}</p>
+          </div>
+          <div>
+            <p class="font-label text-label-sm text-on-surface-variant">Đơn giá bán</p>
+            <p class="font-title text-title-md text-on-background mt-0.5 tabular-nums">${formatVND(item.price)}</p>
+          </div>
+          <div>
+            <p class="font-label text-label-sm text-on-surface-variant">Số lượng tồn hiện tại</p>
+            <p class="font-headline text-headline-sm text-on-background mt-0.5 tabular-nums">${item.qty}</p>
+          </div>
+          <div class="col-span-2">
+            <p class="font-label text-label-sm text-on-surface-variant">Chi nhánh quản lý</p>
+            <p class="font-body text-body-sm text-on-background mt-0.5">${ASSIGNED_BRANCH}</p>
+          </div>
+          <div class="col-span-2">
+            <p class="font-label text-label-sm text-on-surface-variant">Ngưỡng cảnh báo cấu hình</p>
+            <p class="font-body text-body-sm text-on-surface-variant mt-0.5">Dưới ${LOW_STOCK_THRESHOLD} đơn vị sản phẩm</p>
+          </div>
+        </div>
+        <p class="font-body text-body-sm text-on-surface-variant">Số lượng tồn kho được đồng bộ từ hệ thống bán hàng và phiếu chuyển kho, không cho phép chỉnh sửa trực tiếp.</p>
+      `;
+
+      document.getElementById('product-drawer-backdrop').classList.remove('hidden');
+      const d = document.getElementById('product-detail-drawer');
+      d.classList.remove('hidden');
+      d.classList.add('flex');
+    }
+
+    function closeProductDrawer() {
+      document.getElementById('product-drawer-backdrop').classList.add('hidden');
+      const d = document.getElementById('product-detail-drawer');
+      d.classList.add('hidden');
+      d.classList.remove('flex');
+    }
+
+    function parseDMY(str) {
+      const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((str || '').trim());
+      return m ? `${m[3]}-${m[2]}-${m[1]}` : null;
+    }
+
+    function renderTransfersTable() {
+      const q = document.getElementById('tr-search').value.trim().toLowerCase();
+      const dir = document.getElementById('tr-direction').value;
+      const fromISO = parseDMY(document.getElementById('tr-date-from').value);
+      const toISO = parseDMY(document.getElementById('tr-date-to').value);
+      const status = document.getElementById('tr-status').value;
+      const branch = document.getElementById('tr-branch').value;
+
+      const filtered = TRANSFERS.filter(t => {
+        if (q && !t.code.toLowerCase().includes(q)) return false;
+        if (dir === 'outgoing' && t.sourceBranch !== ASSIGNED_BRANCH) return false;
+        if (dir === 'incoming' && t.destBranch !== ASSIGNED_BRANCH) return false;
+        if (fromISO && t.dateISO < fromISO) return false;
+        if (toISO && t.dateISO > toISO) return false;
+        if (status !== 'all' && t.status !== status) return false;
+        if (branch !== 'all' && t.sourceBranch !== branch && t.destBranch !== branch) return false;
+        return true;
+      });
+
+      document.getElementById('tr-total-badge').textContent = filtered.length;
+      const emptyEl = document.getElementById('tr-empty-state');
+      const wrapEl = document.getElementById('tr-table-wrap');
+
+      if (filtered.length === 0) {
+        emptyEl.classList.remove('hidden');
+        emptyEl.classList.add('flex');
+        wrapEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      emptyEl.classList.remove('flex');
+      wrapEl.classList.remove('hidden');
+
+      document.getElementById('tr-table-body').innerHTML = filtered.map(t => `
+        <tr class="hover:bg-surface/60 transition-colors duration-state-change">
+          <td class="px-lg py-sm font-mono text-body-sm text-on-background tabular-nums whitespace-nowrap">${t.code}</td>
+          <td class="px-lg py-sm font-body text-body-sm text-on-background whitespace-nowrap">${t.sourceBranch}</td>
+          <td class="px-lg py-sm font-body text-body-sm text-on-background whitespace-nowrap">${t.destBranch}</td>
+          <td class="px-lg py-sm font-mono text-body-sm text-on-surface-variant tabular-nums whitespace-nowrap">${t.dateDisplay}</td>
+          <td class="px-lg py-sm font-body text-body-sm text-on-background whitespace-nowrap">${t.creator}</td>
+          <td class="px-lg py-sm whitespace-nowrap">${getTransferStatusBadgeHTML(t.status)}</td>
+          <td class="px-lg py-sm text-right whitespace-nowrap">
+            <button type="button" onclick="openTransferDetailDrawer('${t.code}')" class="px-md py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background transition-colors duration-state-change">
+              Xem chi tiết
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function onTransferFilterChange() {
+      renderTransfersTable();
+    }
+
+    function resetTransferFilters() {
+      document.getElementById('tr-search').value = '';
+      document.getElementById('tr-direction').value = 'all';
+      document.getElementById('tr-date-from').value = '01/12/2026';
+      document.getElementById('tr-date-to').value = '07/12/2026';
+      document.getElementById('tr-status').value = 'all';
+      document.getElementById('tr-branch').value = 'all';
+      renderTransfersTable();
+      showToast('Đã xóa bộ lọc phiếu chuyển kho.');
+    }
+
+    function filterCreateTransferProducts() {
+      const q = (document.getElementById('ct-product-search').value || '').trim().toLowerCase();
+      const sel = document.getElementById('ct-product-select');
+      const available = INVENTORY_ITEMS.filter(i =>
+        i.qty > 0 && (!q || i.code.toLowerCase().includes(q) || i.name.toLowerCase().includes(q))
+      );
+      if (available.length === 0) {
+        sel.innerHTML = '<option value="">Không tìm thấy sản phẩm khả dụng</option>';
+      } else {
+        sel.innerHTML = available.map(i =>
+          `<option value="${i.code}">${i.code} — ${i.name} (Tồn: ${i.qty})</option>`
+        ).join('');
+      }
+    }
+
+    // Create Stock Transfer Drawer
+    function openCreateTransferDrawer() {
+      draftTransferItems = [];
+      document.getElementById('ct-dest-branch').value = '';
+      document.getElementById('ct-note').value = '';
+      document.getElementById('ct-product-search').value = '';
+      document.getElementById('ct-validation-error').classList.add('hidden');
+
+      filterCreateTransferProducts();
+
+      renderDraftTransferItems();
+      validateCreateTransferForm();
+
+      document.getElementById('create-drawer-backdrop').classList.remove('hidden');
+      const d = document.getElementById('create-transfer-drawer');
+      d.classList.remove('hidden');
+      d.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeCreateTransferDrawer() {
+      document.getElementById('create-drawer-backdrop').classList.add('hidden');
+      const d = document.getElementById('create-transfer-drawer');
+      d.classList.add('hidden');
+      d.classList.remove('flex');
+    }
+
+    function addProductToTransfer() {
+      const code = document.getElementById('ct-product-select').value;
+      const errEl = document.getElementById('ct-validation-error');
+      errEl.classList.add('hidden');
+
+      if (!code) return;
+      if (draftTransferItems.some(it => it.code === code)) {
+        errEl.textContent = `Sản phẩm ${code} đã có trong danh sách chuyển.`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const product = INVENTORY_ITEMS.find(p => p.code === code);
+      if (!product || product.qty <= 0) return;
+
+      draftTransferItems.push({ code: product.code, name: product.name, available: product.qty, qty: 1 });
+      renderDraftTransferItems();
+      validateCreateTransferForm();
+    }
+
+    function updateDraftQty(code, val) {
+      const item = draftTransferItems.find(it => it.code === code);
+      if (!item) return;
+      item.qty = parseInt(val, 10) || 0;
+      validateCreateTransferForm();
+      updateDraftTotals();
+    }
+
+    function removeDraftItem(code) {
+      draftTransferItems = draftTransferItems.filter(it => it.code !== code);
+      renderDraftTransferItems();
+      validateCreateTransferForm();
+    }
+
+    function updateDraftTotals() {
+      document.getElementById('ct-total-types').textContent = draftTransferItems.length;
+      const sum = draftTransferItems.reduce((s, it) => s + (it.qty > 0 ? it.qty : 0), 0);
+      document.getElementById('ct-total-qty').textContent = sum;
+    }
+
+    function renderDraftTransferItems() {
+      const tbody = document.getElementById('ct-items-body');
+      if (draftTransferItems.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="px-md py-lg text-center font-body text-body-sm text-on-surface-variant">Chưa có sản phẩm nào được chọn.</td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = draftTransferItems.map(it => `
+          <tr>
+            <td class="px-md py-sm font-mono text-body-sm text-on-background tabular-nums">${it.code}</td>
+            <td class="px-md py-sm font-body text-body-sm text-on-background">${it.name}</td>
+            <td class="px-md py-sm font-body text-body-sm text-on-surface-variant text-right tabular-nums">${it.available}</td>
+            <td class="px-md py-sm text-right">
+              <input type="number" min="1" max="${it.available}" value="${it.qty}" oninput="updateDraftQty('${it.code}', this.value)" aria-label="Số lượng chuyển cho ${it.name}" class="w-20 px-sm py-xs rounded border border-border bg-background font-body text-body-sm text-right tabular-nums focus:border-focus-ring focus:ring-0">
+            </td>
+            <td class="px-md py-sm text-right">
+              <button type="button" onclick="removeDraftItem('${it.code}')" aria-label="Xóa ${it.name}" class="p-xs rounded text-muted hover:text-destructive hover:bg-surface">
+                <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+      updateDraftTotals();
+      lucide.createIcons();
+    }
+
+    function validateCreateTransferForm() {
+      const dest = document.getElementById('ct-dest-branch').value;
+      const errEl = document.getElementById('ct-validation-error');
+      const btn = document.getElementById('btn-submit-transfer');
+
+      let errorMsg = '';
+      if (dest && dest === ASSIGNED_BRANCH) {
+        errorMsg = 'Chi nhánh nhập phải khác chi nhánh xuất.';
+      } else if (draftTransferItems.some(it => !Number.isInteger(it.qty) || it.qty <= 0)) {
+        errorMsg = 'Số lượng chuyển phải là số nguyên dương.';
+      } else if (draftTransferItems.some(it => it.qty > it.available)) {
+        errorMsg = 'Số lượng chuyển không được vượt quá tồn kho khả dụng.';
+      }
+
+      if (errorMsg) {
+        errEl.textContent = errorMsg;
+        errEl.classList.remove('hidden');
+      } else {
+        errEl.classList.add('hidden');
+      }
+
+      const valid = Boolean(dest) && dest !== ASSIGNED_BRANCH && draftTransferItems.length > 0 && !errorMsg;
+      btn.disabled = !valid;
+    }
+
+    function submitCreateTransfer() {
+      const dest = document.getElementById('ct-dest-branch').value;
+      const note = document.getElementById('ct-note').value.trim();
+      const newCode = `PCK-2026-1207-${String(TRANSFERS.length + 1).padStart(3, '0')}`;
+
+      TRANSFERS.unshift({
+        code: newCode,
+        sourceBranch: ASSIGNED_BRANCH,
+        destBranch: dest,
+        dateISO: '2026-12-07',
+        dateDisplay: '07/12/2026 10:15',
+        creator: 'Nguyễn Thanh Bình',
+        status: 'pending',
+        note,
+        items: draftTransferItems.map(it => ({ code: it.code, name: it.name, qty: it.qty }))
+      });
+
+      closeCreateTransferDrawer();
+      renderKPIs();
+      renderTransfersTable();
+      switchTab('transfers');
+      showToast(`Đã lập phiếu chuyển kho ${newCode} (chờ duyệt).`);
+    }
+
+    // Transfer Detail Drawer
+    function openTransferDetailDrawer(code) {
+      const t = TRANSFERS.find(tr => tr.code === code);
+      if (!t) return;
+      activeTransferCode = code;
+
+      document.getElementById('transfer-drawer-title').textContent = `Phiếu ${t.code}`;
+      document.getElementById('transfer-drawer-badge').outerHTML = getTransferStatusBadgeHTML(t.status).replace('<span ', '<span id="transfer-drawer-badge" ');
+
+      document.getElementById('transfer-drawer-body').innerHTML = `
+        <section class="rounded-md border border-border bg-surface/50 p-md grid grid-cols-2 gap-md">
+          <div>
+            <p class="font-label text-label-sm text-on-surface-variant">Mã phiếu</p>
+            <p class="font-mono text-body-sm text-on-background mt-0.5 tabular-nums">${t.code}</p>
+          </div>
+          <div>
+            <p class="font-label text-label-sm text-on-surface-variant">Ngày lập</p>
+            <p class="font-mono text-body-sm text-on-background mt-0.5 tabular-nums">${t.dateDisplay}</p>
+          </div>
+          <div class="col-span-2">
+            <p class="font-label text-label-sm text-on-surface-variant">Chi nhánh xuất</p>
+            <p class="font-body text-body-sm text-on-background mt-0.5">${t.sourceBranch}</p>
+          </div>
+          <div class="col-span-2">
+            <p class="font-label text-label-sm text-on-surface-variant">Chi nhánh nhập</p>
+            <p class="font-body text-body-sm text-on-background mt-0.5">${t.destBranch}</p>
+          </div>
+          <div class="col-span-2">
+            <p class="font-label text-label-sm text-on-surface-variant">Người lập</p>
+            <p class="font-body text-body-sm text-on-background mt-0.5">${t.creator}</p>
+          </div>
+          ${t.note ? `
+            <div class="col-span-2">
+              <p class="font-label text-label-sm text-on-surface-variant">Ghi chú</p>
+              <p class="font-body text-body-sm text-on-background mt-0.5">${t.note}</p>
+            </div>
+          ` : ''}
+        </section>
+
+        <section class="flex flex-col gap-sm">
+          <h3 class="font-title text-title-md text-on-background">Danh sách sản phẩm chuyển</h3>
+          <div class="rounded-md border border-border overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-sidebar-surface border-b border-border">
+                  <th class="px-md py-xs font-label text-label-sm text-on-surface-variant">Mã SP</th>
+                  <th class="px-md py-xs font-label text-label-sm text-on-surface-variant">Tên sản phẩm</th>
+                  <th class="px-md py-xs font-label text-label-sm text-on-surface-variant text-right">Số lượng</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                ${t.items.map(it => `
+                  <tr>
+                    <td class="px-md py-sm font-mono text-body-sm text-on-background tabular-nums">${it.code}</td>
+                    <td class="px-md py-sm font-body text-body-sm text-on-background">${it.name}</td>
+                    <td class="px-md py-sm font-title text-title-md text-on-background text-right tabular-nums">${it.qty}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+
+      const canApprove = t.status === 'pending';
+      const canComplete = t.status === 'approved' && t.destBranch === ASSIGNED_BRANCH;
+      const canCancel = t.status === 'pending' || t.status === 'approved';
+
+      document.getElementById('transfer-drawer-footer').innerHTML = `
+        <div class="flex items-center gap-sm">
+          ${canCancel ? `
+            <button type="button" onclick="openConfirmModal('${t.code}', 'cancel')" class="px-md py-xs rounded border border-destructive/30 bg-destructive-container text-on-destructive-container font-label text-label-md">
+              Hủy phiếu
+            </button>
+          ` : ''}
+        </div>
+        <div class="flex items-center gap-sm">
+          ${canApprove ? `
+            <button type="button" onclick="openConfirmModal('${t.code}', 'approve')" class="px-md py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background">
+              Duyệt phiếu
+            </button>
+          ` : ''}
+          ${canComplete ? `
+            <button type="button" onclick="openConfirmModal('${t.code}', 'complete')" class="px-md py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background">
+              Xác nhận hoàn tất
+            </button>
+          ` : ''}
+          <button type="button" onclick="closeTransferDetailDrawer()" class="px-lg py-xs rounded bg-primary text-on-primary font-label text-label-md">
+            Đóng
+          </button>
+        </div>
+      `;
+
+      document.getElementById('transfer-drawer-backdrop').classList.remove('hidden');
+      const d = document.getElementById('transfer-detail-drawer');
+      d.classList.remove('hidden');
+      d.classList.add('flex');
+    }
+
+    function closeTransferDetailDrawer() {
+      document.getElementById('transfer-drawer-backdrop').classList.add('hidden');
+      const d = document.getElementById('transfer-detail-drawer');
+      d.classList.add('hidden');
+      d.classList.remove('flex');
+      activeTransferCode = null;
+    }
+
+    function openConfirmModal(code, action) {
+      pendingModalAction = { code, action };
+      const titleEl = document.getElementById('confirm-modal-title');
+      const msgEl = document.getElementById('confirm-modal-message');
+      const btnEl = document.getElementById('confirm-modal-action-btn');
+
+      if (action === 'approve') {
+        titleEl.textContent = 'Xác nhận duyệt phiếu chuyển kho';
+        msgEl.textContent = `Duyệt phiếu ${code}? Hệ thống sẽ kiểm tra tồn kho khả dụng và ghi nhận trạng thái Đã duyệt.`;
+        btnEl.textContent = 'Duyệt phiếu';
+        btnEl.className = 'px-lg py-xs rounded bg-primary text-on-primary font-label text-label-md';
+      } else if (action === 'complete') {
+        titleEl.textContent = 'Xác nhận hoàn tất chuyển kho';
+        msgEl.textContent = `Xác nhận chi nhánh đã nhận đủ hàng của phiếu ${code}? Tồn kho sẽ được cập nhật đồng bộ theo quy trình hệ thống.`;
+        btnEl.textContent = 'Xác nhận hoàn tất';
+        btnEl.className = 'px-lg py-xs rounded bg-primary text-on-primary font-label text-label-md';
+      } else {
+        titleEl.textContent = 'Xác nhận hủy phiếu chuyển kho';
+        msgEl.textContent = `Hủy phiếu ${code}? Phiếu chuyển kho sẽ chuyển sang trạng thái Đã hủy và không thể duyệt lại.`;
+        btnEl.textContent = 'Hủy phiếu';
+        btnEl.className = 'px-lg py-xs rounded bg-destructive text-on-destructive font-label text-label-md';
+      }
+
+      const backdrop = document.getElementById('confirm-modal-backdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const backdrop = document.getElementById('confirm-modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+      pendingModalAction = null;
+    }
+
+    function executeTransferAction() {
+      if (!pendingModalAction) return;
+      const { code, action } = pendingModalAction;
+      const t = TRANSFERS.find(tr => tr.code === code);
+      if (!t) return;
+
+      if (action === 'approve' && t.status === 'pending') {
+        t.status = 'approved';
+        showToast(`Đã duyệt phiếu chuyển kho ${code}.`);
+      } else if (action === 'complete' && t.status === 'approved') {
+        t.status = 'completed';
+        showToast(`Đã hoàn tất phiếu chuyển kho ${code}.`);
+      } else if (action === 'cancel' && (t.status === 'pending' || t.status === 'approved')) {
+        t.status = 'canceled';
+        showToast(`Đã hủy phiếu chuyển kho ${code}.`);
+      }
+
+      closeConfirmModal();
+      renderKPIs();
+      renderTransfersTable();
+      if (activeTransferCode === code) openTransferDetailDrawer(code);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast-notification');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderKPIs();
+      renderInventoryTable();
+      renderTransfersTable();
+      lucide.createIcons();
+    });
+  </script>
+
+
+</body></html>
