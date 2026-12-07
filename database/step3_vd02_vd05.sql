@@ -6,6 +6,15 @@ ALTER TABLE DANG_KY_GOI
   ADD COLUMN IF NOT EXISTS SoBuoiConLai INTEGER NOT NULL DEFAULT 0
   CHECK (SoBuoiConLai >= 0);
 
+-- REV-01: Liên kết trực tiếp lịch hẹn PT với gói đăng ký đã mua
+ALTER TABLE LICH_HEN_PT
+  ADD COLUMN IF NOT EXISTS MaDangKy VARCHAR(20) NULL
+  REFERENCES DANG_KY_GOI(MaDangKy) ON UPDATE CASCADE ON DELETE RESTRICT;
+
+CREATE INDEX IF NOT EXISTS idx_lhpt_madangky
+  ON LICH_HEN_PT (MaDangKy)
+  WHERE MaDangKy IS NOT NULL;
+
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
 
@@ -53,25 +62,85 @@ BEFORE INSERT OR UPDATE OF MaNhanVien, MaChiNhanh, NgayTap, BatDau
 ON LICH_HEN_PT
 FOR EACH ROW EXECUTE FUNCTION fn_kiem_tra_pt_tai_chi_nhanh();
 
--- 1.4. TRIGGER xử lý trạng thái lịch hẹn (BR-37, BR-42)
+-- 1.3B. TRIGGER kiểm tra tính hợp lệ của LICH_HEN_PT.MaDangKy (Task A)
+CREATE OR REPLACE FUNCTION fn_kiem_tra_goi_pt_lich_hen()
+RETURNS TRIGGER AS $$
+DECLARE
+    v_dk_hv     VARCHAR(15);
+    v_loai_dv   VARCHAR(20);
+BEGIN
+    IF TG_OP = 'UPDATE' AND OLD.TrangThai = 'Đã hoàn thành' AND NEW.TrangThai <> 'Đã hoàn thành' THEN
+        RAISE EXCEPTION 'Lịch hẹn % đã hoàn thành không thể chuyển về trạng thái %', OLD.MaLichHen, NEW.TrangThai;
+    END IF;
+
+    IF TG_OP = 'UPDATE' AND OLD.TrangThai = 'Đã hoàn thành' AND NEW.MaDangKy IS DISTINCT FROM OLD.MaDangKy THEN
+        RAISE EXCEPTION 'Không thể thay đổi MaDangKy của lịch hẹn đã hoàn thành %', OLD.MaLichHen;
+    END IF;
+
+    IF NEW.TrangThai = 'Đã đặt' AND NEW.MaDangKy IS NULL THEN
+        RAISE EXCEPTION 'Lịch hẹn PT mới % bắt buộc phải liên kết MaDangKy hợp lệ', NEW.MaLichHen;
+    END IF;
+
+    IF NEW.MaDangKy IS NOT NULL THEN
+        SELECT d.MaHoiVien, g.PhanLoaiDichVu
+        INTO v_dk_hv, v_loai_dv
+        FROM DANG_KY_GOI d
+        JOIN GOI_DICH_VU g ON g.MaGoi = d.MaGoi
+        WHERE d.MaDangKy = NEW.MaDangKy;
+
+        IF NOT FOUND THEN
+            RAISE EXCEPTION 'Không tìm thấy gói đăng ký %', NEW.MaDangKy;
+        END IF;
+
+        IF v_dk_hv <> NEW.MaHoiVien THEN
+            RAISE EXCEPTION 'Gói đăng ký % thuộc hội viên %, không khớp hội viên %', NEW.MaDangKy, v_dk_hv, NEW.MaHoiVien;
+        END IF;
+
+        IF v_loai_dv <> 'PT 1-1' THEN
+            RAISE EXCEPTION 'Gói đăng ký % không phải gói PT 1-1 (%)', NEW.MaDangKy, v_loai_dv;
+        END IF;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_lhpt_kiem_tra_goi_pt ON LICH_HEN_PT;
+CREATE TRIGGER trg_lhpt_kiem_tra_goi_pt
+BEFORE INSERT OR UPDATE OF MaHoiVien, MaDangKy, TrangThai
+ON LICH_HEN_PT
+FOR EACH ROW EXECUTE FUNCTION fn_kiem_tra_goi_pt_lich_hen();
+
+-- 1.4. TRIGGER xử lý trạng thái lịch hẹn (BR-37, BR-42, REV-01)
 CREATE OR REPLACE FUNCTION fn_xu_ly_trang_thai_lich_hen()
 RETURNS TRIGGER AS $$
 BEGIN
     IF NEW.TrangThai = 'Đã hoàn thành' AND OLD.TrangThai <> 'Đã hoàn thành' THEN
-        UPDATE DANG_KY_GOI
-        SET SoBuoiConLai = SoBuoiConLai - 1
-        WHERE MaDangKy = (
-            SELECT x.MaDangKy
-            FROM DANG_KY_GOI x
-            JOIN GOI_DICH_VU g ON g.MaGoi = x.MaGoi
-            WHERE x.MaHoiVien = NEW.MaHoiVien
-              AND g.PhanLoaiDichVu = 'PT 1-1'
-              AND x.TrangThai = 'Đang hiệu lực'
-              AND x.SoBuoiConLai > 0
-              AND NEW.NgayTap BETWEEN x.NgayBatDau AND x.NgayKetThuc
-            ORDER BY x.NgayKetThuc ASC
-            LIMIT 1
-        );
+        IF NEW.MaDangKy IS NOT NULL THEN
+            UPDATE DANG_KY_GOI
+            SET SoBuoiConLai = SoBuoiConLai - 1
+            WHERE MaDangKy = NEW.MaDangKy
+              AND MaHoiVien = NEW.MaHoiVien
+              AND TrangThai = 'Đang hiệu lực'
+              AND SoBuoiConLai > 0
+              AND NEW.NgayTap BETWEEN NgayBatDau AND NgayKetThuc;
+        ELSE
+            UPDATE DANG_KY_GOI
+            SET SoBuoiConLai = SoBuoiConLai - 1
+            WHERE MaDangKy = (
+                SELECT x.MaDangKy
+                FROM DANG_KY_GOI x
+                JOIN GOI_DICH_VU g ON g.MaGoi = x.MaGoi
+                WHERE x.MaHoiVien = NEW.MaHoiVien
+                  AND g.PhanLoaiDichVu = 'PT 1-1'
+                  AND x.TrangThai = 'Đang hiệu lực'
+                  AND x.SoBuoiConLai > 0
+                  AND NEW.NgayTap BETWEEN x.NgayBatDau AND x.NgayKetThuc
+                ORDER BY x.NgayKetThuc ASC
+                LIMIT 1
+            );
+        END IF;
+
         IF NOT FOUND THEN
             RAISE EXCEPTION 'Không tìm thấy gói PT còn buổi của hội viên %', NEW.MaHoiVien;
         END IF;
@@ -101,11 +170,14 @@ DECLARE
     v_LoaiNV      VARCHAR(30);
     v_GioMoCua    TIME;
     v_GioDongCua  TIME;
-    v_ConBuoi     INT;
+    v_MaDangKy    VARCHAR(20);
 BEGIN
-    -- 0. Advisory lock theo cặp (PT, ngày) để tuần tự hóa giao dịch trùng
+    -- 0. Advisory lock theo cặp (PT, ngày) và hội viên để chống overbooking & vượt quá số buổi gói
     PERFORM pg_advisory_xact_lock(
         hashtext('LHPT:' || p_MaNhanVien || ':' || p_NgayTap::text)::bigint
+    );
+    PERFORM pg_advisory_xact_lock(
+        hashtext('HV_PT:' || p_MaHoiVien)::bigint
     );
 
     -- 1. Validate: nhân viên phải là HLV
@@ -123,18 +195,24 @@ BEGIN
             p_BatDau, p_KetThuc, v_GioMoCua, v_GioDongCua, p_MaChiNhanh;
     END IF;
 
-    -- 3. Validate: hội viên còn gói PT 1-1 còn buổi & còn hạn
-    SELECT dkg.SoBuoiConLai INTO v_ConBuoi
+    -- 3. Validate & khóa gói PT 1-1 còn buổi khả dụng (tính cả các lịch 'Đã đặt' chưa hoàn thành)
+    SELECT dkg.MaDangKy INTO v_MaDangKy
     FROM DANG_KY_GOI dkg
     JOIN GOI_DICH_VU g ON g.MaGoi = dkg.MaGoi
     WHERE dkg.MaHoiVien = p_MaHoiVien
       AND g.PhanLoaiDichVu = 'PT 1-1'
       AND dkg.TrangThai = 'Đang hiệu lực'
-      AND dkg.SoBuoiConLai > 0
       AND p_NgayTap BETWEEN dkg.NgayBatDau AND dkg.NgayKetThuc
-    ORDER BY dkg.NgayKetThuc ASC
-    LIMIT 1;
-    IF v_ConBuoi IS NULL THEN
+      AND (
+          dkg.SoBuoiConLai - (
+              SELECT COUNT(*) FROM LICH_HEN_PT lh
+              WHERE lh.MaDangKy = dkg.MaDangKy AND lh.TrangThai = 'Đã đặt'
+          )
+      ) > 0
+    ORDER BY dkg.NgayKetThuc ASC, dkg.MaDangKy ASC
+    LIMIT 1
+    FOR UPDATE OF dkg;
+    IF v_MaDangKy IS NULL THEN
         RAISE EXCEPTION 'Hội viên % không có gói PT 1-1 còn buổi trong thời gian này',
             p_MaHoiVien;
     END IF;
@@ -152,13 +230,13 @@ BEGIN
             p_MaNhanVien, p_BatDau, p_KetThuc;
     END IF;
 
-    -- 5. Insert — Trigger + Exclusion Constraint là lưới an toàn cuối
+    -- 5. Insert gắn chặt MaDangKy — Trigger + Exclusion Constraint là lưới an toàn cuối
     INSERT INTO LICH_HEN_PT
         (MaLichHen, MaHoiVien, MaNhanVien, MaChiNhanh,
-         NgayTap, BatDau, KetThuc, TrangThai)
+         NgayTap, BatDau, KetThuc, TrangThai, MaDangKy)
     VALUES
         (p_MaLichHen, p_MaHoiVien, p_MaNhanVien, p_MaChiNhanh,
-         p_NgayTap, p_BatDau, p_KetThuc, 'Đã đặt');
+         p_NgayTap, p_BatDau, p_KetThuc, 'Đã đặt', v_MaDangKy);
 END;
 $$;
 

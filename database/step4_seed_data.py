@@ -136,27 +136,43 @@ def generate_all_data(conn):
     print(f"Generating CHI_NHANH... done ({len(chinhanh_rows)} rows)")
 
     # 3. GOI_DICH_VU (16 rows)
-    goi_specs = [
-        ('GDV01', 'Gym Cơ Bản 1 Tháng', 'Gym', 30, 500000),
-        ('GDV02', 'Gym Tiêu Chuẩn 3 Tháng', 'Gym', 90, 1350000),
-        ('GDV03', 'Gym Nâng Cao 6 Tháng', 'Gym', 180, 2500000),
-        ('GDV04', 'Gym VIP 12 Tháng', 'Gym', 365, 4500000),
-        ('GDV05', 'Yoga Thư Giãn 1 Tháng', 'Yoga', 30, 700000),
-        ('GDV06', 'Yoga Chuyên Sâu 3 Tháng', 'Yoga', 90, 1900000),
-        ('GDV07', 'Yoga Cân Bằng 6 Tháng', 'Yoga', 180, 3500000),
-        ('GDV08', 'Yoga Master 12 Tháng', 'Yoga', 365, 6500000),
-        ('GDV09', 'PT 1-1 Khởi Đầu 1 Tháng', 'PT 1-1', 30, 4000000),
-        ('GDV10', 'PT 1-1 Tăng Cơ 3 Tháng', 'PT 1-1', 90, 11000000),
-        ('GDV11', 'PT 1-1 Đốt Mỡ 6 Tháng', 'PT 1-1', 180, 20000000),
-        ('GDV12', 'PT 1-1 Toàn Diện 12 Tháng', 'PT 1-1', 365, 36000000),
-        ('GDV13', 'Spa Vé Lẻ Phục Hồi', 'Spa', None, 450000),
-        ('GDV14', 'Spa Thư Giãn 1 Tháng', 'Spa', 30, 1800000),
-        ('GDV15', 'Spa Chăm Sóc 3 Tháng', 'Spa', 90, 4800000),
-        ('GDV16', 'Spa Cao Cấp 6 Tháng', 'Spa', 180, 8800000),
+    with conn.cursor() as cur:
+        cur.execute("""
+            SELECT COUNT(*) FROM information_schema.columns
+            WHERE table_name = 'goi_dich_vu' AND column_name = 'sobuoipt';
+        """)
+        has_pt_cols = cur.fetchone()[0] > 0
+        cur.execute("""
+            SELECT COUNT(*) FROM information_schema.columns
+            WHERE table_name = 'lich_hen_pt' AND column_name = 'madangky';
+        """)
+        has_lhpt_madangky = cur.fetchone()[0] > 0
+
+    goi_specs_full = [
+        ('GDV01', 'Gym Cơ Bản 1 Tháng', 'Gym', 30, 500000, None),
+        ('GDV02', 'Gym Tiêu Chuẩn 3 Tháng', 'Gym', 90, 1350000, None),
+        ('GDV03', 'Gym Nâng Cao 6 Tháng', 'Gym', 180, 2500000, None),
+        ('GDV04', 'Gym VIP 12 Tháng', 'Gym', 365, 4500000, None),
+        ('GDV05', 'Yoga Thư Giãn 1 Tháng', 'Yoga', 30, 700000, None),
+        ('GDV06', 'Yoga Chuyên Sâu 3 Tháng', 'Yoga', 90, 1900000, None),
+        ('GDV07', 'Yoga Cân Bằng 6 Tháng', 'Yoga', 180, 3500000, None),
+        ('GDV08', 'Yoga Master 12 Tháng', 'Yoga', 365, 6500000, None),
+        ('GDV09', 'PT 1-1 Khởi Đầu 1 Tháng', 'PT 1-1', 30, 4000000, 10),
+        ('GDV10', 'PT 1-1 Tăng Cơ 3 Tháng', 'PT 1-1', 90, 11000000, 24),
+        ('GDV11', 'PT 1-1 Đốt Mỡ 6 Tháng', 'PT 1-1', 180, 20000000, 48),
+        ('GDV12', 'PT 1-1 Toàn Diện 12 Tháng', 'PT 1-1', 365, 36000000, 96),
+        ('GDV13', 'Spa Vé Lẻ Phục Hồi', 'Spa', None, 450000, None),
+        ('GDV14', 'Spa Thư Giãn 1 Tháng', 'Spa', 30, 1800000, None),
+        ('GDV15', 'Spa Chăm Sóc 3 Tháng', 'Spa', 90, 4800000, None),
+        ('GDV16', 'Spa Cao Cấp 6 Tháng', 'Spa', 180, 8800000, None),
     ]
-    goi_dict = {g[0]: {'thoihan': g[3], 'gia': g[4]} for g in goi_specs}
-    bulk_insert(conn, 'GOI_DICH_VU', ['MaGoi', 'TenGoi', 'PhanLoaiDichVu', 'ThoiHanSuDung', 'DonGiaNiemYet'], goi_specs)
-    print(f"Generating GOI_DICH_VU... done ({len(goi_specs)} rows)")
+    goi_dict = {g[0]: {'thoihan': g[3], 'gia': g[4], 'sobuoi': g[5]} for g in goi_specs_full}
+    if has_pt_cols:
+        bulk_insert(conn, 'GOI_DICH_VU', ['MaGoi', 'TenGoi', 'PhanLoaiDichVu', 'ThoiHanSuDung', 'DonGiaNiemYet', 'SoBuoiPT'], goi_specs_full)
+    else:
+        goi_specs = [g[:5] for g in goi_specs_full]
+        bulk_insert(conn, 'GOI_DICH_VU', ['MaGoi', 'TenGoi', 'PhanLoaiDichVu', 'ThoiHanSuDung', 'DonGiaNiemYet'], goi_specs)
+    print(f"Generating GOI_DICH_VU... done ({len(goi_specs_full)} rows)")
 
     # 4. SAN_PHAM (20 rows)
     sp_specs = [
@@ -299,10 +315,11 @@ def generate_all_data(conn):
     dkg_rows = []
 
     sp_ids = [s[0] for s in sp_specs]
-    goi_ids = [g[0] for g in goi_specs]
+    goi_ids = [g[0] for g in goi_specs_full]
     payment_methods = ['Tiền mặt', 'VNPay', 'Thẻ']
     cancel_reasons = ['Khách đổi ý', 'Nhập sai thông tin', 'Hết hàng tại chi nhánh', 'Lỗi thanh toán']
     dkg_counter = 0
+    pt_pkg_pool = []  # [dkg_idx, ma_dk, ma_hv, ngay_bd, ngay_kt, so_buoi_pt, used_non_cancel, completed_cnt]
 
     for i in range(1, NUM_HOADON + 1):
         ma_hd = f"HD{i:05d}"
@@ -356,13 +373,29 @@ def generate_all_data(conn):
                 dk_status = 'Đã hủy'
 
             dkg_counter += 1
-            dkg_rows.append((
-                f"DKG{dkg_counter:06d}",
-                ma_hv, ma_goi, ma_hd,
-                ngay_bd.strftime('%Y-%m-%d'),
-                ngay_kt.strftime('%Y-%m-%d'),
-                dk_status,
-            ))
+            ma_dk = f"DKG{dkg_counter:06d}"
+            so_buoi_pt = goi_dict[ma_goi]['sobuoi']
+            so_buoi_con_lai = (so_buoi_pt or 0) if dk_status in ('Đang hiệu lực', 'Hết hạn') else 0
+            if has_pt_cols:
+                dkg_idx = len(dkg_rows)
+                dkg_rows.append([
+                    ma_dk,
+                    ma_hv, ma_goi, ma_hd,
+                    ngay_bd.strftime('%Y-%m-%d'),
+                    ngay_kt.strftime('%Y-%m-%d'),
+                    dk_status,
+                    so_buoi_con_lai,
+                ])
+                if so_buoi_pt and dk_status in ('Đang hiệu lực', 'Hết hạn'):
+                    pt_pkg_pool.append([dkg_idx, ma_dk, ma_hv, ngay_bd, ngay_kt, so_buoi_pt, 0, 0])
+            else:
+                dkg_rows.append([
+                    ma_dk,
+                    ma_hv, ma_goi, ma_hd,
+                    ngay_bd.strftime('%Y-%m-%d'),
+                    ngay_kt.strftime('%Y-%m-%d'),
+                    dk_status,
+                ])
 
         discount_rate = random.choice([0, 0, 0.05, 0.10, 0.15])
         giam_gia = int(round(tong_tien * discount_rate))
@@ -399,9 +432,92 @@ def generate_all_data(conn):
     print(f"Generating CHI_TIET_DICH_VU... done ({len(ctdv_rows)} rows)")
     ctdv_rows.clear()
 
-    bulk_insert(conn, 'DANG_KY_GOI', ['MaDangKy', 'MaHoiVien', 'MaGoi', 'MaHoaDon', 'NgayBatDau', 'NgayKetThuc', 'TrangThai'], dkg_rows)
+    # 14. LICH_HEN_PT (75,000 rows, bound to exact PT DANG_KY_GOI packages & synced with SoBuoiConLai)
+    lhpt_rows = []
+    used_pt_slots = set()
+    reviews = [
+        'HLV hướng dẫn rất tận tâm!',
+        'Buổi tập hiệu quả, đúng kỹ thuật.',
+        'Rất hài lòng với giáo án.',
+        'Nhiệt tình, chuyên nghiệp.',
+        'Cường độ tập vừa phải, tiến bộ rõ.',
+    ]
+    max_future_date = TODAY + timedelta(days=14)
+    attempts = 0
+    while len(lhpt_rows) < 75000 and attempts < 800000:
+        attempts += 1
+        if pt_pkg_pool:
+            pkg = random.choice(pt_pkg_pool)
+            # Ensure we never exceed SoBuoiPT non-cancelled appointments on this package
+            if pkg[6] >= pkg[5]:
+                continue
+            _, ma_dk_ref, ma_hv, pkg_bd, pkg_kt, _, _, _ = pkg
+            hi_date = min(pkg_kt, max_future_date)
+            if hi_date < pkg_bd:
+                continue
+            ngay_tap = pkg_bd + timedelta(days=random.randint(0, (hi_date - pkg_bd).days))
+            # Pick an HLV working on ngay_tap
+            ma_nv = random.choice(hlv_list)
+            ma_cn = None
+            for cn_p, p_start, p_end in hlv_history[ma_nv]:
+                if p_start <= ngay_tap <= p_end:
+                    ma_cn = cn_p
+                    break
+            if ma_cn is None:
+                continue
+        else:
+            pkg = None
+            ma_dk_ref = None
+            ma_nv = random.choice(hlv_list)
+            periods = hlv_history[ma_nv]
+            ma_cn, p_start, p_end = random.choice(periods)
+            span = max(0, (p_end - p_start).days)
+            ngay_tap = p_start + timedelta(days=random.randint(0, span))
+            ma_hv = f"HV{random.randint(1, NUM_HOIVIEN):05d}"
+
+        slot_hour = random.randint(7, 20)
+        key = (ma_nv, ngay_tap, slot_hour)
+        if key in used_pt_slots:
+            continue
+        used_pt_slots.add(key)
+
+        bat_dau = f"{slot_hour:02d}:00:00"
+        ket_thuc = f"{slot_hour + 1:02d}:00:00"
+        if ngay_tap < TODAY:
+            st = 'Đã hoàn thành' if random.random() < 0.90 else 'Hủy'
+        else:
+            st = 'Đã đặt'
+
+        if pkg is not None:
+            if st != 'Hủy':
+                pkg[6] += 1
+            if st == 'Đã hoàn thành':
+                pkg[7] += 1
+                dkg_rows[pkg[0]][7] = pkg[5] - pkg[7]
+
+        diem = random.randint(4, 5) if st == 'Đã hoàn thành' else None
+        nhan_xet = random.choice(reviews) if st == 'Đã hoàn thành' else None
+        ma_lh = f"LH{len(lhpt_rows) + 1:06d}"
+        if has_lhpt_madangky:
+            lhpt_rows.append((
+                ma_lh, ma_hv, ma_nv, ma_cn,
+                ngay_tap.strftime('%Y-%m-%d'),
+                bat_dau, ket_thuc, st, diem, nhan_xet, ma_dk_ref,
+            ))
+        else:
+            lhpt_rows.append((
+                ma_lh, ma_hv, ma_nv, ma_cn,
+                ngay_tap.strftime('%Y-%m-%d'),
+                bat_dau, ket_thuc, st, diem, nhan_xet,
+            ))
+
+    if has_pt_cols:
+        bulk_insert(conn, 'DANG_KY_GOI', ['MaDangKy', 'MaHoiVien', 'MaGoi', 'MaHoaDon', 'NgayBatDau', 'NgayKetThuc', 'TrangThai', 'SoBuoiConLai'], dkg_rows)
+    else:
+        bulk_insert(conn, 'DANG_KY_GOI', ['MaDangKy', 'MaHoiVien', 'MaGoi', 'MaHoaDon', 'NgayBatDau', 'NgayKetThuc', 'TrangThai'], dkg_rows)
     print(f"Generating DANG_KY_GOI... done ({len(dkg_rows)} rows)")
     dkg_rows.clear()
+    pt_pkg_pool.clear()
 
     # 13. LICH_LAM_VIEC_PT (~1,300 rows, MaLichLamViec VARCHAR(20), TrangThai IN ('Đang áp dụng', 'Ngừng áp dụng'))
     llv_rows = []
@@ -417,77 +533,70 @@ def generate_all_data(conn):
     bulk_insert(conn, 'LICH_LAM_VIEC_PT', ['MaLichLamViec', 'MaNhanVien', 'MaChiNhanh', 'ThuTrongTuan', 'GioBatDau', 'GioKetThuc', 'TrangThai'], llv_rows)
     print(f"Generating LICH_LAM_VIEC_PT... done ({len(llv_rows)} rows)")
 
-    # 14. LICH_HEN_PT (75,000 rows, MaLichHen VARCHAR(20))
-    lhpt_rows = []
-    used_pt_slots = set()
-    reviews = [
-        'HLV hướng dẫn rất tận tâm!',
-        'Buổi tập hiệu quả, đúng kỹ thuật.',
-        'Rất hài lòng với giáo án.',
-        'Nhiệt tình, chuyên nghiệp.',
-        'Cường độ tập vừa phải, tiến bộ rõ.',
-    ]
-    attempts = 0
-    while len(lhpt_rows) < 75000 and attempts < 500000:
-        attempts += 1
-        ma_nv = random.choice(hlv_list)
-        periods = hlv_history[ma_nv]
-        ma_cn, p_start, p_end = random.choice(periods)
-        span = max(0, (p_end - p_start).days)
-        ngay_tap = p_start + timedelta(days=random.randint(0, span))
-        slot_hour = random.randint(7, 20)
-        key = (ma_nv, ngay_tap, slot_hour)
-        if key in used_pt_slots:
-            continue
-        used_pt_slots.add(key)
-
-        ma_hv = f"HV{random.randint(1, NUM_HOIVIEN):05d}"
-        bat_dau = f"{slot_hour:02d}:00:00"
-        ket_thuc = f"{slot_hour + 1:02d}:00:00"
-        if ngay_tap < TODAY:
-            st = 'Đã hoàn thành' if random.random() < 0.90 else 'Hủy'
-        else:
-            st = 'Đã đặt'
-
-        diem = random.randint(4, 5) if st == 'Đã hoàn thành' else None
-        nhan_xet = random.choice(reviews) if st == 'Đã hoàn thành' else None
-        ma_lh = f"LH{len(lhpt_rows) + 1:06d}"
-        lhpt_rows.append((
-            ma_lh, ma_hv, ma_nv, ma_cn,
-            ngay_tap.strftime('%Y-%m-%d'),
-            bat_dau, ket_thuc, st, diem, nhan_xet,
-        ))
-
-    bulk_insert(conn, 'LICH_HEN_PT', ['MaLichHen', 'MaHoiVien', 'MaNhanVien', 'MaChiNhanh', 'NgayTap', 'BatDau', 'KetThuc', 'TrangThai', 'DiemDanhGia', 'NhanXet'], lhpt_rows)
+    if has_lhpt_madangky:
+        bulk_insert(conn, 'LICH_HEN_PT', ['MaLichHen', 'MaHoiVien', 'MaNhanVien', 'MaChiNhanh', 'NgayTap', 'BatDau', 'KetThuc', 'TrangThai', 'DiemDanhGia', 'NhanXet', 'MaDangKy'], lhpt_rows)
+    else:
+        bulk_insert(conn, 'LICH_HEN_PT', ['MaLichHen', 'MaHoiVien', 'MaNhanVien', 'MaChiNhanh', 'NgayTap', 'BatDau', 'KetThuc', 'TrangThai', 'DiemDanhGia', 'NhanXet'], lhpt_rows)
     print(f"Generating LICH_HEN_PT... done ({len(lhpt_rows)} rows)")
     lhpt_rows.clear()
     used_pt_slots.clear()
 
-    # 15. CHECK_IN (350,000 rows, MaCheckIn VARCHAR(25), ~55% giờ cao điểm 17h-20h)
+    # 15. CHECK_IN (350,000 rows, non-overlapping per member, max 1 open session on TODAY)
     NUM_CHECKIN = 350000
     checkin_rows = []
     gates = ['Cổng A', 'Cổng B', 'Cổng VIP']
     devices = ['FaceID-01', 'FaceID-02', 'QR-Scanner-01', 'RFID-Gate-01']
     off_peak_hours = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 20]
     peak_hours = [17, 18, 19]
-    for idx in range(1, NUM_CHECKIN + 1):
-        ma_hv = f"HV{random.randint(1, NUM_HOIVIEN):05d}"
-        ma_cn = f"CN{random.randint(1, 12):02d}"
+
+    # Distribute 350,000 check-ins across members on distinct dates per member (no overlaps)
+    member_visit_dates = {}
+    idx = 0
+    member_cursor = 0
+    while idx < NUM_CHECKIN:
+        m_id = (member_cursor % NUM_HOIVIEN) + 1
+        member_cursor += 1
+        ma_hv = f"HV{m_id:05d}"
         reg_d = hv_reg_dates[ma_hv]
         days_avail = max(0, (TODAY - reg_d).days)
-        d_in = reg_d + timedelta(days=random.randint(0, days_avail))
+        used = member_visit_dates.setdefault(ma_hv, set())
+        # Pick a date not yet used by this member
+        d_in = None
+        for _ in range(15):
+            cand = reg_d + timedelta(days=random.randint(0, days_avail))
+            if cand not in used:
+                d_in = cand
+                used.add(cand)
+                break
+        if d_in is None:
+            # Fallback: pick any member with plenty of days_avail
+            continue
+
+        idx += 1
+        ma_cn = f"CN{random.randint(1, 12):02d}"
         h_in = random.choice(peak_hours) if random.random() < 0.55 else random.choice(off_peak_hours)
         m_in = random.randint(0, 59)
         dt_in = datetime.combine(d_in, time(h_in, m_in, 0))
         if dt_in > NOW:
-            dt_in = NOW - timedelta(hours=2)
+            # Clamp to an earlier time on TODAY, or shift to yesterday if NOW is early morning
+            if NOW.hour >= 7:
+                dt_in = NOW - timedelta(hours=1, minutes=random.randint(1, 30))
+            else:
+                d_in = TODAY - timedelta(days=1)
+                if d_in in used:
+                    d_in = reg_d
+                dt_in = datetime.combine(d_in, time(h_in, m_in, 0))
 
-        if random.random() < 0.05:
+        # Only allow open session (ThoiGianRa IS NULL) when d_in == TODAY (~30% of TODAY visits)
+        if dt_in.date() == TODAY and random.random() < 0.30:
             dt_out_str = None
         else:
             dt_out = dt_in + timedelta(minutes=random.randint(35, 130))
-            if dt_out.date() != dt_in.date():
-                dt_out = datetime.combine(dt_in.date(), time(22, 0, 0))
+            max_out = min(NOW, datetime.combine(dt_in.date(), time(22, 0, 0))) if dt_in.date() == TODAY else datetime.combine(dt_in.date(), time(22, 0, 0))
+            if dt_out > max_out:
+                dt_out = max_out
+            if dt_out < dt_in:
+                dt_out = dt_in
             dt_out_str = dt_out.strftime('%Y-%m-%d %H:%M:%S')
 
         checkin_rows.append((
@@ -503,6 +612,7 @@ def generate_all_data(conn):
             checkin_rows.clear()
     if checkin_rows:
         bulk_insert(conn, 'CHECK_IN', ['MaCheckIn', 'MaHoiVien', 'MaChiNhanh', 'ThoiGianVao', 'ThoiGianRa', 'CuaKiemSoat', 'ThietBi'], checkin_rows)
+    member_visit_dates.clear()
     print(f"Generating CHECK_IN... done ({NUM_CHECKIN} rows)")
 
     # 16. PHIEU_CHUYEN_KHO (500 rows) & 17. CHI_TIET_PHIEU_CHUYEN_KHO (1,500 rows)
@@ -585,10 +695,16 @@ def print_statistics(conn):
 
 
 def main():
+    global NOW, TODAY, CURRENT_YEAR
     db_config = get_db_config()
     conn = psycopg2.connect(**db_config)
     try:
         with conn.cursor() as cur:
+            # Align seed clock with PostgreSQL session clock (works in both UTC and Asia/Ho_Chi_Minh)
+            cur.execute("SELECT CURRENT_TIMESTAMP::timestamp(0);")
+            NOW = cur.fetchone()[0]
+            TODAY = NOW.date()
+            CURRENT_YEAR = TODAY.year
             cur.execute("SET session_replication_role = 'replica';")
         generate_all_data(conn)
         with conn.cursor() as cur:
