@@ -1,0 +1,123 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "meta": {
+    "name": "FitnessLife8386 Design Tokens",
+    "version": "1.0.0",
+    "description": "Shared design tokens for the FitnessLife multi-branch gym management platform (5 roles + Kiosk)."
+  },
+  "color": {
+    "brand": {
+      "primary": "#0F766E",
+      "primaryHover": "#0D9488",
+      "primaryActive": "#115E59",
+      "primarySoft": "#CCFBF1",
+      "secondary": "#F97316",
+      "secondaryHover": "#EA580C",
+      "secondarySoft": "#FFEDD5"
+    },
+    "neutral": {
+      "bgCanvas": "#F8FAFC",
+      "bgSurface": "#FFFFFF",
+      "bgSubtle": "#F1F5F9",
+      "bgDark": "#0F172A",
+      "border": "#E2E8F0",
+      "borderStrong": "#CBD5E1",
+      "textPrimary": "#0F172A",
+      "textSecondary": "#475569",
+      "textMuted": "#64748B",
+      "textInverse": "#FFFFFF"
+    },
+    "semantic": {
+      "success": "#16A34A",
+      "successSoft": "#DCFCE7",
+      "warning": "#D97706",
+      "warningSoft": "#FEF3C7",
+      "danger": "#DC2626",
+      "dangerSoft": "#FEE2E2",
+      "info": "#0284C7",
+      "infoSoft": "#E0F2FE"
+    },
+    "tier": {
+      "silver": "#64748B",
+      "gold": "#CA8A04",
+      "platinum": "#6366F1"
+    },
+    "roleAccent": {
+      "member": "#0F766E",
+      "front_desk": "#0284C7",
+      "personal_trainer": "#EA580C",
+      "branch_manager": "#7C3AED",
+      "headquarters": "#0F172A",
+      "kiosk": "#0D9488"
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "sans": "'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+      "mono": "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+    },
+    "fontSize": {
+      "xs": "0.75rem",
+      "sm": "0.875rem",
+      "base": "1rem",
+      "lg": "1.125rem",
+      "xl": "1.25rem",
+      "2xl": "1.5rem",
+      "3xl": "1.875rem",
+      "4xl": "2.25rem"
+    },
+    "fontWeight": {
+      "regular": 400,
+      "medium": 500,
+      "semibold": 600,
+      "bold": 700
+    },
+    "lineHeight": {
+      "tight": 1.25,
+      "normal": 1.5,
+      "relaxed": 1.625
+    }
+  },
+  "spacing": {
+    "0": "0px",
+    "1": "4px",
+    "2": "8px",
+    "3": "12px",
+    "4": "16px",
+    "5": "20px",
+    "6": "24px",
+    "8": "32px",
+    "10": "40px",
+    "12": "48px",
+    "16": "64px"
+  },
+  "layout": {
+    "sidebarWidth": "260px",
+    "sidebarCollapsedWidth": "76px",
+    "headerHeight": "64px",
+    "maxContentWidth": "1440px",
+    "kioskTouchTargetMin": "56px"
+  },
+  "radius": {
+    "sm": "6px",
+    "md": "8px",
+    "lg": "12px",
+    "xl": "16px",
+    "full": "9999px"
+  },
+  "shadow": {
+    "sm": "0 1px 2px 0 rgba(15, 23, 42, 0.05)",
+    "md": "0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04)",
+    "lg": "0 10px 15px -3px rgba(15, 23, 42, 0.10), 0 4px 6px -4px rgba(15, 23, 42, 0.05)"
+  },
+  "zIndex": {
+    "base": 0,
+    "sticky": 20,
+    "sidebar": 30,
+    "header": 40,
+    "drawer": 50,
+    "modal": 60,
+    "toast": 70
+  }
+}
+
