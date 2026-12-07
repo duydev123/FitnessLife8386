@@ -1,0 +1,46 @@
+[
+  {
+    "stage": "S0",
+    "data_mb": 98.8,
+    "index_mb": 63.69,
+    "registry_mb": 31.71,
+    "mv_mb": 0.0,
+    "total_db_mb": 172.88,
+    "mv_refresh_std_ms": 0.0,
+    "mv_refresh_conc_ms": 0.0,
+    "overhead_mb": 0.0
+  },
+  {
+    "stage": "S1",
+    "data_mb": 98.8,
+    "index_mb": 114.05,
+    "registry_mb": 31.71,
+    "mv_mb": 0.0,
+    "total_db_mb": 223.25,
+    "mv_refresh_std_ms": 0.0,
+    "mv_refresh_conc_ms": 0.0,
+    "overhead_mb": 50.37
+  },
+  {
+    "stage": "S2",
+    "data_mb": 99.67,
+    "index_mb": 122.88,
+    "registry_mb": 39.64,
+    "mv_mb": 0.0,
+    "total_db_mb": 233.14,
+    "mv_refresh_std_ms": 0.0,
+    "mv_refresh_conc_ms": 0.0,
+    "overhead_mb": 60.26
+  },
+  {
+    "stage": "S3",
+    "data_mb": 99.67,
+    "index_mb": 122.88,
+    "registry_mb": 39.64,
+    "mv_mb": 0.19,
+    "total_db_mb": 233.33,
+    "mv_refresh_std_ms": 706.98,
+    "mv_refresh_conc_ms": 671.38,
+    "overhead_mb": 60.45
+  }
+]

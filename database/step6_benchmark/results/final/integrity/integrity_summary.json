@@ -1,0 +1,42 @@
+[
+  {
+    "stage": "S0",
+    "check_in": 359526,
+    "check_in_global_id": 350426,
+    "check_in_active": 1243,
+    "open_check_in": 1243,
+    "neg_stock": 0,
+    "bad_pm": 0,
+    "parity_ok": false
+  },
+  {
+    "stage": "S1",
+    "check_in": 350426,
+    "check_in_global_id": 350426,
+    "check_in_active": 1243,
+    "open_check_in": 1243,
+    "neg_stock": 0,
+    "bad_pm": 0,
+    "parity_ok": true
+  },
+  {
+    "stage": "S2",
+    "check_in": 359526,
+    "check_in_global_id": 359526,
+    "check_in_active": 1243,
+    "open_check_in": 1243,
+    "neg_stock": 0,
+    "bad_pm": 0,
+    "parity_ok": true
+  },
+  {
+    "stage": "S3",
+    "check_in": 359526,
+    "check_in_global_id": 359526,
+    "check_in_active": 1243,
+    "open_check_in": 1243,
+    "neg_stock": 0,
+    "bad_pm": 0,
+    "parity_ok": true
+  }
+]

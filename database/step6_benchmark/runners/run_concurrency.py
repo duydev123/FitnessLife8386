@@ -1,8 +1,10 @@
 import csv
 import json
+import os
 import statistics
 import time
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta
 from pathlib import Path
 import psycopg2
 
@@ -10,24 +12,77 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 CONC_DIR = ROOT_DIR / "results" / "concurrency"
 
 
-def worker_checkin(dbname: str, n_tx: int, host="127.0.0.1", port=54399, user="postgres"):
-    conn = psycopg2.connect(host=host, port=port, dbname=dbname, user=user)
+def _connect(dbname: str):
+    return psycopg2.connect(
+        host=os.environ.get("PGHOST", "127.0.0.1"),
+        port=int(os.environ.get("PGPORT", "5434")),
+        dbname=dbname,
+        user=os.environ.get("PGUSER", "fitnesslife"),
+        password=os.environ.get("PGPASSWORD", ""),
+    )
+
+
+def _fetch_eligible_members(dbname: str, limit: int) -> list[tuple[str, str]]:
+    """Fetch eligible active members without open sessions for official sp_checkin."""
+    conn = _connect(dbname)
+    cur = conn.cursor()
+    cur.execute(
+        """
+        SELECT DISTINCT dkg.MaHoiVien, 'CN01'::varchar
+        FROM public.DANG_KY_GOI dkg
+        JOIN public.GOI_DICH_VU g ON g.MaGoi = dkg.MaGoi
+        WHERE dkg.TrangThai = 'Đang hiệu lực'
+          AND g.PhanLoaiDichVu IN ('Gym', 'Yoga', 'PT 1-1')
+          AND CURRENT_DATE BETWEEN dkg.NgayBatDau AND dkg.NgayKetThuc
+          AND NOT EXISTS (
+              SELECT 1 FROM public.CHECK_IN_ACTIVE cia WHERE cia.MaHoiVien = dkg.MaHoiVien
+          )
+        ORDER BY dkg.MaHoiVien
+        LIMIT %s
+        """,
+        (limit,),
+    )
+    rows = cur.fetchall()
+    cur.close()
+    conn.close()
+    return [(r[0], r[1]) for r in rows]
+
+
+def worker_checkin(
+    dbname: str,
+    member_id: str,
+    branch_id: str,
+    n_tx: int,
+):
+    """Execute official sp_checkin + sp_checkout transactions under concurrency."""
+    conn = _connect(dbname)
     conn.autocommit = False
     cur = conn.cursor()
     latencies = []
     ok = 0
     err = 0
-    for _ in range(n_tx):
+    base_ts = datetime.now().replace(hour=10, minute=0, second=0, microsecond=0)
+    for i in range(n_tx):
+        ts_in = base_ts + timedelta(seconds=i * 2)
+        ts_out = ts_in + timedelta(seconds=1)
         t0 = time.perf_counter()
         try:
-            cur.execute("SELECT * FROM fn_hoang_thuc_hien_checkin('HV17603', 'CN01', 'Gate-A', 'QR-01');")
+            cur.execute(
+                "CALL public.sp_checkin(%s, %s, 'Gate-A', 'QR-01', %s, NULL, NULL, NULL, NULL);",
+                (member_id, branch_id, ts_in),
+            )
             res = cur.fetchone()
-            conn.commit()
-            t1 = time.perf_counter()
             if res and res[0]:
+                cur.execute(
+                    "CALL public.sp_checkout(%s, %s, NULL, NULL, NULL, NULL);",
+                    (member_id, ts_out),
+                )
+                conn.commit()
+                t1 = time.perf_counter()
                 ok += 1
                 latencies.append((t1 - t0) * 1000.0)
             else:
+                conn.rollback()
                 err += 1
         except Exception:
             conn.rollback()
@@ -38,9 +93,16 @@ def worker_checkin(dbname: str, n_tx: int, host="127.0.0.1", port=54399, user="p
 
 
 def run_level(state: str, dbname: str, clients: int, tx_per_client: int):
+    members = _fetch_eligible_members(dbname, clients)
+    if len(members) < clients:
+        raise RuntimeError(f"Need {clients} eligible members without open check-in, found {len(members)}")
+
     t_start = time.perf_counter()
     with ThreadPoolExecutor(max_workers=clients) as pool:
-        futures = [pool.submit(worker_checkin, dbname, tx_per_client) for _ in range(clients)]
+        futures = [
+            pool.submit(worker_checkin, dbname, members[i][0], members[i][1], tx_per_client)
+            for i in range(clients)
+        ]
         all_lat = []
         total_ok = 0
         total_err = 0
@@ -50,14 +112,6 @@ def run_level(state: str, dbname: str, clients: int, tx_per_client: int):
             total_ok += ok
             total_err += err
     elapsed = time.perf_counter() - t_start
-
-    # Cleanup benchmark rows
-    conn = psycopg2.connect(host="127.0.0.1", port=54399, dbname=dbname, user="postgres")
-    cur = conn.cursor()
-    cur.execute("DELETE FROM CHECK_IN WHERE MaCheckIn LIKE 'CI_BENCH_%';")
-    conn.commit()
-    cur.close()
-    conn.close()
 
     all_lat.sort()
     n = len(all_lat)
@@ -98,4 +152,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

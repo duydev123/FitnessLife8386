@@ -1,0 +1,50 @@
+[
+  {
+    "stage": "S0",
+    "HOI_VIEN": 75000,
+    "HOA_DON": 80000,
+    "DANG_KY_GOI": 75000,
+    "CHECK_IN": 350426,
+    "LICH_HEN_PT": 75000,
+    "TON_KHO": 240,
+    "DICH_VU_CHI_NHANH": 192,
+    "hv_fp": "2ee5591718f2f6fb",
+    "hd_fp": "97e0987b8d1164a8"
+  },
+  {
+    "stage": "S1",
+    "HOI_VIEN": 75000,
+    "HOA_DON": 80000,
+    "DANG_KY_GOI": 75000,
+    "CHECK_IN": 350426,
+    "LICH_HEN_PT": 75000,
+    "TON_KHO": 240,
+    "DICH_VU_CHI_NHANH": 192,
+    "hv_fp": "2ee5591718f2f6fb",
+    "hd_fp": "97e0987b8d1164a8"
+  },
+  {
+    "stage": "S2",
+    "HOI_VIEN": 75000,
+    "HOA_DON": 80000,
+    "DANG_KY_GOI": 75000,
+    "CHECK_IN": 350426,
+    "LICH_HEN_PT": 75000,
+    "TON_KHO": 240,
+    "DICH_VU_CHI_NHANH": 192,
+    "hv_fp": "2ee5591718f2f6fb",
+    "hd_fp": "97e0987b8d1164a8"
+  },
+  {
+    "stage": "S3",
+    "HOI_VIEN": 75000,
+    "HOA_DON": 80000,
+    "DANG_KY_GOI": 75000,
+    "CHECK_IN": 350426,
+    "LICH_HEN_PT": 75000,
+    "TON_KHO": 240,
+    "DICH_VU_CHI_NHANH": 192,
+    "hv_fp": "2ee5591718f2f6fb",
+    "hd_fp": "97e0987b8d1164a8"
+  }
+]
