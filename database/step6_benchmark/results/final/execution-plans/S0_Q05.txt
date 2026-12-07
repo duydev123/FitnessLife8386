@@ -1,0 +1,32 @@
+Sort  (cost=7613.80..7613.83 rows=12 width=67) (actual time=9.155..10.222 rows=12 loops=1)
+  Sort Key: (round((((count(DISTINCT ci.mahoivien))::numeric / (cn.succhua)::numeric) * '100'::numeric), 2)) DESC, cn.machinhanh
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=3993
+  ->  GroupAggregate  (cost=1550.97..7613.58 rows=12 width=67) (actual time=8.741..10.212 rows=12 loops=1)
+        Group Key: cn.machinhanh
+        Buffers: shared hit=3993
+        ->  Incremental Sort  (cost=1550.97..7612.47 rows=169 width=35) (actual time=8.641..10.165 rows=313 loops=1)
+              Sort Key: cn.machinhanh, ci.mahoivien
+              Presorted Key: cn.machinhanh
+              Full-sort Groups: 7  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+              Buffers: shared hit=3993
+              ->  Nested Loop Left Join  (cost=1000.13..7606.89 rows=169 width=35) (actual time=6.908..10.004 rows=313 loops=1)
+                    Join Filter: ((ci.machinhanh)::text = (cn.machinhanh)::text)
+                    Rows Removed by Join Filter: 3443
+                    Buffers: shared hit=3993
+                    ->  Index Scan using chi_nhanh_pkey on chi_nhanh cn  (cost=0.14..12.31 rows=12 width=27) (actual time=0.003..0.008 rows=12 loops=1)
+                          Buffers: shared hit=2
+                    ->  Materialize  (cost=1000.00..7564.58 rows=169 width=13) (actual time=0.575..0.812 rows=313 loops=12)
+                          Buffers: shared hit=3991
+                          ->  Gather  (cost=1000.00..7563.73 rows=169 width=13) (actual time=6.899..9.592 rows=313 loops=1)
+                                Workers Planned: 2
+                                Workers Launched: 2
+                                Buffers: shared hit=3991
+                                ->  Parallel Seq Scan on check_in ci  (cost=0.00..6546.83 rows=70 width=13) (actual time=5.039..6.658 rows=104 loops=3)
+                                      Filter: ((thoigianvao >= '2026-11-15 00:00:00'::timestamp without time zone) AND (thoigianvao <= '2026-11-15 18:00:00'::timestamp without time zone) AND ((thoigianra IS NULL) OR (thoigianra > '2026-11-15 18:00:00'::timestamp without time zone)))
+                                      Rows Removed by Filter: 116704
+                                      Buffers: shared hit=3991
+Planning:
+  Buffers: shared hit=7
+Planning Time: 0.153 ms
+Execution Time: 10.253 ms

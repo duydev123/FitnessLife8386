@@ -1,0 +1,14 @@
+Sort  (cost=21.62..21.69 rows=25 width=108) (actual time=0.119..0.120 rows=12 loops=1)
+  Sort Key: thang
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=8
+  ->  HashAggregate  (cost=20.48..21.04 rows=25 width=108) (actual time=0.112..0.117 rows=12 loops=1)
+        Group Key: thang
+        Batches: 1  Memory Usage: 32kB
+        Buffers: shared hit=8
+        ->  Seq Scan on mv_doanh_thu_thang_chinhanh  (cost=0.00..16.88 rows=288 width=34) (actual time=0.016..0.036 rows=288 loops=1)
+              Filter: ((thang >= '2026-01-01'::date) AND (thang < '2027-01-01'::date))
+              Rows Removed by Filter: 304
+              Buffers: shared hit=8
+Planning Time: 0.031 ms
+Execution Time: 0.131 ms

@@ -1,0 +1,10 @@
+Sort  (cost=13.66..14.02 rows=144 width=43) (actual time=0.049..0.053 rows=144 loops=1)
+  Sort Key: thang DESC, machinhanh
+  Sort Method: quicksort  Memory: 35kB
+  Buffers: shared hit=4
+  ->  Seq Scan on mv_thong_ke_checkin_thang  (cost=0.00..8.50 rows=144 width=43) (actual time=0.010..0.019 rows=144 loops=1)
+        Filter: ((thang >= '2026-01-01'::date) AND (thang < '2027-01-01'::date))
+        Rows Removed by Filter: 156
+        Buffers: shared hit=4
+Planning Time: 0.030 ms
+Execution Time: 0.062 ms

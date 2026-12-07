@@ -1,0 +1,9 @@
+# Phân công Chi tiết — Duỹ (`01_DUY_ASSIGNMENT.md`)
+
+| # | Tệp hiện có | Đối tượng SQL / Mục tài liệu | Trước -> Sau | Lý do thay đổi | Hành động | Tệp đầu ra & Nội dung kỳ vọng | Lệnh kiểm tra & Tiêu chí nghiệm thu | Reviewer & Trạng thái |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `database/table.sql` | 17 bảng lõi & ràng buộc | Giữ nguyên 17 bảng lõi -> bổ sung cột/bảng ở `step7`–`step10` | Bảo toàn nền tảng DDL | `NO_CHANGE` / `REVIEW_ONLY` | Không sửa `table.sql` | `psql -v ON_ERROR_STOP=1 -f database/table.sql` -> 0 lỗi | **Duỹ** (`PENDING`) |
+| 2 | `database/step8_auth_schema.sql` | `TAI_KHOAN`, `OAUTH_LIEN_KET`, `TOKEN_XAC_THUC`, `PHIEN_DANG_NHAP`, `THIET_BI_KIOSK`, `sp_auth_*` | Chưa có auth -> 5 bảng auth + 5 SP + role `fitnesslife_auth` | Triển khai `DEC-07` | `REVIEW_ONLY` | Xác nhận 5 bảng auth & `CK_TK_LienKet` | `19/19` test Auth PASS | **Duỹ + Hoàng** (`PENDING`) |
+| 3 | `database/step9_ui_database_alignment.sql` | `DICH_VU_CHI_NHANH`, `fitnesslife_hq`, `sp_hq_*` | Chưa có trạng thái dịch vụ CN & role HQ -> thêm bảng & 10 SP | Triển khai `UIDEC-03`, `UIDEC-06` | `REVIEW_ONLY` | Xác nhận PK `(MaChiNhanh, MaGoi)` & cách ly HQ | `15/15` test Alignment PASS | **Duỹ + Khánh** (`PENDING`) |
+| 4 | `database/step10_final_business_rules.sql` | `TON_KHO.NguongCanhBao`, `v_ton_kho_chi_nhanh`, `F-02` `REVOKE` | Chưa có ngưỡng kho -> thêm cột `DEFAULT 10`, view, thu hồi `PUBLIC` | Triển khai `DEC-09`, `F-02` | `REVIEW_ONLY` | Xác nhận `0` rò rỉ `PUBLIC` | Kiểm tra `pg_proc.proacl` -> `[]` | **Duỹ + Hoàng** (`PENDING`) |
+| 5 | `docs/database.md` | Mục 1–3 kiến trúc CSDL & bảng | Mới liệt kê 17 bảng -> cập nhật đủ 25 bảng, `CHECK_IN` partition, `NguongCanhBao` | Đồng bộ tài liệu tổng thể | `UPDATE_DOCUMENTATION` | `docs/database.md` cập nhật ERD/Data Dictionary | Khớp 100% `FINAL_DATABASE_OBJECT_INVENTORY.md` | **Duỹ** (`PENDING`) |

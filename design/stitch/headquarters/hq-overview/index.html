@@ -1,0 +1,864 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tổng quan toàn hệ thống — FitnessLife</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="1bcf9d4d8d26aca1===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#242424',
+        'on-primary': '#FFFFFF',
+        'background': '#FFFFFF',
+        'on-background': '#242424',
+        'surface': '#F3F4F6',
+        'on-surface': '#242424',
+        'surface-container': '#FFFFFF',
+        'on-surface-variant': '#676B75',
+        'muted': '#676B75',
+        'border': '#E5E7EB',
+        'focus-ring': '#9CA3AF',
+        'sidebar-surface': '#FAFAFA',
+        'sidebar-ink': '#171717',
+        'chart-gray': '#777778',
+        'destructive': '#E40014',
+        'on-destructive': '#FFFFFF',
+        'destructive-container': '#FEF2F2',
+        'on-destructive-container': '#991B1B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#166534',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.9px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-background text-on-background font-body antialiased min-h-screen flex">
+
+  <!-- HQ Shared Sidebar (240px) -->
+  <aside id="hq-sidebar" class="hidden lg:flex lg:flex-col w-60 shrink-0 bg-sidebar-surface border-r border-border min-h-screen justify-between">
+    <div>
+      <!-- Brand Logo -->
+      <div class="h-16 px-lg flex items-center gap-sm border-b border-border">
+        <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center">
+          <i data-lucide="dumbbell" class="w-5 h-5" aria-hidden="true"></i>
+        </div>
+        <span class="font-headline text-headline-sm text-sidebar-ink" data-design-text-token="headline-sm">FitnessLife</span>
+      </div>
+
+      <!-- HQ Navigation -->
+      <nav aria-label="Điều hướng ban giám đốc" class="p-md flex flex-col gap-xs">
+        <a href="#tong-quan-he-thong" aria-current="page" class="flex items-center gap-md px-md py-md rounded bg-background border border-border text-sidebar-ink font-title text-title-md">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0 text-sidebar-ink" aria-hidden="true"></i>
+          <span data-design-text-token="title-md">Tổng quan hệ thống</span>
+        </a>
+        <a href="#quan-ly-danh-muc" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg transition-colors duration-state-change">
+          <i data-lucide="layers" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg">Quản lý danh mục</span>
+        </a>
+        <a href="#nhan-su-dieu-chuyen" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg transition-colors duration-state-change">
+          <i data-lucide="users" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg">Nhân sự &amp; điều chuyển</span>
+        </a>
+        <a href="#luong-hoa-hong-pt" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg transition-colors duration-state-change">
+          <i data-lucide="wallet" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg">Lương &amp; hoa hồng PT</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Bottom Account Section -->
+    <div class="p-md border-t border-border flex flex-col gap-sm">
+      <div class="flex items-center gap-sm px-sm py-xs">
+        <div class="w-9 h-9 rounded-full bg-surface border border-border flex items-center justify-center font-title text-label-md text-sidebar-ink shrink-0">
+          ĐT
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="font-title text-title-md text-sidebar-ink truncate" data-design-text-token="title-md">Nguyễn Đức Thành</p>
+          <p class="font-body text-body-sm text-muted truncate" data-design-text-token="body-sm">Ban giám đốc</p>
+        </div>
+      </div>
+      <a href="../login/Login.html" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface hover:text-destructive font-label text-label-md transition-colors duration-state-change">
+        <i data-lucide="log-out" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span data-design-text-token="label-md">Đăng xuất</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Mobile Navigation Drawer -->
+  <dialog id="mobile-nav-drawer" data-component-id="modal-drawer" data-component-type="modal" data-component-variant="drawer" aria-labelledby="mobile-drawer-title" class="m-0 h-full max-h-none w-72 border-r border-border bg-sidebar-surface p-0">
+    <div class="min-h-screen flex flex-col justify-between">
+      <div>
+        <header class="h-16 px-lg flex items-center justify-between border-b border-border">
+          <div class="flex items-center gap-sm">
+            <div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center">
+              <i data-lucide="dumbbell" class="w-4 h-4" aria-hidden="true"></i>
+            </div>
+            <span id="mobile-drawer-title" class="font-headline text-title-lg text-sidebar-ink" data-design-text-token="title-lg">FitnessLife</span>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;mobile-nav-drawer&#39;).close()" aria-label="Đóng menu" class="p-xs rounded text-muted hover:bg-surface">
+            <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </header>
+        <nav aria-label="Điều hướng di động" class="p-md flex flex-col gap-xs">
+          <a href="#tong-quan-he-thong" aria-current="page" class="flex items-center gap-md px-md py-md rounded bg-background border border-border text-sidebar-ink font-title text-title-md">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="title-md">Tổng quan hệ thống</span>
+          </a>
+          <a href="#quan-ly-danh-muc" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg">
+            <i data-lucide="layers" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Quản lý danh mục</span>
+          </a>
+          <a href="#nhan-su-dieu-chuyen" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg">
+            <i data-lucide="users" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Nhân sự &amp; điều chuyển</span>
+          </a>
+          <a href="#luong-hoa-hong-pt" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg">
+            <i data-lucide="wallet" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Lương &amp; hoa hồng PT</span>
+          </a>
+        </nav>
+      </div>
+      <div class="p-md border-t border-border">
+        <a href="../login/Login.html" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface hover:text-destructive font-label text-label-md">
+          <i data-lucide="log-out" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Đăng xuất</span>
+        </a>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Main Column -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Header (64px) -->
+    <header class="h-16 px-lg lg:px-2xl border-b border-border bg-background flex items-center justify-between gap-md sticky top-0 z-10">
+      <div class="flex items-center gap-md min-w-0">
+        <button type="button" onclick="document.getElementById(&#39;mobile-nav-drawer&#39;).showModal()" aria-label="Mở menu điều hướng" class="lg:hidden p-sm rounded border border-border text-on-background hover:bg-surface">
+          <i data-lucide="menu" class="w-4 h-4" aria-hidden="true"></i>
+        </button>
+
+        <!-- Breadcrumb -->
+        <nav data-component-id="breadcrumb-standard" data-component-type="breadcrumb" data-component-variant="standard" aria-label="Breadcrumb" class="flex items-center gap-xs min-w-0">
+          <ol class="flex items-center gap-xs min-w-0">
+            <li class="hidden sm:flex items-center gap-xs shrink-0">
+              <span class="font-body text-body-sm text-muted" data-design-text-token="body-sm">Ban giám đốc</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-muted" aria-hidden="true"></i>
+            </li>
+            <li aria-current="page" class="min-w-0">
+              <span class="font-title text-title-md text-on-background truncate block" data-design-text-token="title-md">Tổng quan hệ thống</span>
+            </li>
+          </ol>
+        </nav>
+      </div>
+
+      <!-- Scope Indicator & HQ User Dropdown -->
+      <div class="flex items-center gap-md shrink-0">
+        <span class="hidden md:inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface border border-border font-label text-label-sm text-on-background" data-design-text-token="label-sm">
+          <i data-lucide="building-2" class="w-3.5 h-3.5 text-on-surface-variant" aria-hidden="true"></i>
+          <span>Toàn hệ thống · 12 chi nhánh</span>
+        </span>
+
+        <details class="relative">
+          <summary class="list-none cursor-pointer inline-flex items-center gap-xs px-md py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background">
+            <span>Nguyễn Đức Thành</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-muted" aria-hidden="true"></i>
+          </summary>
+          <div class="absolute right-0 mt-xs w-56 rounded-md border border-border bg-background shadow-md p-xs z-20">
+            <div class="px-md py-sm border-b border-border">
+              <p class="font-title text-title-md text-on-background">Nguyễn Đức Thành</p>
+              <p class="font-body text-body-sm text-on-surface-variant">Vai trò: Ban giám đốc</p>
+            </div>
+            <a href="../login/Login.html" class="mt-xs flex items-center gap-sm px-md py-sm rounded text-body-sm text-destructive hover:bg-surface">
+              <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Đăng xuất</span>
+            </a>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-lg lg:px-2xl lg:py-lg max-w-[1360px] w-full mx-auto flex flex-col gap-md">
+
+      <!-- Page Header & Reporting Period Controls -->
+      <section class="flex flex-col xl:flex-row xl:items-end justify-between gap-md">
+        <div class="flex flex-col gap-xs min-w-0">
+          <h1 class="font-headline text-headline-lg text-on-background" data-design-text-token="headline-lg">Tổng quan toàn hệ thống</h1>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Theo dõi hiệu quả kinh doanh và hoạt động của toàn bộ 12 chi nhánh FitnessLife.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-sm shrink-0">
+          <!-- Period Segmented Controls -->
+          <div role="group" aria-label="Chọn kỳ báo cáo" class="inline-flex items-center rounded-md border border-border bg-surface p-0.5">
+            <button id="period-btn-current" type="button" onclick="selectPeriod(&#39;current&#39;)" class="px-md py-xs rounded bg-background text-on-background font-title text-label-md shadow-xs whitespace-nowrap">
+              Tháng này
+            </button>
+            <button id="period-btn-previous" type="button" onclick="selectPeriod(&#39;previous&#39;)" class="px-md py-xs rounded text-on-surface-variant hover:text-on-background font-label text-label-md whitespace-nowrap">
+              Tháng trước
+            </button>
+            <button id="period-btn-custom" type="button" onclick="selectPeriod(&#39;custom&#39;)" class="px-md py-xs rounded text-on-surface-variant hover:text-on-background font-label text-label-md whitespace-nowrap">
+              Khoảng thời gian tùy chỉnh
+            </button>
+          </div>
+
+          <button type="button" onclick="refreshDashboardData()" class="inline-flex items-center gap-xs px-md py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background whitespace-nowrap">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-on-surface-variant" aria-hidden="true"></i>
+            <span>Làm mới</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Custom Date Range Bar (Hidden by default) -->
+      <section id="custom-date-bar" class="hidden rounded-md border border-border bg-surface/60 px-md py-sm flex-wrap items-center justify-between gap-sm">
+        <div class="flex flex-wrap items-center gap-sm">
+          <label for="custom-start-date" class="font-label text-label-sm text-on-surface-variant">Từ ngày</label>
+          <input id="custom-start-date" type="date" value="2026-12-01" class="px-sm py-xs rounded border border-border bg-background font-mono text-body-sm text-on-background focus:outline-none focus:ring-2 focus:ring-focus-ring">
+          <label for="custom-end-date" class="font-label text-label-sm text-on-surface-variant">Đến ngày</label>
+          <input id="custom-end-date" type="date" value="2026-12-07" class="px-sm py-xs rounded border border-border bg-background font-mono text-body-sm text-on-background focus:outline-none focus:ring-2 focus:ring-focus-ring">
+          <button type="button" onclick="applyCustomDateRange()" class="px-md py-xs rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+            Áp dụng kỳ báo cáo
+          </button>
+        </div>
+        <span class="font-body text-body-sm text-on-surface-variant">Định dạng ngày hệ thống: DD/MM/YYYY</span>
+      </section>
+
+      <!-- Active Period Badge & Last Successful Refresh Timestamp -->
+      <div class="flex flex-wrap items-center justify-between gap-sm text-body-sm text-on-surface-variant">
+        <div class="flex flex-wrap items-center gap-md">
+          <span id="period-badge" class="inline-flex items-center gap-xs px-sm py-0.5 rounded bg-surface border border-border font-mono text-label-sm text-on-background tabular-nums">
+            <i data-lucide="calendar" class="w-3.5 h-3.5 text-on-surface-variant" aria-hidden="true"></i>
+            <span id="period-badge-text">Tháng 12/2026 (01/12 – 07/12/2026)</span>
+          </span>
+          <span class="inline-flex items-center gap-xs font-body text-body-sm text-on-surface-variant">
+            <i data-lucide="clock" class="w-3.5 h-3.5 text-muted" aria-hidden="true"></i>
+            <span id="last-refresh-text" class="tabular-nums">Cập nhật dữ liệu thành công lần cuối: 07/12/2026 06:25</span>
+          </span>
+        </div>
+        <span class="font-body text-body-sm text-muted">Loại trừ hóa đơn hủy · Phân bổ giảm giá theo quy tắc kế toán</span>
+      </div>
+
+      <!-- Loading Skeleton State (Hidden by default) -->
+      <section id="hq-loading-state" class="hidden flex-col gap-md" aria-live="polite" aria-label="Đang tải dữ liệu báo cáo">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md">
+          <div class="h-28 rounded-md border border-border bg-surface animate-pulse"></div>
+          <div class="h-28 rounded-md border border-border bg-surface animate-pulse"></div>
+          <div class="h-28 rounded-md border border-border bg-surface animate-pulse"></div>
+          <div class="h-28 rounded-md border border-border bg-surface animate-pulse"></div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-md">
+          <div class="lg:col-span-8 h-72 rounded-md border border-border bg-surface animate-pulse"></div>
+          <div class="lg:col-span-4 h-72 rounded-md border border-border bg-surface animate-pulse"></div>
+        </div>
+        <div class="h-56 rounded-md border border-border bg-surface animate-pulse"></div>
+      </section>
+
+      <!-- Error State (Hidden by default) -->
+      <section id="hq-error-state" class="hidden rounded-md border border-destructive/30 bg-destructive-container p-lg items-center justify-between gap-md">
+        <div class="flex items-start gap-sm">
+          <i data-lucide="alert-circle" class="w-5 h-5 text-destructive shrink-0 mt-0.5" aria-hidden="true"></i>
+          <div>
+            <p class="font-title text-title-md text-on-destructive-container">Không thể đồng bộ dữ liệu tổng quan hệ thống</p>
+            <p class="font-body text-body-sm text-on-destructive-container/90">Kết nối tới máy chủ báo cáo bị gián đoạn. Vui lòng thử tải lại.</p>
+          </div>
+        </div>
+        <button type="button" onclick="refreshDashboardData()" class="px-md py-xs rounded border border-destructive/30 bg-background text-destructive font-label text-label-md hover:bg-surface shrink-0">
+          Thử lại
+        </button>
+      </section>
+
+      <!-- Empty Data State (Hidden by default) -->
+      <section id="hq-empty-state" class="hidden rounded-md border border-border bg-background p-2xl flex-col items-center justify-center text-center gap-sm">
+        <div class="w-10 h-10 rounded-full bg-surface border border-border flex items-center justify-center text-muted">
+          <i data-lucide="bar-chart-2" class="w-5 h-5" aria-hidden="true"></i>
+        </div>
+        <p class="font-title text-title-md text-on-background">Không có dữ liệu doanh thu trong khoảng thời gian đã chọn</p>
+        <p class="font-body text-body-sm text-on-surface-variant max-w-md">Chưa phát sinh hóa đơn hợp lệ nào trong kỳ báo cáo này. Vui lòng chọn khoảng thời gian khác.</p>
+        <button type="button" onclick="selectPeriod(&#39;current&#39;)" class="mt-xs px-md py-xs rounded bg-primary text-on-primary font-label text-label-md">
+          Quay về Tháng 12/2026
+        </button>
+      </section>
+
+      <!-- Main Dashboard Content -->
+      <div id="hq-dashboard-content" class="flex flex-col gap-md">
+
+        <!-- 4 Compact KPI Cards -->
+        <section aria-label="Chỉ số tổng quan hệ thống" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md items-stretch">
+          <article data-component-id="card-outlined" data-component-type="card" class="h-full bg-background border border-border rounded-md p-lg flex flex-col justify-between gap-xs">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Tổng doanh thu</span>
+              <span class="px-sm py-0.5 rounded bg-surface border border-border font-label text-label-sm text-on-surface-variant">Theo kỳ</span>
+            </div>
+            <p id="kpi-total-revenue" class="font-headline text-headline-lg text-on-background tabular-nums" data-design-text-token="headline-lg">5.840.000.000 đ</p>
+            <span class="font-body text-body-sm text-on-surface-variant">Doanh thu hợp lệ trong kỳ</span>
+          </article>
+
+          <article data-component-id="card-outlined" data-component-type="card" class="h-full bg-background border border-border rounded-md p-lg flex flex-col justify-between gap-xs">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Tổng hội viên</span>
+              <span class="px-sm py-0.5 rounded bg-surface border border-border font-label text-label-sm text-on-surface-variant">Hiện tại</span>
+            </div>
+            <p id="kpi-total-members" class="font-headline text-headline-lg text-on-background tabular-nums" data-design-text-token="headline-lg">15.284</p>
+            <span class="font-body text-body-sm text-on-surface-variant">Toàn hệ thống</span>
+          </article>
+
+          <article data-component-id="card-outlined" data-component-type="card" class="h-full bg-background border border-border rounded-md p-lg flex flex-col justify-between gap-xs">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Gói tập đang hiệu lực</span>
+              <span class="px-sm py-0.5 rounded bg-surface border border-border font-label text-label-sm text-on-surface-variant">Hiện tại</span>
+            </div>
+            <p id="kpi-active-packages" class="font-headline text-headline-lg text-on-background tabular-nums" data-design-text-token="headline-lg">12.486</p>
+            <span class="font-body text-body-sm text-on-surface-variant">Tại thời điểm hiện tại</span>
+          </article>
+
+          <article data-component-id="card-outlined" data-component-type="card" class="h-full bg-background border border-border rounded-md p-lg flex flex-col justify-between gap-xs">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Chi nhánh hoạt động</span>
+              <span class="px-sm py-0.5 rounded bg-surface border border-border font-label text-label-sm text-on-surface-variant">Hiện tại</span>
+            </div>
+            <p id="kpi-active-branches" class="font-headline text-headline-lg text-on-background tabular-nums" data-design-text-token="headline-lg">12/12</p>
+            <span class="font-body text-body-sm text-on-surface-variant">Toàn hệ thống</span>
+          </article>
+        </section>
+
+        <!-- Charts Row: Revenue Comparison (CN-20) + Membership Distribution (CN-22) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-md items-stretch">
+
+          <!-- Left: Revenue Comparison (CN-20) -->
+          <article class="lg:col-span-8 bg-background border border-border rounded-md p-lg flex flex-col justify-between gap-md">
+            <div class="flex flex-wrap items-start justify-between gap-sm">
+              <div>
+                <h2 class="font-title text-title-lg text-on-background" data-design-text-token="title-lg">So sánh doanh thu chi nhánh</h2>
+                <p class="font-body text-body-sm text-on-surface-variant mt-0.5">Đơn vị: triệu đồng · Chỉ tính hóa đơn hợp lệ đã thanh toán, loại trừ hóa đơn hủy và phân bổ giảm giá theo quy tắc kế toán.</p>
+              </div>
+              <button type="button" onclick="openBranchDrawer()" class="inline-flex items-center gap-xs px-md py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background shrink-0">
+                <span>Xem chi tiết</span>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-on-surface-variant" aria-hidden="true"></i>
+              </button>
+            </div>
+
+            <!-- Monochrome Vertical Bar Chart (12 Branches) with Y-Axis & Gridlines -->
+            <div class="relative pt-sm">
+              <div class="flex items-stretch gap-sm">
+                <!-- Y-Axis Labels (Millions of VND) -->
+                <div id="branch-y-axis" class="w-12 shrink-0 h-52 flex flex-col justify-between text-right font-mono text-label-sm text-muted tabular-nums pb-xs">
+                  <!-- Populated by JS -->
+                </div>
+
+                <!-- Chart Area with Horizontal Gridlines + Bars -->
+                <div class="relative flex-1 min-w-0">
+                  <div id="branch-gridlines" aria-hidden="true" class="pointer-events-none absolute inset-0 h-52 flex flex-col justify-between pb-xs">
+                    <div class="border-t border-dashed border-border"></div>
+                    <div class="border-t border-dashed border-border"></div>
+                    <div class="border-t border-dashed border-border"></div>
+                    <div class="border-t border-dashed border-border"></div>
+                    <div class="border-t border-border"></div>
+                  </div>
+                  <div id="branch-bar-chart" class="relative z-10 grid grid-cols-12 items-end gap-xs sm:gap-sm h-52 pb-xs">
+                    <!-- Populated by JS -->
+                  </div>
+                  <div id="branch-bar-labels" class="grid grid-cols-12 gap-xs sm:gap-sm pt-xs text-center">
+                    <!-- Populated by JS -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- Hover Tooltip -->
+              <div id="chart-tooltip" role="tooltip" class="hidden pointer-events-none absolute z-20 rounded-md bg-primary text-on-primary px-md py-xs shadow-md text-body-sm whitespace-nowrap">
+                <p id="tooltip-branch" class="font-title text-label-md"></p>
+                <p id="tooltip-revenue" class="font-mono text-body-sm tabular-nums"></p>
+              </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center justify-between gap-sm text-body-sm text-on-surface-variant">
+              <div class="flex items-center gap-md">
+                <span class="inline-flex items-center gap-xs">
+                  <span class="w-2.5 h-2.5 rounded-xs bg-primary inline-block"></span>
+                  <span>Chi nhánh dẫn đầu</span>
+                </span>
+                <span class="inline-flex items-center gap-xs">
+                  <span class="w-2.5 h-2.5 rounded-xs bg-chart-gray inline-block"></span>
+                  <span>Các chi nhánh còn lại (xếp giảm dần)</span>
+                </span>
+              </div>
+              <span class="font-body text-body-sm text-muted">Di chuột vào cột để xem doanh thu chi tiết</span>
+            </div>
+          </article>
+
+          <!-- Right: Membership Distribution (CN-22) -->
+          <article class="lg:col-span-4 bg-background border border-border rounded-md p-lg flex flex-col justify-between gap-md">
+            <div>
+              <h2 class="font-title text-title-lg text-on-background" data-design-text-token="title-lg">Phân bổ hạng hội viên</h2>
+              <p class="font-body text-body-sm text-on-surface-variant mt-0.5">Cơ cấu hạng hiện tại trên toàn hệ thống (không tính biến động lịch sử).</p>
+            </div>
+
+            <!-- Donut Chart -->
+            <div class="flex items-center justify-center py-xs">
+              <div class="relative w-40 h-40">
+                <svg viewBox="0 0 160 160" class="w-40 h-40 -rotate-90" role="img" aria-label="Biểu đồ phân bổ hạng hội viên: Silver 55%, Gold 32%, Platinum 13%">
+                  <!-- Track -->
+                  <circle cx="80" cy="80" r="60" fill="none" stroke="currentColor" stroke-width="20" class="text-surface"></circle>
+                  <!-- Silver: 55% (circumference = 2 * pi * 60 = 376.99; 55% = 207.34) -->
+                  <circle cx="80" cy="80" r="60" fill="none" stroke="currentColor" stroke-width="20" stroke-dasharray="207.34 376.99" stroke-dashoffset="0" class="text-border"></circle>
+                  <!-- Gold: 32% (120.64) -->
+                  <circle cx="80" cy="80" r="60" fill="none" stroke="currentColor" stroke-width="20" stroke-dasharray="120.64 376.99" stroke-dashoffset="-207.34" class="text-chart-gray"></circle>
+                  <!-- Platinum: 13% (49.01) -->
+                  <circle cx="80" cy="80" r="60" fill="none" stroke="currentColor" stroke-width="20" stroke-dasharray="49.01 376.99" stroke-dashoffset="-327.98" class="text-primary"></circle>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span class="font-headline text-headline-md text-on-background tabular-nums">15.284</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">hội viên</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="flex flex-col gap-xs border-t border-border pt-sm">
+              <div class="flex items-center justify-between text-body-sm">
+                <span class="inline-flex items-center gap-xs text-on-background">
+                  <span class="w-2.5 h-2.5 rounded-xs bg-border inline-block"></span>
+                  <span class="font-title text-title-md">Silver</span>
+                </span>
+                <span class="font-body text-on-background tabular-nums">8.406 — <span class="font-title">55%</span></span>
+              </div>
+              <div class="flex items-center justify-between text-body-sm">
+                <span class="inline-flex items-center gap-xs text-on-background">
+                  <span class="w-2.5 h-2.5 rounded-xs bg-chart-gray inline-block"></span>
+                  <span class="font-title text-title-md">Gold</span>
+                </span>
+                <span class="font-body text-on-background tabular-nums">4.891 — <span class="font-title">32%</span></span>
+              </div>
+              <div class="flex items-center justify-between text-body-sm">
+                <span class="inline-flex items-center gap-xs text-on-background">
+                  <span class="w-2.5 h-2.5 rounded-xs bg-primary inline-block"></span>
+                  <span class="font-title text-title-md">Platinum</span>
+                </span>
+                <span class="font-body text-on-background tabular-nums">1.987 — <span class="font-title">13%</span></span>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Bottom Full-Width Card: Top Service Packages (CN-21) -->
+        <section aria-label="Top gói dịch vụ theo doanh thu" class="bg-background border border-border rounded-md p-lg flex flex-col gap-md">
+          <div class="flex flex-wrap items-start justify-between gap-sm">
+            <div>
+              <h2 class="font-title text-title-lg text-on-background" data-design-text-token="title-lg">Top gói dịch vụ theo doanh thu</h2>
+              <p class="font-body text-body-sm text-on-surface-variant mt-0.5">Thống kê doanh thu gói dịch vụ trong 6 tháng gần nhất (01/07/2026 – 07/12/2026) · Không bao gồm sản phẩm bán lẻ.</p>
+            </div>
+            <span class="inline-flex items-center gap-xs px-md py-xs rounded bg-surface border border-border font-label text-label-sm text-on-surface-variant shrink-0">
+              <i data-lucide="calendar-range" class="w-3.5 h-3.5 text-muted" aria-hidden="true"></i>
+              <span>Kỳ cố định: 01/07/2026 – 07/12/2026</span>
+            </span>
+          </div>
+
+          <div id="top-packages-list" class="flex flex-col gap-sm">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Branch Revenue Detail Drawer -->
+  <div id="branch-drawer-backdrop" onclick="closeBranchDrawer()" class="hidden fixed inset-0 bg-primary/30 z-30"></div>
+  <aside id="branch-revenue-drawer" role="dialog" aria-modal="true" aria-labelledby="branch-drawer-title" class="hidden fixed top-0 right-0 h-full w-full max-w-2xl bg-background border-l border-border shadow-xl z-40 flex-col justify-between">
+    <div class="flex items-center justify-between px-xl py-md border-b border-border">
+      <div>
+        <h2 id="branch-drawer-title" class="font-headline text-headline-sm text-on-background">Chi tiết doanh thu 12 chi nhánh</h2>
+        <p id="branch-drawer-period" class="font-body text-body-sm text-on-surface-variant mt-0.5">Tháng 12/2026 (01/12 – 07/12/2026) · Hóa đơn hợp lệ đã thanh toán</p>
+      </div>
+      <button type="button" onclick="closeBranchDrawer()" aria-label="Đóng chi tiết doanh thu" class="p-xs rounded border border-border text-on-surface-variant hover:bg-surface">
+        <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-xl">
+      <div class="border border-border rounded-md overflow-hidden">
+        <table class="w-full text-left border-collapse">
+          <thead class="bg-surface border-b border-border">
+            <tr>
+              <th class="px-md py-sm font-label text-label-sm text-on-surface-variant">Xếp hạng</th>
+              <th class="px-md py-sm font-label text-label-sm text-on-surface-variant">Mã chi nhánh</th>
+              <th class="px-md py-sm font-label text-label-sm text-on-surface-variant">Tên chi nhánh</th>
+              <th class="px-md py-sm font-label text-label-sm text-on-surface-variant text-right">Doanh thu</th>
+              <th class="px-md py-sm font-label text-label-sm text-on-surface-variant text-right">Tỷ trọng doanh thu</th>
+            </tr>
+          </thead>
+          <tbody id="branch-drawer-table-body" class="divide-y divide-border">
+            <!-- Populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="px-xl py-md border-t border-border bg-surface/50 flex items-center justify-between">
+      <span class="font-body text-body-sm text-on-surface-variant">Tổng doanh thu hợp lệ toàn hệ thống</span>
+      <span id="branch-drawer-total" class="font-title text-title-lg text-on-background tabular-nums">5.840.000.000 đ</span>
+    </div>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div id="toast-notification" role="status" aria-live="polite" class="hidden fixed bottom-lg right-lg z-50 items-center gap-sm px-md py-sm rounded-md border border-border bg-primary text-on-primary shadow-lg font-body text-body-sm">
+    <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+    <span id="toast-message"></span>
+  </div>
+
+  <script>
+    const PERIOD_DATA = {
+      current: {
+        label: 'Tháng 12/2026 (01/12 – 07/12/2026)',
+        totalRevenue: 5840000000,
+        branches: [
+          { code: 'CN-01', short: 'Q1', name: 'FitnessLife Quận 1 — Nguyễn Huệ', revenue: 720000000 },
+          { code: 'CN-03', short: 'Q3', name: 'FitnessLife Quận 3 — Võ Văn Tần', revenue: 640000000 },
+          { code: 'CN-07', short: 'Q7', name: 'FitnessLife Quận 7 — Phú Mỹ Hưng', revenue: 590000000 },
+          { code: 'CN-02', short: 'TĐ', name: 'FitnessLife Thủ Đức — Thảo Điền', revenue: 540000000 },
+          { code: 'CN-10', short: 'HK', name: 'FitnessLife Hoàn Kiếm — Tràng Tiền', revenue: 510000000 },
+          { code: 'CN-11', short: 'CG', name: 'FitnessLife Cầu Giấy — Duy Tân', revenue: 480000000 },
+          { code: 'CN-05', short: 'BT', name: 'FitnessLife Bình Thạnh — Landmark', revenue: 450000000 },
+          { code: 'CN-04', short: 'PN', name: 'FitnessLife Phú Nhuận — Phan Xích Long', revenue: 430000000 },
+          { code: 'CN-06', short: 'TB', name: 'FitnessLife Tân Bình — Cộng Hòa', revenue: 410000000 },
+          { code: 'CN-12', short: 'TH', name: 'FitnessLife Tây Hồ — Xuân Diệu', revenue: 380000000 },
+          { code: 'CN-08', short: 'HC', name: 'FitnessLife Hải Châu — Bạch Đằng', revenue: 360000000 },
+          { code: 'CN-09', short: 'NK', name: 'FitnessLife Ninh Kiều — Hòa Bình', revenue: 330000000 }
+        ]
+      },
+      previous: {
+        label: 'Tháng 11/2026 (01/11 – 30/11/2026)',
+        totalRevenue: 18420000000,
+        branches: [
+          { code: 'CN-01', short: 'Q1', name: 'FitnessLife Quận 1 — Nguyễn Huệ', revenue: 2280000000 },
+          { code: 'CN-03', short: 'Q3', name: 'FitnessLife Quận 3 — Võ Văn Tần', revenue: 2040000000 },
+          { code: 'CN-07', short: 'Q7', name: 'FitnessLife Quận 7 — Phú Mỹ Hưng', revenue: 1890000000 },
+          { code: 'CN-02', short: 'TĐ', name: 'FitnessLife Thủ Đức — Thảo Điền', revenue: 1710000000 },
+          { code: 'CN-10', short: 'HK', name: 'FitnessLife Hoàn Kiếm — Tràng Tiền', revenue: 1620000000 },
+          { code: 'CN-11', short: 'CG', name: 'FitnessLife Cầu Giấy — Duy Tân', revenue: 1510000000 },
+          { code: 'CN-05', short: 'BT', name: 'FitnessLife Bình Thạnh — Landmark', revenue: 1420000000 },
+          { code: 'CN-04', short: 'PN', name: 'FitnessLife Phú Nhuận — Phan Xích Long', revenue: 1360000000 },
+          { code: 'CN-06', short: 'TB', name: 'FitnessLife Tân Bình — Cộng Hòa', revenue: 1290000000 },
+          { code: 'CN-12', short: 'TH', name: 'FitnessLife Tây Hồ — Xuân Diệu', revenue: 1210000000 },
+          { code: 'CN-08', short: 'HC', name: 'FitnessLife Hải Châu — Bạch Đằng', revenue: 1080000000 },
+          { code: 'CN-09', short: 'NK', name: 'FitnessLife Ninh Kiều — Hòa Bình', revenue: 1010000000 }
+        ]
+      }
+    };
+
+    const TOP_PACKAGES_6M = [
+      { rank: 1, name: 'Gói Gym Toàn Hệ Thống 12 tháng', revenue: 11420000000 },
+      { rank: 2, name: 'Gói PT 1-1 Chuyên sâu (24 buổi)', revenue: 8960000000 },
+      { rank: 3, name: 'Gói Gym Tiêu Chuẩn 3 tháng', revenue: 6450000000 },
+      { rank: 4, name: 'Gói Yoga & Cân Bằng 6 tháng', revenue: 4820000000 },
+      { rank: 5, name: 'Gói PT 1-1 Cơ bản (12 buổi)', revenue: 3690000000 }
+    ];
+
+    let activePeriodKey = 'current';
+    let currentData = PERIOD_DATA.current;
+
+    function formatVND(amount) {
+      return `${amount.toLocaleString('vi-VN')} đ`;
+    }
+
+    function formatMillions(amount) {
+      return `${Math.round(amount / 1000000).toLocaleString('vi-VN')} tr`;
+    }
+
+    function selectPeriod(key) {
+      activePeriodKey = key;
+      ['current', 'previous', 'custom'].forEach(k => {
+        const btn = document.getElementById(`period-btn-${k}`);
+        if (k === key) {
+          btn.className = 'px-md py-xs rounded bg-background text-on-background font-title text-label-md shadow-xs';
+        } else {
+          btn.className = 'px-md py-xs rounded text-on-surface-variant hover:text-on-background font-label text-label-md';
+        }
+      });
+
+      const customBar = document.getElementById('custom-date-bar');
+      if (key === 'custom') {
+        customBar.classList.remove('hidden');
+        customBar.classList.add('flex');
+        return;
+      }
+
+      customBar.classList.add('hidden');
+      customBar.classList.remove('flex');
+      currentData = PERIOD_DATA[key];
+      showDashboardState('content');
+      renderDashboard();
+    }
+
+    function applyCustomDateRange() {
+      const startVal = document.getElementById('custom-start-date').value;
+      const endVal = document.getElementById('custom-end-date').value;
+      if (!startVal || !endVal || startVal > endVal) {
+        showToast('Khoảng thời gian không hợp lệ. Vui lòng kiểm tra lại.');
+        return;
+      }
+
+      const fmt = (iso) => {
+        const [y, m, d] = iso.split('-');
+        return `${d}/${m}/${y}`;
+      };
+
+      document.getElementById('period-badge-text').textContent = `${fmt(startVal)} – ${fmt(endVal)}`;
+
+      if (startVal > '2026-12-07') {
+        showDashboardState('empty');
+        return;
+      }
+
+      currentData = {
+        label: `Tùy chỉnh (${fmt(startVal)} – ${fmt(endVal)})`,
+        totalRevenue: PERIOD_DATA.current.totalRevenue,
+        branches: PERIOD_DATA.current.branches
+      };
+      showDashboardState('content');
+      renderDashboard();
+      showToast(`Đã áp dụng kỳ báo cáo ${fmt(startVal)} – ${fmt(endVal)}.`);
+    }
+
+    function showDashboardState(state) {
+      const loading = document.getElementById('hq-loading-state');
+      const error = document.getElementById('hq-error-state');
+      const empty = document.getElementById('hq-empty-state');
+      const content = document.getElementById('hq-dashboard-content');
+
+      loading.classList.add('hidden');
+      loading.classList.remove('flex');
+      error.classList.add('hidden');
+      error.classList.remove('flex');
+      empty.classList.add('hidden');
+      empty.classList.remove('flex');
+      content.classList.add('hidden');
+
+      if (state === 'loading') {
+        loading.classList.remove('hidden');
+        loading.classList.add('flex');
+      } else if (state === 'error') {
+        error.classList.remove('hidden');
+        error.classList.add('flex');
+      } else if (state === 'empty') {
+        empty.classList.remove('hidden');
+        empty.classList.add('flex');
+      } else {
+        content.classList.remove('hidden');
+      }
+    }
+
+    function refreshDashboardData() {
+      showDashboardState('loading');
+      setTimeout(() => {
+        showDashboardState('content');
+        renderDashboard();
+        document.getElementById('last-refresh-text').textContent = 'Cập nhật dữ liệu thành công lần cuối: 07/12/2026 06:28';
+        showToast('Đã đồng bộ dữ liệu báo cáo mới nhất từ 12 chi nhánh.');
+      }, 400);
+    }
+
+    function renderDashboard() {
+      const sorted = [...currentData.branches].sort((a, b) => b.revenue - a.revenue);
+      const computedTotalRevenue = sorted.reduce((sum, b) => sum + b.revenue, 0);
+      const maxRev = Math.max(...sorted.map(b => b.revenue), 1);
+      const stepMil = Math.ceil(maxRev / 1000000 / 4 / 50) * 50;
+      const maxAxis = stepMil * 4 * 1000000;
+
+      document.getElementById('period-badge-text').textContent = currentData.label;
+      document.getElementById('kpi-total-revenue').textContent = formatVND(computedTotalRevenue);
+
+      // Y-Axis Ticks (4 intervals -> 5 ticks)
+      const yAxisEl = document.getElementById('branch-y-axis');
+      yAxisEl.innerHTML = [4, 3, 2, 1, 0].map(i => {
+        const val = stepMil * i;
+        return `<span>${val === 0 ? '0' : `${val.toLocaleString('vi-VN')} tr`}</span>`;
+      }).join('');
+
+      const barsEl = document.getElementById('branch-bar-chart');
+      const labelsEl = document.getElementById('branch-bar-labels');
+
+      barsEl.innerHTML = sorted.map((b, idx) => {
+        const pctHeight = Math.max(4, Math.round((b.revenue / maxAxis) * 100));
+        const share = ((b.revenue / computedTotalRevenue) * 100).toFixed(1).replace('.', ',');
+        const barColor = idx === 0 ? 'bg-primary' : 'bg-chart-gray hover:bg-primary/80';
+        return `
+          <div class="h-full flex flex-col items-center justify-end gap-1 group">
+            <span class="font-mono text-label-sm text-on-surface-variant tabular-nums hidden sm:inline">${Math.round(b.revenue / 1000000)}</span>
+            <button
+              type="button"
+              onmouseenter="showBarTooltip(event, '${b.code}', '${b.name}', '${formatVND(b.revenue)}', '${share}%')"
+              onmouseleave="hideBarTooltip()"
+              onfocus="showBarTooltip(event, '${b.code}', '${b.name}', '${formatVND(b.revenue)}', '${share}%')"
+              onblur="hideBarTooltip()"
+              aria-label="${b.name}: ${formatVND(b.revenue)} (${share}%)"
+              class="w-full max-w-[32px] rounded-t-xs ${barColor} transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-focus-ring"
+              style="height: ${pctHeight}%;">
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      labelsEl.innerHTML = sorted.map(b => `
+        <span class="font-label text-label-sm text-on-surface-variant truncate" title="${b.name}">${b.short}</span>
+      `).join('');
+
+      // Top 5 service packages (fixed 6-month window, independent of main dashboard date filter)
+      const maxPkgRev = Math.max(...TOP_PACKAGES_6M.map(p => p.revenue), 1);
+      document.getElementById('top-packages-list').innerHTML = TOP_PACKAGES_6M.map((p, idx) => {
+        const pct = Math.round((p.revenue / maxPkgRev) * 100);
+        const barClass = idx === 0 ? 'bg-primary' : 'bg-chart-gray';
+        return `
+          <div class="grid grid-cols-12 items-center gap-sm">
+            <div class="col-span-12 sm:col-span-5 flex items-center gap-sm min-w-0">
+              <span class="w-6 h-6 rounded bg-surface border border-border flex items-center justify-center font-mono text-label-sm text-on-background shrink-0 tabular-nums">${p.rank}</span>
+              <span class="font-body text-body-sm text-on-background truncate">${p.name}</span>
+            </div>
+            <div class="col-span-8 sm:col-span-5 h-3 bg-surface rounded-full overflow-hidden">
+              <div class="h-full ${barClass} rounded-full" style="width: ${pct}%;"></div>
+            </div>
+            <div class="col-span-4 sm:col-span-2 text-right font-title text-title-md text-on-background tabular-nums whitespace-nowrap">
+              ${formatVND(p.revenue)}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function showBarTooltip(ev, code, name, revenueStr, shareStr) {
+      const tooltip = document.getElementById('chart-tooltip');
+      document.getElementById('tooltip-branch').textContent = `${code} · ${name}`;
+      document.getElementById('tooltip-revenue').textContent = `${revenueStr} (${shareStr} toàn hệ thống)`;
+      tooltip.classList.remove('hidden');
+
+      const container = tooltip.parentElement.getBoundingClientRect();
+      const target = ev.currentTarget.getBoundingClientRect();
+      const left = Math.min(Math.max(8, target.left - container.left - 40), container.width - 280);
+      const top = Math.max(0, target.top - container.top - 52);
+      tooltip.style.left = `${left}px`;
+      tooltip.style.top = `${top}px`;
+    }
+
+    function hideBarTooltip() {
+      document.getElementById('chart-tooltip').classList.add('hidden');
+    }
+
+    function openBranchDrawer() {
+      const sorted = [...currentData.branches].sort((a, b) => b.revenue - a.revenue);
+      const computedTotalRevenue = sorted.reduce((sum, b) => sum + b.revenue, 0);
+      document.getElementById('branch-drawer-period').textContent = `${currentData.label} · Hóa đơn hợp lệ đã thanh toán`;
+      document.getElementById('branch-drawer-total').textContent = formatVND(computedTotalRevenue);
+
+      document.getElementById('branch-drawer-table-body').innerHTML = sorted.map((b, idx) => {
+        const share = ((b.revenue / computedTotalRevenue) * 100).toFixed(1).replace('.', ',');
+        return `
+          <tr class="hover:bg-surface/60 transition-colors duration-state-change">
+            <td class="px-md py-sm font-mono text-body-sm text-on-background tabular-nums">#${idx + 1}</td>
+            <td class="px-md py-sm font-mono text-body-sm text-on-background tabular-nums whitespace-nowrap">${b.code}</td>
+            <td class="px-md py-sm font-title text-title-md text-on-background">${b.name}</td>
+            <td class="px-md py-sm font-title text-title-md text-on-background text-right tabular-nums whitespace-nowrap">${formatVND(b.revenue)}</td>
+            <td class="px-md py-sm font-body text-body-sm text-on-surface-variant text-right tabular-nums whitespace-nowrap">${share}%</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('branch-drawer-backdrop').classList.remove('hidden');
+      const d = document.getElementById('branch-revenue-drawer');
+      d.classList.remove('hidden');
+      d.classList.add('flex');
+    }
+
+    function closeBranchDrawer() {
+      document.getElementById('branch-drawer-backdrop').classList.add('hidden');
+      const d = document.getElementById('branch-revenue-drawer');
+      d.classList.add('hidden');
+      d.classList.remove('flex');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast-notification');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderDashboard();
+      lucide.createIcons();
+    });
+  </script>
+
+
+</body></html>

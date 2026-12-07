@@ -1,0 +1,29 @@
+Sort  (cost=75.62..75.65 rows=12 width=67) (actual time=0.352..0.353 rows=12 loops=1)
+  Sort Key: (round((((count(DISTINCT ci.mahoivien))::numeric / (cn.succhua)::numeric) * '100'::numeric), 2)) DESC, cn.machinhanh
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=11
+  ->  GroupAggregate  (cost=73.83..75.40 rows=12 width=67) (actual time=0.305..0.345 rows=12 loops=1)
+        Group Key: cn.machinhanh
+        Buffers: shared hit=11
+        ->  Sort  (cost=73.83..74.26 rows=174 width=35) (actual time=0.295..0.305 rows=313 loops=1)
+              Sort Key: cn.machinhanh, ci.mahoivien
+              Sort Method: quicksort  Memory: 44kB
+              Buffers: shared hit=11
+              ->  Hash Right Join  (cost=1.69..67.35 rows=174 width=35) (actual time=0.064..0.140 rows=313 loops=1)
+                    Hash Cond: ((ci.machinhanh)::text = (cn.machinhanh)::text)
+                    Buffers: shared hit=11
+                    ->  Index Only Scan using idx_ci_thoigian_chinhanh on check_in ci  (cost=0.42..65.47 rows=174 width=13) (actual time=0.054..0.087 rows=313 loops=1)
+                          Index Cond: ((thoigianvao >= '2026-11-15 00:00:00'::timestamp without time zone) AND (thoigianvao <= '2026-11-15 18:00:00'::timestamp without time zone))
+                          Filter: ((thoigianra IS NULL) OR (thoigianra > '2026-11-15 18:00:00'::timestamp without time zone))
+                          Rows Removed by Filter: 699
+                          Heap Fetches: 0
+                          Buffers: shared hit=10
+                    ->  Hash  (cost=1.12..1.12 rows=12 width=27) (actual time=0.007..0.007 rows=12 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                          Buffers: shared hit=1
+                          ->  Seq Scan on chi_nhanh cn  (cost=0.00..1.12 rows=12 width=27) (actual time=0.003..0.004 rows=12 loops=1)
+                                Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=7
+Planning Time: 0.137 ms
+Execution Time: 0.371 ms

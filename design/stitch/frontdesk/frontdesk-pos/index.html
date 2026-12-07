@@ -1,0 +1,1006 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quầy thanh toán — FitnessLife</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="1bcf9d4d8d26aca1===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#242424',
+        'on-primary': '#FFFFFF',
+        'background': '#FFFFFF',
+        'on-background': '#242424',
+        'surface': '#F3F4F6',
+        'on-surface': '#242424',
+        'surface-container': '#FFFFFF',
+        'on-surface-variant': '#676B75',
+        'muted': '#676B75',
+        'border': '#E5E7EB',
+        'focus-ring': '#9CA3AF',
+        'sidebar-surface': '#FAFAFA',
+        'sidebar-ink': '#171717',
+        'chart-gray': '#777778',
+        'destructive': '#E40014',
+        'on-destructive': '#FFFFFF',
+        'destructive-container': '#FEF2F2',
+        'on-destructive-container': '#991B1B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#166534',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.9px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-background text-on-background font-body antialiased min-h-screen flex">
+
+  <!-- Shared Front Desk Sidebar (240px) -->
+  <aside id="frontdesk-sidebar" class="hidden lg:flex lg:flex-col w-60 shrink-0 bg-sidebar-surface border-r border-border min-h-screen justify-between">
+    <div>
+      <!-- Brand Logo -->
+      <div class="h-16 px-lg flex items-center gap-sm border-b border-border">
+        <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center">
+          <i data-lucide="dumbbell" class="w-5 h-5" aria-hidden="true"></i>
+        </div>
+        <span class="font-headline text-headline-sm text-sidebar-ink" data-design-text-token="headline-sm">FitnessLife</span>
+      </div>
+
+      <!-- Front Desk Navigation (Quầy thanh toán active) -->
+      <nav aria-label="Điều hướng lễ tân và bán hàng" class="p-md flex flex-col gap-xs">
+        <a href="../frontdesk-members/FrontdeskMembers.html" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg transition-colors duration-state-change">
+          <i data-lucide="users" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg">Quản lý hội viên</span>
+        </a>
+        <a href="#quay-thanh-toan" aria-current="page" class="flex items-center gap-md px-md py-md rounded bg-background border border-border text-sidebar-ink font-title text-title-md">
+          <i data-lucide="receipt" class="w-4 h-4 shrink-0 text-sidebar-ink" aria-hidden="true"></i>
+          <span data-design-text-token="title-md">Quầy thanh toán</span>
+        </a>
+        <a href="#quan-ly-lich-hen-pt" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg transition-colors duration-state-change">
+          <i data-lucide="calendar-clock" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg">Quản lý lịch hẹn PT</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Bottom Sidebar: Employee Info & Đăng xuất -->
+    <div class="p-md border-t border-border flex flex-col gap-sm">
+      <div class="flex items-center gap-sm px-sm py-xs">
+        <div class="w-9 h-9 rounded-full bg-background border border-border flex items-center justify-center font-label text-label-md text-sidebar-ink shrink-0">
+          TH
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="font-title text-title-md text-sidebar-ink truncate" data-design-text-token="title-md">Trần Thu Hương</p>
+          <p class="font-body text-body-sm text-muted truncate" data-design-text-token="body-sm">Lễ tân / NVBH</p>
+        </div>
+      </div>
+      <a href="../login/Login.html" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface hover:text-destructive font-label text-label-md transition-colors duration-state-change">
+        <i data-lucide="log-out" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span data-design-text-token="label-md">Đăng xuất</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Mobile Navigation Drawer -->
+  <dialog id="mobile-nav-drawer" data-component-id="modal-drawer" data-component-type="modal" data-component-variant="drawer" aria-labelledby="mobile-drawer-title" class="m-0 h-full max-h-none w-72 border-r border-border bg-sidebar-surface p-0">
+    <div class="min-h-screen flex flex-col justify-between">
+      <div>
+        <header class="h-16 px-lg flex items-center justify-between border-b border-border">
+          <div class="flex items-center gap-sm">
+            <div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center">
+              <i data-lucide="dumbbell" class="w-4 h-4" aria-hidden="true"></i>
+            </div>
+            <span id="mobile-drawer-title" class="font-headline text-title-lg text-sidebar-ink" data-design-text-token="title-lg">FitnessLife</span>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;mobile-nav-drawer&#39;).close()" aria-label="Đóng menu" class="p-xs rounded text-muted hover:bg-surface">
+            <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </header>
+        <nav aria-label="Điều hướng di động" class="p-md flex flex-col gap-xs">
+          <a href="../frontdesk-members/FrontdeskMembers.html" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg">
+            <i data-lucide="users" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Quản lý hội viên</span>
+          </a>
+          <a href="#quay-thanh-toan" aria-current="page" class="flex items-center gap-md px-md py-md rounded bg-background border border-border text-sidebar-ink font-title text-title-md">
+            <i data-lucide="receipt" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="title-md">Quầy thanh toán</span>
+          </a>
+          <a href="#quan-ly-lich-hen-pt" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg">
+            <i data-lucide="calendar-clock" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Quản lý lịch hẹn PT</span>
+          </a>
+        </nav>
+      </div>
+      <div class="p-md border-t border-border">
+        <a href="../login/Login.html" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface hover:text-destructive font-label text-label-md">
+          <i data-lucide="log-out" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Đăng xuất</span>
+        </a>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Main Column -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Header (64px) -->
+    <header class="h-16 px-lg lg:px-2xl border-b border-border bg-background flex items-center justify-between gap-md sticky top-0 z-10">
+      <div class="flex items-center gap-md min-w-0">
+        <button type="button" onclick="document.getElementById(&#39;mobile-nav-drawer&#39;).showModal()" aria-label="Mở menu điều hướng" class="lg:hidden p-sm rounded border border-border text-on-background hover:bg-surface">
+          <i data-lucide="menu" class="w-4 h-4" aria-hidden="true"></i>
+        </button>
+
+        <!-- Breadcrumb -->
+        <nav data-component-id="breadcrumb-standard" data-component-type="breadcrumb" data-component-variant="standard" aria-label="Breadcrumb" class="flex items-center gap-xs min-w-0">
+          <ol class="flex items-center gap-xs">
+            <li class="hidden sm:flex items-center gap-xs">
+              <span class="font-body text-body-sm text-muted" data-design-text-token="body-sm">Lễ tân &amp; bán hàng</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-muted" aria-hidden="true"></i>
+            </li>
+            <li aria-current="page">
+              <span class="font-title text-title-md text-on-background" data-design-text-token="title-md">Quầy thanh toán</span>
+            </li>
+          </ol>
+        </nav>
+      </div>
+
+      <!-- Branch Indicator & Employee Account Menu -->
+      <div class="flex items-center gap-md shrink-0">
+        <span class="hidden md:inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface border border-border font-label text-label-sm text-on-background" data-design-text-token="label-sm">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-on-surface-variant" aria-hidden="true"></i>
+          <span>FitnessLife Quận 1 — Nguyễn Huệ</span>
+        </span>
+
+        <details class="relative">
+          <summary class="list-none cursor-pointer inline-flex items-center gap-xs px-md py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background">
+            <span>Trần Thu Hương</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-muted" aria-hidden="true"></i>
+          </summary>
+          <div class="absolute right-0 mt-xs w-56 rounded-md border border-border bg-background shadow-md p-xs z-20">
+            <div class="px-md py-sm border-b border-border">
+              <p class="font-title text-title-md text-on-background">Trần Thu Hương</p>
+              <p class="font-body text-body-sm text-on-surface-variant">Vai trò: Lễ tân / NVBH</p>
+            </div>
+            <a href="../login/Login.html" class="mt-xs flex items-center gap-sm px-md py-sm rounded text-body-sm text-destructive hover:bg-surface">
+              <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Đăng xuất</span>
+            </a>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <!-- Main Content (32px padding on desktop) -->
+    <main class="flex-1 p-lg lg:p-2xl max-w-[1360px] w-full mx-auto flex flex-col gap-lg">
+
+      <!-- Page Header -->
+      <section aria-label="Tiêu đề quầy thanh toán" class="flex flex-col gap-xs">
+        <h1 class="font-headline text-headline-lg text-on-background" data-design-text-token="headline-lg">Quầy thanh toán</h1>
+        <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+          Lập hóa đơn bán gói dịch vụ và sản phẩm tại chi nhánh.
+        </p>
+      </section>
+
+      <!-- Two-Column POS Layout: Left Catalog (60%) | Right Invoice (40%) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
+
+        <!-- LEFT COLUMN: Product & Service Catalog (60% -> 7/12) -->
+        <section aria-label="Danh mục gói dịch vụ và sản phẩm" class="lg:col-span-7 flex flex-col gap-md">
+
+          <!-- Catalog Tabs + Search -->
+          <div class="bg-background border border-border rounded-md p-lg shadow-sm flex flex-col gap-md">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-md border-b border-border pb-md">
+              <div role="tablist" aria-label="Loại mặt hàng" class="flex items-center gap-lg">
+                <button role="tab" id="pos-tab-packages" aria-selected="true" aria-controls="pos-panel-packages" onclick="switchPOSTab(&#39;packages&#39;)" class="pb-xs border-b-2 border-primary text-on-background font-label text-label-lg transition-colors duration-state-change">
+                  Gói dịch vụ
+                </button>
+                <button role="tab" id="pos-tab-products" aria-selected="false" aria-controls="pos-panel-products" onclick="switchPOSTab(&#39;products&#39;)" class="pb-xs border-b-2 border-transparent text-muted hover:text-on-background font-label text-label-lg transition-colors duration-state-change">
+                  Sản phẩm
+                </button>
+              </div>
+
+              <div class="relative flex-1 max-w-xs flex items-center">
+                <span aria-hidden="true" class="absolute left-md text-muted pointer-events-none">
+                  <i data-lucide="search" class="w-4 h-4"></i>
+                </span>
+                <input id="pos-search" type="search" placeholder="Tìm tên hoặc mã mặt hàng..." oninput="filterPOSCatalog()" class="w-full pl-9 pr-md py-xs rounded border border-border bg-background text-on-background font-body text-body-md placeholder:text-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring">
+              </div>
+            </div>
+
+            <!-- TAB 1: GÓI DỊCH VỤ -->
+            <div role="tabpanel" id="pos-panel-packages" aria-labelledby="pos-tab-packages" tabindex="0">
+              <div class="flex flex-wrap items-center gap-xs mb-md" role="group" aria-label="Bộ lọc nhóm dịch vụ">
+                <button type="button" onclick="selectPOSCategory(&#39;all&#39;, this)" class="pos-cat-pill px-md py-xs rounded-full bg-primary text-on-primary font-label text-label-md">Tất cả</button>
+                <button type="button" onclick="selectPOSCategory(&#39;Gym&#39;, this)" class="pos-cat-pill px-md py-xs rounded-full bg-surface text-on-surface-variant border border-border hover:text-on-background font-label text-label-md">Gym</button>
+                <button type="button" onclick="selectPOSCategory(&#39;Yoga&#39;, this)" class="pos-cat-pill px-md py-xs rounded-full bg-surface text-on-surface-variant border border-border hover:text-on-background font-label text-label-md">Yoga</button>
+                <button type="button" onclick="selectPOSCategory(&#39;PT&#39;, this)" class="pos-cat-pill px-md py-xs rounded-full bg-surface text-on-surface-variant border border-border hover:text-on-background font-label text-label-md">PT</button>
+                <button type="button" onclick="selectPOSCategory(&#39;Spa&#39;, this)" class="pos-cat-pill px-md py-xs rounded-full bg-surface text-on-surface-variant border border-border hover:text-on-background font-label text-label-md">Spa</button>
+              </div>
+
+              <div id="pos-packages-grid" class="grid grid-cols-1 md:grid-cols-2 gap-md items-stretch">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- TAB 2: SẢN PHẨM -->
+            <div role="tabpanel" id="pos-panel-products" aria-labelledby="pos-tab-products" tabindex="0" hidden>
+              <div id="pos-products-grid" class="grid grid-cols-1 md:grid-cols-2 gap-md items-stretch">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- RIGHT COLUMN: Customer Selection & Current Invoice (40% -> 5/12) -->
+        <aside aria-label="Hóa đơn hiện tại" class="lg:col-span-5 lg:sticky lg:top-24 flex flex-col gap-md">
+
+          <!-- Customer Selection Card -->
+          <div class="bg-background border border-border rounded-md p-lg shadow-sm flex flex-col gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <h2 class="font-title text-title-lg text-on-background" data-design-text-token="title-lg">Khách hàng / Hội viên</h2>
+              <button type="button" onclick="openQuickRegisterDialog()" class="font-label text-label-md text-on-background underline underline-offset-2 hover:opacity-80">
+                + Đăng ký nhanh
+              </button>
+            </div>
+
+            <div class="flex items-center gap-xs">
+              <div class="relative flex-1 flex items-center">
+                <span aria-hidden="true" class="absolute left-md text-muted pointer-events-none">
+                  <i data-lucide="user-search" class="w-4 h-4"></i>
+                </span>
+                <input id="pos-member-search" type="search" placeholder="Tìm mã HV, SĐT hoặc CCCD..." oninput="searchPOSMember()" class="w-full pl-9 pr-md py-xs rounded border border-border bg-background text-on-background font-body text-body-md placeholder:text-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring">
+              </div>
+            </div>
+
+            <!-- Quick Search Results (hidden unless typing) -->
+            <div id="pos-member-results" class="hidden flex-col divide-y divide-border border border-border rounded bg-background max-h-40 overflow-y-auto"></div>
+
+            <!-- Selected Member Box -->
+            <div id="pos-selected-member-box" class="p-md rounded bg-surface border border-border flex items-center justify-between gap-md">
+              <div class="min-w-0">
+                <div class="flex items-center gap-xs flex-wrap">
+                  <p id="sel-member-name" class="font-title text-title-md text-on-background">Nguyễn Minh Anh</p>
+                  <span id="sel-member-tier" class="inline-flex items-center px-sm py-xs rounded-full bg-background border border-border font-label text-label-sm text-on-background">Gold</span>
+                </div>
+                <p id="sel-member-id" class="font-mono text-body-sm text-on-surface-variant tabular-nums">FL-8386-0492 · 0908123456</p>
+                <p id="sel-member-discount-note" class="font-body text-body-sm text-on-surface-variant">Ưu đãi áp dụng theo hạng Gold</p>
+              </div>
+              <button type="button" onclick="clearSelectedMember()" class="px-sm py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-sm text-on-background shrink-0">
+                Đổi hội viên
+              </button>
+            </div>
+
+            <!-- Unselected Member Prompt (hidden when member selected) -->
+            <div id="pos-no-member-box" class="hidden p-md rounded bg-surface border border-border text-center">
+              <p class="font-body text-body-sm text-on-surface-variant">Vui lòng tìm và chọn hội viên trước khi thanh toán hóa đơn.</p>
+            </div>
+          </div>
+
+          <!-- Current Invoice Card -->
+          <div class="bg-background border border-border rounded-md p-lg shadow-sm flex flex-col gap-md">
+            <div class="flex items-center justify-between gap-sm pb-sm border-b border-border">
+              <div>
+                <h2 class="font-title text-title-lg text-on-background" data-design-text-token="title-lg">Hóa đơn hiện tại</h2>
+                <p class="font-body text-body-sm text-on-surface-variant">Kênh: Tại quầy · NV: Trần Thu Hương</p>
+              </div>
+              <span class="inline-flex items-center px-sm py-xs rounded-full bg-surface border border-border font-label text-label-sm text-on-background">Tại quầy</span>
+            </div>
+
+            <!-- Invoice Items Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-border">
+                    <th scope="col" class="py-xs pr-sm font-label text-label-sm text-on-surface-variant">Tên mặt hàng</th>
+                    <th scope="col" class="py-xs px-xs font-label text-label-sm text-on-surface-variant text-right">Đơn giá</th>
+                    <th scope="col" class="py-xs px-xs font-label text-label-sm text-on-surface-variant text-center">SL</th>
+                    <th scope="col" class="py-xs pl-xs font-label text-label-sm text-on-surface-variant text-right">Thành tiền</th>
+                    <th scope="col" class="py-xs pl-xs font-label text-label-sm text-on-surface-variant text-right"><span class="sr-only">Xóa</span></th>
+                  </tr>
+                </thead>
+                <tbody id="invoice-tbody" class="divide-y divide-border">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Empty Invoice State -->
+            <div id="invoice-empty-state" class="hidden py-xl text-center flex-col items-center gap-xs">
+              <i data-lucide="receipt" class="w-5 h-5 text-muted" aria-hidden="true"></i>
+              <p class="font-title text-title-md text-on-background">Chưa có mặt hàng nào</p>
+              <p class="font-body text-body-sm text-on-surface-variant">Chọn gói dịch vụ hoặc sản phẩm từ danh mục bên trái.</p>
+            </div>
+
+            <!-- Invoice Totals (Read-only) -->
+            <dl class="flex flex-col gap-xs pt-md border-t border-border">
+              <div class="flex items-center justify-between">
+                <dt class="font-body text-body-md text-on-surface-variant">Tổng tiền</dt>
+                <dd id="inv-subtotal" class="font-title text-title-md text-on-background tabular-nums">8.720.000 ₫</dd>
+              </div>
+              <div class="flex items-center justify-between">
+                <dt class="font-body text-body-md text-on-surface-variant">Giảm giá (Hệ thống tính)</dt>
+                <dd id="inv-discount" class="font-title text-title-md text-success tabular-nums">-436.000 ₫</dd>
+              </div>
+              <div class="flex items-center justify-between pt-sm border-t border-border">
+                <dt class="font-title text-title-lg text-on-background">Thành tiền</dt>
+                <dd id="inv-total" class="font-headline text-headline-md text-on-background tabular-nums">8.284.000 ₫</dd>
+              </div>
+            </dl>
+
+            <button id="pos-pay-btn" type="button" onclick="openPaymentDialog()" class="w-full py-md px-lg rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 disabled:bg-surface disabled:text-muted disabled:border disabled:border-border disabled:cursor-not-allowed transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Thanh toán</span>
+            </button>
+          </div>
+
+        </aside>
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Quick Member Registration Dialog -->
+  <dialog id="quick-register-dialog" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="quick-reg-title" class="rounded-lg border border-border bg-background p-xl max-w-md w-full">
+    <header class="flex items-start justify-between gap-md pb-md border-b border-border mb-lg">
+      <div>
+        <h2 id="quick-reg-title" class="font-headline text-headline-sm text-on-background">Đăng ký nhanh hội viên</h2>
+        <p class="font-body text-body-sm text-on-surface-variant">Tạo hồ sơ hội viên mới (hạng mặc định: Silver).</p>
+      </div>
+      <button type="button" onclick="document.getElementById(&#39;quick-register-dialog&#39;).close()" aria-label="Đóng hộp thoại" class="p-xs rounded text-muted hover:bg-surface hover:text-on-background">
+        <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <div id="qreg-error" role="alert" class="hidden p-md rounded border border-destructive bg-destructive-container text-on-destructive-container text-body-sm mb-md"></div>
+
+    <form onsubmit="event.preventDefault(); submitQuickRegister();" class="flex flex-col gap-md">
+      <div class="flex flex-col gap-xs">
+        <label for="qreg-name" class="font-label text-label-md text-on-background">Họ và tên <span class="text-destructive">*</span></label>
+        <input id="qreg-name" type="text" placeholder="Nguyễn Văn An" class="w-full px-md py-sm rounded border border-border bg-background text-on-background font-body text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring">
+      </div>
+      <div class="flex flex-col gap-xs">
+        <label for="qreg-dob" class="font-label text-label-md text-on-background">Ngày sinh <span class="text-destructive">*</span></label>
+        <input id="qreg-dob" type="date" class="w-full px-md py-sm rounded border border-border bg-background text-on-background font-body text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring">
+      </div>
+      <div class="flex flex-col gap-xs">
+        <label for="qreg-phone" class="font-label text-label-md text-on-background">Số điện thoại <span class="text-destructive">*</span></label>
+        <input id="qreg-phone" type="tel" placeholder="09xxxxxxxx" class="w-full px-md py-sm rounded border border-border bg-background text-on-background font-mono text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring">
+      </div>
+      <div class="flex flex-col gap-xs">
+        <label for="qreg-cccd" class="font-label text-label-md text-on-background">CCCD <span class="text-destructive">*</span></label>
+        <input id="qreg-cccd" type="text" placeholder="12 chữ số" class="w-full px-md py-sm rounded border border-border bg-background text-on-background font-mono text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring">
+      </div>
+      <footer class="flex items-center justify-end gap-sm pt-md border-t border-border mt-sm">
+        <button type="button" onclick="document.getElementById(&#39;quick-register-dialog&#39;).close()" class="px-lg py-sm rounded border border-border bg-background text-on-background font-label text-label-lg hover:bg-surface">Hủy</button>
+        <button type="submit" class="px-lg py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90">Đăng ký &amp; chọn</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Payment Confirmation Dialog -->
+  <dialog id="payment-dialog" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="payment-modal-title" class="rounded-lg border border-border bg-background p-xl max-w-lg w-full">
+    <header class="flex items-start justify-between gap-md pb-md border-b border-border mb-lg">
+      <div>
+        <h2 id="payment-modal-title" class="font-headline text-headline-sm text-on-background">Xác nhận thanh toán tại quầy</h2>
+        <p class="font-body text-body-sm text-on-surface-variant">Kênh lập hóa đơn: Tại quầy · FitnessLife Quận 1 — Nguyễn Huệ</p>
+      </div>
+      <button type="button" onclick="document.getElementById(&#39;payment-dialog&#39;).close()" aria-label="Đóng hộp thoại" class="p-xs rounded text-muted hover:bg-surface hover:text-on-background">
+        <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <!-- Payment State Banner (Processing / Success / Failed / Insufficient Inventory / Invalid Invoice / Empty Invoice) -->
+    <div id="payment-status-banner" role="alert" class="hidden items-start gap-sm p-md rounded border mb-lg">
+      <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true"></i>
+      <div class="flex flex-col gap-xs min-w-0">
+        <p id="payment-status-title" class="font-title text-title-md"></p>
+        <p id="payment-status-desc" class="font-body text-body-sm"></p>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-lg">
+      <!-- Member Info -->
+      <div class="p-md rounded bg-surface border border-border flex items-center justify-between gap-md">
+        <div>
+          <p class="font-label text-label-sm text-on-surface-variant">Hội viên thanh toán</p>
+          <p id="pay-member-info" class="font-title text-title-md text-on-background"></p>
+        </div>
+        <span id="pay-member-tier" class="inline-flex items-center px-sm py-xs rounded-full bg-background border border-border font-label text-label-sm"></span>
+      </div>
+
+      <!-- Invoice Summary -->
+      <div class="flex flex-col gap-xs">
+        <p class="font-label text-label-md text-on-background">Tóm tắt hóa đơn</p>
+        <div id="pay-summary-items" class="border border-border rounded p-md flex flex-col gap-xs bg-background"></div>
+        <div class="flex items-center justify-between pt-sm">
+          <span class="font-title text-title-md text-on-background">Số tiền cần thu</span>
+          <span id="pay-final-amount" class="font-headline text-headline-md text-on-background tabular-nums"></span>
+        </div>
+      </div>
+
+      <!-- Payment Method Selection: Tiền mặt, Thẻ, VNPay -->
+      <fieldset class="flex flex-col gap-sm">
+        <legend class="font-label text-label-md text-on-background mb-xs">Phương thức thanh toán (Minh họa)</legend>
+        <label class="flex items-center justify-between p-md rounded border border-border bg-background hover:bg-surface cursor-pointer">
+          <span class="flex items-center gap-sm">
+            <input type="radio" name="pos-pay-method" value="Tiền mặt" checked class="text-primary focus:ring-focus-ring">
+            <span class="font-title text-title-md text-on-background">Tiền mặt</span>
+          </span>
+          <i data-lucide="banknote" class="w-4 h-4 text-muted" aria-hidden="true"></i>
+        </label>
+        <label class="flex items-center justify-between p-md rounded border border-border bg-background hover:bg-surface cursor-pointer">
+          <span class="flex items-center gap-sm">
+            <input type="radio" name="pos-pay-method" value="Thẻ" class="text-primary focus:ring-focus-ring">
+            <span class="font-title text-title-md text-on-background">Thẻ (POS ngân hàng)</span>
+          </span>
+          <i data-lucide="credit-card" class="w-4 h-4 text-muted" aria-hidden="true"></i>
+        </label>
+        <label class="flex items-center justify-between p-md rounded border border-border bg-background hover:bg-surface cursor-pointer">
+          <span class="flex items-center gap-sm">
+            <input type="radio" name="pos-pay-method" value="VNPay" class="text-primary focus:ring-focus-ring">
+            <span class="font-title text-title-md text-on-background">VNPay QR</span>
+          </span>
+          <i data-lucide="qr-code" class="w-4 h-4 text-muted" aria-hidden="true"></i>
+        </label>
+      </fieldset>
+    </div>
+
+    <footer class="flex items-center justify-end gap-sm pt-lg border-t border-border mt-xl">
+      <button type="button" onclick="document.getElementById(&#39;payment-dialog&#39;).close()" class="px-lg py-sm rounded border border-border bg-background text-on-background font-label text-label-lg hover:bg-surface">
+        Hủy
+      </button>
+      <button id="confirm-pos-pay-btn" type="button" onclick="submitPOSPayment()" class="px-lg py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 disabled:bg-surface disabled:text-muted disabled:border disabled:border-border disabled:cursor-not-allowed">
+        Xác nhận thu tiền
+      </button>
+    </footer>
+  </dialog>
+
+  <!-- Receipt Dialog -->
+  <dialog id="receipt-dialog" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="receipt-modal-title" class="rounded-lg border border-border bg-background p-xl max-w-lg w-full">
+    <header class="flex items-start justify-between gap-md pb-md border-b border-border mb-lg">
+      <div class="flex items-center gap-sm">
+        <div class="w-9 h-9 rounded-full bg-success-container text-on-success-container flex items-center justify-center">
+          <i data-lucide="check" class="w-5 h-5" aria-hidden="true"></i>
+        </div>
+        <div>
+          <h2 id="receipt-modal-title" class="font-headline text-headline-sm text-on-background">Hóa đơn thanh toán</h2>
+          <p class="font-body text-body-sm text-on-surface-variant">Giao dịch đã được xác nhận (dữ liệu mô phỏng).</p>
+        </div>
+      </div>
+      <button type="button" onclick="document.getElementById(&#39;receipt-dialog&#39;).close()" aria-label="Đóng hóa đơn" class="p-xs rounded text-muted hover:bg-surface hover:text-on-background">
+        <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <div class="flex flex-col gap-md">
+      <dl class="p-md rounded bg-surface border border-border grid grid-cols-2 gap-sm text-body-sm">
+        <div>
+          <dt class="text-on-surface-variant">Mã hóa đơn</dt>
+          <dd id="rcpt-code" class="font-mono font-medium text-on-background tabular-nums">HD-20261207-018</dd>
+        </div>
+        <div>
+          <dt class="text-on-surface-variant">Ngày lập</dt>
+          <dd class="font-mono text-on-background tabular-nums">07/12/2026 · 10:15</dd>
+        </div>
+        <div>
+          <dt class="text-on-surface-variant">Chi nhánh</dt>
+          <dd class="text-on-background">Quận 1 — Nguyễn Huệ</dd>
+        </div>
+        <div>
+          <dt class="text-on-surface-variant">Nhân viên</dt>
+          <dd class="text-on-background">Trần Thu Hương</dd>
+        </div>
+        <div>
+          <dt class="text-on-surface-variant">Hội viên</dt>
+          <dd id="rcpt-member" class="font-medium text-on-background"></dd>
+        </div>
+        <div>
+          <dt class="text-on-surface-variant">Phương thức &amp; Trạng thái</dt>
+          <dd id="rcpt-method-status" class="text-on-background"></dd>
+        </div>
+      </dl>
+
+      <div id="rcpt-items" class="border border-border rounded p-md flex flex-col gap-xs"></div>
+
+      <dl class="flex flex-col gap-xs pt-sm border-t border-border">
+        <div class="flex items-center justify-between text-body-sm">
+          <dt class="text-on-surface-variant">Tổng tiền</dt>
+          <dd id="rcpt-subtotal" class="tabular-nums text-on-background"></dd>
+        </div>
+        <div class="flex items-center justify-between text-body-sm">
+          <dt class="text-on-surface-variant">Giảm giá</dt>
+          <dd id="rcpt-discount" class="tabular-nums text-success"></dd>
+        </div>
+        <div class="flex items-center justify-between pt-xs border-t border-border">
+          <dt class="font-title text-title-md text-on-background">Thành tiền</dt>
+          <dd id="rcpt-total" class="font-headline text-headline-md text-on-background tabular-nums"></dd>
+        </div>
+      </dl>
+    </div>
+
+    <footer class="flex flex-wrap items-center justify-end gap-sm pt-lg border-t border-border mt-xl">
+      <button type="button" onclick="document.getElementById(&#39;receipt-dialog&#39;).close()" class="px-md py-sm rounded border border-border bg-background text-on-background font-label text-label-md hover:bg-surface">Đóng</button>
+      <button type="button" onclick="window.print()" class="px-md py-sm rounded border border-border bg-background text-on-background font-label text-label-md hover:bg-surface">In hóa đơn</button>
+      <button type="button" onclick="startNewInvoice()" class="px-lg py-sm rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">Tạo hóa đơn mới</button>
+    </footer>
+  </dialog>
+
+  <script>
+    const formatVND = (n) => n.toLocaleString('vi-VN') + ' ₫';
+
+    const PACKAGES = [
+      { id: 'pkg-gym-12', code: 'DV-GYM12', category: 'Gym', name: 'Gói Gym Toàn Hệ Thống 12 tháng', duration: '12 tháng', price: 12000000 },
+      { id: 'pkg-gym-3', code: 'DV-GYM03', category: 'Gym', name: 'Gói Gym Tiêu Chuẩn 3 tháng', duration: '3 tháng', price: 3600000 },
+      { id: 'pkg-yoga-6', code: 'DV-YOGA6', category: 'Yoga', name: 'Gói Yoga & Cân Bằng 6 tháng', duration: '6 tháng', price: 5400000 },
+      { id: 'pkg-pt-12', code: 'DV-PT12', category: 'PT', name: 'Gói PT 1-1 Cơ bản (12 buổi)', duration: '3 tháng', price: 8400000 },
+      { id: 'pkg-pt-24', code: 'DV-PT24', category: 'PT', name: 'Gói PT 1-1 Chuyên sâu (24 buổi)', duration: '6 tháng', price: 15600000 },
+      { id: 'pkg-spa-10', code: 'DV-SPA10', category: 'Spa', name: 'Gói Phục Hồi & Spa (10 lượt)', duration: '6 tháng', price: 4500000 }
+    ];
+
+    const PRODUCTS = [
+      { id: 'prod-bottle', code: 'SP-001', name: 'Bình nước giữ nhiệt 750ml', stock: 18, price: 320000 },
+      { id: 'prod-towel', code: 'SP-002', name: 'Khăn tập Microfiber cao cấp', stock: 24, price: 180000 },
+      { id: 'prod-straps', code: 'SP-003', name: 'Dây kéo lưng & Bọc cổ tay', stock: 0, price: 450000 }
+    ];
+
+    const MEMBERS = [
+      { id: 'FL-8386-0492', name: 'Nguyễn Minh Anh', phone: '0908123456', cccd: '079196004821', tier: 'Gold' },
+      { id: 'FL-8386-0518', name: 'Trần Hoàng Nam', phone: '0912345678', cccd: '079092001934', tier: 'Platinum' },
+      { id: 'FL-8386-0441', name: 'Lê Thị Bảo Ngọc', phone: '0987654321', cccd: '079198007112', tier: 'Silver' }
+    ];
+
+    let selectedCategory = 'all';
+    let selectedMember = MEMBERS[0];
+    let invoiceItems = [
+      { id: 'pkg-pt-12', name: 'Gói PT 1-1 Cơ bản (12 buổi)', price: 8400000, qty: 1, kind: 'package' },
+      { id: 'prod-bottle', name: 'Bình nước giữ nhiệt 750ml', price: 320000, qty: 1, kind: 'product', maxStock: 18 }
+    ];
+
+    // Preview discount provided by backend display rules (no invented client formula)
+    const BACKEND_DISCOUNT_PREVIEW = 436000;
+
+    function switchPOSTab(tabKey) {
+      const tPkg = document.getElementById('pos-tab-packages');
+      const tProd = document.getElementById('pos-tab-products');
+      const pPkg = document.getElementById('pos-panel-packages');
+      const pProd = document.getElementById('pos-panel-products');
+
+      if (tabKey === 'products') {
+        tPkg.setAttribute('aria-selected', 'false');
+        tPkg.className = 'pb-xs border-b-2 border-transparent text-muted hover:text-on-background font-label text-label-lg transition-colors duration-state-change';
+        tProd.setAttribute('aria-selected', 'true');
+        tProd.className = 'pb-xs border-b-2 border-primary text-on-background font-label text-label-lg transition-colors duration-state-change';
+        pPkg.hidden = true;
+        pProd.hidden = false;
+      } else {
+        tProd.setAttribute('aria-selected', 'false');
+        tProd.className = 'pb-xs border-b-2 border-transparent text-muted hover:text-on-background font-label text-label-lg transition-colors duration-state-change';
+        tPkg.setAttribute('aria-selected', 'true');
+        tPkg.className = 'pb-xs border-b-2 border-primary text-on-background font-label text-label-lg transition-colors duration-state-change';
+        pProd.hidden = true;
+        pPkg.hidden = false;
+      }
+    }
+
+    function selectPOSCategory(cat, btn) {
+      selectedCategory = cat;
+      document.querySelectorAll('.pos-cat-pill').forEach(p => {
+        p.className = 'pos-cat-pill px-md py-xs rounded-full bg-surface text-on-surface-variant border border-border hover:text-on-background font-label text-label-md';
+      });
+      btn.className = 'pos-cat-pill px-md py-xs rounded-full bg-primary text-on-primary font-label text-label-md';
+      filterPOSCatalog();
+    }
+
+    function filterPOSCatalog() {
+      const q = document.getElementById('pos-search').value.trim().toLowerCase();
+
+      const pkgGrid = document.getElementById('pos-packages-grid');
+      pkgGrid.innerHTML = PACKAGES.filter(p => {
+        const matchCat = selectedCategory === 'all' || p.category === selectedCategory;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      }).map(p => `
+        <article class="border border-border rounded-md p-md bg-background hover:border-focus-ring transition-colors duration-state-change flex flex-col justify-between gap-sm h-full">
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-center justify-between gap-xs">
+              <span class="bg-surface px-sm py-0.5 rounded font-mono text-label-sm text-on-background">${p.code}</span>
+              <span class="inline-flex items-center px-sm py-xs rounded-full bg-surface border border-border font-label text-label-sm text-on-background">${p.category}</span>
+            </div>
+            <h3 class="font-title text-title-md text-on-background">${p.name}</h3>
+            <p class="font-body text-body-sm text-on-surface-variant">Thời hạn: ${p.duration}</p>
+          </div>
+          <div class="flex items-center justify-between gap-sm pt-sm border-t border-border">
+            <span class="font-title text-title-lg text-on-background tabular-nums">${formatVND(p.price)}</span>
+            <button type="button" onclick="addPackageToInvoice('${p.id}')" class="px-lg py-sm min-h-[38px] rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90">Thêm</button>
+          </div>
+        </article>
+      `).join('');
+
+      const prodGrid = document.getElementById('pos-products-grid');
+      prodGrid.innerHTML = PRODUCTS.filter(pr => {
+        return !q || pr.name.toLowerCase().includes(q) || pr.code.toLowerCase().includes(q);
+      }).map(pr => {
+        const outOfStock = pr.stock <= 0;
+        return `
+          <article class="border border-border rounded-md p-md bg-background hover:border-focus-ring transition-colors duration-state-change flex flex-col justify-between gap-sm h-full">
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-xs">
+                <span class="bg-surface px-sm py-0.5 rounded font-mono text-label-sm text-on-background">${pr.code}</span>
+                <span class="inline-flex items-center px-sm py-xs rounded-full font-label text-label-sm ${outOfStock ? 'bg-destructive-container text-on-destructive-container' : 'bg-success-container text-on-success-container'}">
+                  ${outOfStock ? 'Tạm hết hàng' : 'Chi nhánh Q1 · Còn ' + pr.stock}
+                </span>
+              </div>
+              <h3 class="font-title text-title-md text-on-background">${pr.name}</h3>
+            </div>
+            <div class="flex items-center justify-between gap-sm pt-sm border-t border-border">
+              <span class="font-title text-title-lg text-on-background tabular-nums">${formatVND(pr.price)}</span>
+              <button type="button" ${outOfStock ? 'disabled' : `onclick="addProductToInvoice('${pr.id}')"`} class="px-lg py-sm min-h-[38px] rounded font-label text-label-lg ${outOfStock ? 'bg-surface text-muted border border-border cursor-not-allowed' : 'bg-primary text-on-primary hover:opacity-90'}">
+                ${outOfStock ? 'Hết hàng' : 'Thêm'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function addPackageToInvoice(pkgId) {
+      const p = PACKAGES.find(x => x.id === pkgId);
+      if (!p) return;
+      if (!invoiceItems.some(i => i.id === p.id)) {
+        invoiceItems.push({ id: p.id, name: p.name, price: p.price, qty: 1, kind: 'package' });
+      }
+      renderInvoice();
+    }
+
+    function addProductToInvoice(prodId) {
+      const pr = PRODUCTS.find(x => x.id === prodId);
+      if (!pr || pr.stock <= 0) return;
+      const existing = invoiceItems.find(i => i.id === pr.id);
+      if (existing) {
+        if (existing.qty < pr.stock) existing.qty += 1;
+      } else {
+        invoiceItems.push({ id: pr.id, name: pr.name, price: pr.price, qty: 1, kind: 'product', maxStock: pr.stock });
+      }
+      renderInvoice();
+    }
+
+    function updateInvoiceQty(id, delta) {
+      const item = invoiceItems.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        invoiceItems = invoiceItems.filter(i => i.id !== id);
+      } else if (item.maxStock && item.qty > item.maxStock) {
+        item.qty = item.maxStock;
+      }
+      renderInvoice();
+    }
+
+    function removeInvoiceItem(id) {
+      invoiceItems = invoiceItems.filter(i => i.id !== id);
+      renderInvoice();
+    }
+
+    function searchPOSMember() {
+      const q = document.getElementById('pos-member-search').value.trim().toLowerCase();
+      const box = document.getElementById('pos-member-results');
+      if (!q) {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+        return;
+      }
+      const matches = MEMBERS.filter(m =>
+        m.id.toLowerCase().includes(q) || m.name.toLowerCase().includes(q) || m.phone.includes(q) || m.cccd.includes(q)
+      );
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      if (matches.length === 0) {
+        box.innerHTML = '<p class="p-sm text-body-sm text-muted">Không tìm thấy hội viên.</p>';
+        return;
+      }
+      box.innerHTML = matches.map(m => `
+        <button type="button" onclick="selectPOSMember('${m.id}')" class="p-sm text-left hover:bg-surface flex items-center justify-between text-body-sm">
+          <span class="font-medium text-on-background">${m.name} (${m.id})</span>
+          <span class="text-on-surface-variant">${m.tier}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectPOSMember(id) {
+      const m = MEMBERS.find(x => x.id === id);
+      if (!m) return;
+      selectedMember = m;
+      document.getElementById('pos-member-search').value = '';
+      document.getElementById('pos-member-results').classList.add('hidden');
+      renderSelectedMember();
+      renderInvoice();
+    }
+
+    function clearSelectedMember() {
+      selectedMember = null;
+      renderSelectedMember();
+      renderInvoice();
+    }
+
+    function renderSelectedMember() {
+      const box = document.getElementById('pos-selected-member-box');
+      const empty = document.getElementById('pos-no-member-box');
+      if (!selectedMember) {
+        box.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      empty.classList.add('hidden');
+      document.getElementById('sel-member-name').textContent = selectedMember.name;
+      document.getElementById('sel-member-tier').textContent = selectedMember.tier;
+      document.getElementById('sel-member-id').textContent = `${selectedMember.id} · ${selectedMember.phone}`;
+      document.getElementById('sel-member-discount-note').textContent = `Ưu đãi áp dụng theo hạng ${selectedMember.tier}`;
+    }
+
+    function renderInvoice() {
+      const tbody = document.getElementById('invoice-tbody');
+      const empty = document.getElementById('invoice-empty-state');
+      const payBtn = document.getElementById('pos-pay-btn');
+
+      if (invoiceItems.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        empty.classList.add('flex');
+        document.getElementById('inv-subtotal').textContent = '0 ₫';
+        document.getElementById('inv-discount').textContent = '0 ₫';
+        document.getElementById('inv-total').textContent = '0 ₫';
+        payBtn.disabled = true;
+        return;
+      }
+
+      empty.classList.add('hidden');
+      empty.classList.remove('flex');
+
+      tbody.innerHTML = invoiceItems.map(item => `
+        <tr>
+          <td class="py-sm pr-sm font-title text-body-sm text-on-background">${item.name}</td>
+          <td class="py-sm px-xs font-mono text-body-sm font-medium text-on-background tabular-nums text-right whitespace-nowrap">${formatVND(item.price)}</td>
+          <td class="py-sm px-xs text-center whitespace-nowrap">
+            ${item.kind === 'product' ? `
+              <div class="inline-flex items-center gap-xs">
+                <button type="button" onclick="updateInvoiceQty('${item.id}', -1)" aria-label="Giảm số lượng ${item.name}" class="w-7 h-7 rounded border border-border bg-background text-on-background hover:bg-surface font-title text-label-md inline-flex items-center justify-center">-</button>
+                <span class="font-mono text-body-sm font-medium text-on-background tabular-nums min-w-[1.25rem] text-center">${item.qty}</span>
+                <button type="button" onclick="updateInvoiceQty('${item.id}', 1)" aria-label="Tăng số lượng ${item.name}" class="w-7 h-7 rounded border border-border bg-background text-on-background hover:bg-surface font-title text-label-md inline-flex items-center justify-center">+</button>
+              </div>
+            ` : `<span class="font-mono text-body-sm text-on-background tabular-nums">1</span>`}
+          </td>
+          <td class="py-sm pl-xs font-mono text-body-sm font-medium text-on-background tabular-nums text-right whitespace-nowrap">${formatVND(item.price * item.qty)}</td>
+          <td class="py-sm pl-xs text-right">
+            <button type="button" onclick="removeInvoiceItem('${item.id}')" aria-label="Xóa ${item.name}" class="p-xs rounded text-muted hover:bg-surface hover:text-destructive">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            </button>
+          </td>
+        </tr>
+      `).join('');
+
+      const subtotal = invoiceItems.reduce((acc, i) => acc + i.price * i.qty, 0);
+      const discount = selectedMember ? Math.min(subtotal, BACKEND_DISCOUNT_PREVIEW) : 0;
+      const total = Math.max(0, subtotal - discount);
+
+      document.getElementById('inv-subtotal').textContent = formatVND(subtotal);
+      document.getElementById('inv-discount').textContent = discount > 0 ? '-' + formatVND(discount) : '0 ₫';
+      document.getElementById('inv-total').textContent = formatVND(total);
+      payBtn.disabled = !selectedMember || invoiceItems.length === 0;
+      lucide.createIcons();
+    }
+
+    function openQuickRegisterDialog() {
+      document.getElementById('qreg-error').classList.add('hidden');
+      document.getElementById('quick-register-dialog').showModal();
+    }
+
+    function submitQuickRegister() {
+      const name = document.getElementById('qreg-name').value.trim();
+      const dob = document.getElementById('qreg-dob').value;
+      const phone = document.getElementById('qreg-phone').value.trim();
+      const cccd = document.getElementById('qreg-cccd').value.trim();
+      const err = document.getElementById('qreg-error');
+
+      if (!name || !dob || !phone || !cccd) {
+        err.textContent = 'Vui lòng nhập đầy đủ Họ và tên, Ngày sinh, Số điện thoại và CCCD.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (MEMBERS.some(m => m.phone === phone || m.cccd === cccd)) {
+        err.textContent = 'Số điện thoại hoặc CCCD đã tồn tại trong hệ thống.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      const newMember = { id: 'FL-8386-0530', name, phone, cccd, tier: 'Silver' };
+      MEMBERS.push(newMember);
+      selectedMember = newMember;
+      renderSelectedMember();
+      renderInvoice();
+      document.getElementById('quick-register-dialog').close();
+    }
+
+    function setPaymentState(state) {
+      const banner = document.getElementById('payment-status-banner');
+      const title = document.getElementById('payment-status-title');
+      const desc = document.getElementById('payment-status-desc');
+      const btn = document.getElementById('confirm-pos-pay-btn');
+
+      const map = {
+        idle: { cls: 'hidden items-start gap-sm p-md rounded border mb-lg', disabled: false, t: '', d: '' },
+        processing: {
+          cls: 'flex items-start gap-sm p-md rounded border border-border bg-surface text-on-background mb-lg',
+          disabled: true,
+          t: 'Đang xử lý thanh toán',
+          d: 'Vui lòng chờ xác nhận từ hệ thống...'
+        },
+        failed: {
+          cls: 'flex items-start gap-sm p-md rounded border border-destructive bg-destructive-container text-on-destructive-container mb-lg',
+          disabled: false,
+          t: 'Thanh toán thất bại',
+          d: 'Không thể hoàn tất giao dịch. Vui lòng kiểm tra lại phương thức thanh toán.'
+        },
+        insufficient_inventory: {
+          cls: 'flex items-start gap-sm p-md rounded border border-destructive bg-destructive-container text-on-destructive-container mb-lg',
+          disabled: true,
+          t: 'Không đủ tồn kho',
+          d: 'Số lượng sản phẩm trong hóa đơn vượt quá tồn kho hiện tại.'
+        },
+        invalid_invoice: {
+          cls: 'flex items-start gap-sm p-md rounded border border-destructive bg-destructive-container text-on-destructive-container mb-lg',
+          disabled: true,
+          t: 'Hóa đơn không hợp lệ',
+          d: 'Vui lòng chọn hội viên hợp lệ trước khi thanh toán.'
+        },
+        empty_invoice: {
+          cls: 'flex items-start gap-sm p-md rounded border border-destructive bg-destructive-container text-on-destructive-container mb-lg',
+          disabled: true,
+          t: 'Hóa đơn trống',
+          d: 'Chưa có sản phẩm hoặc gói dịch vụ nào trong hóa đơn.'
+        }
+      };
+
+      const cfg = map[state] || map.idle;
+      banner.className = cfg.cls;
+      title.textContent = cfg.t;
+      desc.textContent = cfg.d;
+      btn.disabled = cfg.disabled;
+    }
+
+    function openPaymentDialog() {
+      if (invoiceItems.length === 0) {
+        setPaymentState('empty_invoice');
+      } else if (!selectedMember) {
+        setPaymentState('invalid_invoice');
+      } else {
+        setPaymentState('idle');
+      }
+
+      document.getElementById('pay-member-info').textContent = selectedMember
+        ? `${selectedMember.name} · ${selectedMember.id}`
+        : 'Chưa chọn hội viên';
+      document.getElementById('pay-member-tier').textContent = selectedMember ? `Hạng ${selectedMember.tier}` : '—';
+
+      document.getElementById('pay-summary-items').innerHTML = invoiceItems.map(i => `
+        <div class="flex items-center justify-between text-body-sm">
+          <span>${i.name} × ${i.qty}</span>
+          <span class="font-mono tabular-nums font-medium">${formatVND(i.price * i.qty)}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('pay-final-amount').textContent = document.getElementById('inv-total').textContent;
+      document.getElementById('payment-dialog').showModal();
+    }
+
+    function submitPOSPayment() {
+      if (invoiceItems.length === 0) { setPaymentState('empty_invoice'); return; }
+      if (!selectedMember) { setPaymentState('invalid_invoice'); return; }
+      setPaymentState('processing');
+    }
+
+    function showReceiptDialog() {
+      const method = document.querySelector('input[name="pos-pay-method"]:checked')?.value || 'Tiền mặt';
+      const paymentDialog = document.getElementById('payment-dialog');
+      if (paymentDialog.open) paymentDialog.close();
+
+      document.getElementById('rcpt-member').textContent = selectedMember ? `${selectedMember.name} (${selectedMember.id})` : '—';
+      document.getElementById('rcpt-method-status').textContent = `${method} · Đã thanh toán`;
+      document.getElementById('rcpt-items').innerHTML = invoiceItems.map(i => `
+        <div class="flex items-center justify-between text-body-sm">
+          <span>${i.name} × ${i.qty}</span>
+          <span class="font-mono tabular-nums font-medium">${formatVND(i.price * i.qty)}</span>
+        </div>
+      `).join('');
+      document.getElementById('rcpt-subtotal').textContent = document.getElementById('inv-subtotal').textContent;
+      document.getElementById('rcpt-discount').textContent = document.getElementById('inv-discount').textContent;
+      document.getElementById('rcpt-total').textContent = document.getElementById('inv-total').textContent;
+
+      document.getElementById('receipt-dialog').showModal();
+    }
+
+    function startNewInvoice() {
+      invoiceItems = [];
+      renderInvoice();
+      document.getElementById('receipt-dialog').close();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      filterPOSCatalog();
+      renderSelectedMember();
+      renderInvoice();
+      lucide.createIcons();
+    });
+  </script>
+
+
+
+</body></html>

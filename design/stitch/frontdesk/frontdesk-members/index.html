@@ -1,0 +1,1100 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý hội viên — FitnessLife</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="1bcf9d4d8d26aca1===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#242424',
+        'on-primary': '#FFFFFF',
+        'background': '#FFFFFF',
+        'on-background': '#242424',
+        'surface': '#F3F4F6',
+        'on-surface': '#242424',
+        'surface-container': '#FFFFFF',
+        'on-surface-variant': '#676B75',
+        'muted': '#676B75',
+        'border': '#E5E7EB',
+        'focus-ring': '#9CA3AF',
+        'sidebar-surface': '#FAFAFA',
+        'sidebar-ink': '#171717',
+        'chart-gray': '#777778',
+        'destructive': '#E40014',
+        'on-destructive': '#FFFFFF',
+        'destructive-container': '#FEF2F2',
+        'on-destructive-container': '#991B1B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#166534',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.9px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-background text-on-background font-body antialiased min-h-screen flex">
+
+  <!-- Shared Front Desk Sidebar (240px) -->
+  <aside id="frontdesk-sidebar" class="hidden lg:flex lg:flex-col w-60 shrink-0 bg-sidebar-surface border-r border-border min-h-screen justify-between">
+    <div>
+      <!-- Brand Logo -->
+      <div class="h-16 px-lg flex items-center gap-sm border-b border-border">
+        <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center">
+          <i data-lucide="dumbbell" class="w-5 h-5" aria-hidden="true"></i>
+        </div>
+        <span class="font-headline text-headline-sm text-sidebar-ink" data-design-text-token="headline-sm">FitnessLife</span>
+      </div>
+
+      <!-- Front Desk Navigation (Quản lý hội viên active) -->
+      <nav aria-label="Điều hướng lễ tân và bán hàng" class="p-md flex flex-col gap-xs">
+        <a href="#hoi-vien" aria-current="page" class="flex items-center gap-md px-md py-md rounded bg-background border border-border text-sidebar-ink font-title text-title-md">
+          <i data-lucide="users" class="w-4 h-4 shrink-0 text-sidebar-ink" aria-hidden="true"></i>
+          <span data-design-text-token="title-md">Quản lý hội viên</span>
+        </a>
+        <a href="#quay-thanh-toan" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg transition-colors duration-state-change">
+          <i data-lucide="receipt" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg">Quầy thanh toán</span>
+        </a>
+        <a href="#quan-ly-lich-hen-pt" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg transition-colors duration-state-change">
+          <i data-lucide="calendar-clock" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg">Quản lý lịch hẹn PT</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Bottom Sidebar: Employee Info & Đăng xuất -->
+    <div class="p-md border-t border-border flex flex-col gap-sm">
+      <div class="flex items-center gap-sm px-sm py-xs">
+        <div class="w-9 h-9 rounded-full bg-background border border-border flex items-center justify-center font-label text-label-md text-sidebar-ink shrink-0">
+          TH
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="font-title text-title-md text-sidebar-ink truncate" data-design-text-token="title-md">Trần Thu Hương</p>
+          <p class="font-body text-body-sm text-muted truncate" data-design-text-token="body-sm">Lễ tân / NVBH</p>
+        </div>
+      </div>
+      <a href="../login/Login.html" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface hover:text-destructive font-label text-label-md transition-colors duration-state-change">
+        <i data-lucide="log-out" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span data-design-text-token="label-md">Đăng xuất</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Mobile Navigation Drawer -->
+  <dialog id="mobile-nav-drawer" data-component-id="modal-drawer" data-component-type="modal" data-component-variant="drawer" aria-labelledby="mobile-drawer-title" class="m-0 h-full max-h-none w-72 border-r border-border bg-sidebar-surface p-0">
+    <div class="min-h-screen flex flex-col justify-between">
+      <div>
+        <header class="h-16 px-lg flex items-center justify-between border-b border-border">
+          <div class="flex items-center gap-sm">
+            <div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center">
+              <i data-lucide="dumbbell" class="w-4 h-4" aria-hidden="true"></i>
+            </div>
+            <span id="mobile-drawer-title" class="font-headline text-title-lg text-sidebar-ink" data-design-text-token="title-lg">FitnessLife</span>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;mobile-nav-drawer&#39;).close()" aria-label="Đóng menu" class="p-xs rounded text-muted hover:bg-surface">
+            <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </header>
+        <nav aria-label="Điều hướng di động" class="p-md flex flex-col gap-xs">
+          <a href="#hoi-vien" aria-current="page" class="flex items-center gap-md px-md py-md rounded bg-background border border-border text-sidebar-ink font-title text-title-md">
+            <i data-lucide="users" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="title-md">Quản lý hội viên</span>
+          </a>
+          <a href="#quay-thanh-toan" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg">
+            <i data-lucide="receipt" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Quầy thanh toán</span>
+          </a>
+          <a href="#quan-ly-lich-hen-pt" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg">
+            <i data-lucide="calendar-clock" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Quản lý lịch hẹn PT</span>
+          </a>
+        </nav>
+      </div>
+      <div class="p-md border-t border-border">
+        <a href="../login/Login.html" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface hover:text-destructive font-label text-label-md">
+          <i data-lucide="log-out" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Đăng xuất</span>
+        </a>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Main Column -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Header (64px) -->
+    <header class="h-16 px-lg lg:px-2xl border-b border-border bg-background flex items-center justify-between gap-md sticky top-0 z-10">
+      <div class="flex items-center gap-md min-w-0">
+        <button type="button" onclick="document.getElementById(&#39;mobile-nav-drawer&#39;).showModal()" aria-label="Mở menu điều hướng" class="lg:hidden p-sm rounded border border-border text-on-background hover:bg-surface">
+          <i data-lucide="menu" class="w-4 h-4" aria-hidden="true"></i>
+        </button>
+
+        <!-- Breadcrumb -->
+        <nav data-component-id="breadcrumb-standard" data-component-type="breadcrumb" data-component-variant="standard" aria-label="Breadcrumb" class="flex items-center gap-xs min-w-0">
+          <ol class="flex items-center gap-xs">
+            <li class="hidden sm:flex items-center gap-xs">
+              <span class="font-body text-body-sm text-muted" data-design-text-token="body-sm">Lễ tân &amp; bán hàng</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-muted" aria-hidden="true"></i>
+            </li>
+            <li aria-current="page">
+              <span class="font-title text-title-md text-on-background" data-design-text-token="title-md">Quản lý hội viên</span>
+            </li>
+          </ol>
+        </nav>
+      </div>
+
+      <!-- Branch Indicator & Employee Account Menu -->
+      <div class="flex items-center gap-md shrink-0">
+        <span class="hidden md:inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface border border-border font-label text-label-sm text-on-background" data-design-text-token="label-sm">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-on-surface-variant" aria-hidden="true"></i>
+          <span>FitnessLife Quận 1 — Nguyễn Huệ</span>
+        </span>
+
+        <details class="relative">
+          <summary class="list-none cursor-pointer inline-flex items-center gap-xs px-md py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background">
+            <span>Trần Thu Hương</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-muted" aria-hidden="true"></i>
+          </summary>
+          <div class="absolute right-0 mt-xs w-56 rounded-md border border-border bg-background shadow-md p-xs z-20">
+            <div class="px-md py-sm border-b border-border">
+              <p class="font-title text-title-md text-on-background">Trần Thu Hương</p>
+              <p class="font-body text-body-sm text-on-surface-variant">Vai trò: Lễ tân / NVBH</p>
+            </div>
+            <a href="../login/Login.html" class="mt-xs flex items-center gap-sm px-md py-sm rounded text-body-sm text-destructive hover:bg-surface">
+              <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Đăng xuất</span>
+            </a>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <!-- Main Content (32px padding on desktop) -->
+    <main class="flex-1 p-lg lg:p-2xl max-w-[1320px] w-full mx-auto flex flex-col gap-lg">
+
+      <!-- Page Header -->
+      <section aria-label="Tiêu đề quản lý hội viên" class="flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+        <div class="flex flex-col gap-xs">
+          <h1 class="font-headline text-headline-lg text-on-background" data-design-text-token="headline-lg">Quản lý hội viên</h1>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Tra cứu, đăng ký và quản lý thông tin hội viên.
+          </p>
+        </div>
+
+        <button type="button" onclick="openRegisterDialog()" class="inline-flex items-center justify-center gap-xs px-lg py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change shrink-0 self-start sm:self-center">
+          <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg">Đăng ký hội viên</span>
+        </button>
+      </section>
+
+      <!-- Four Compact Summary Cards -->
+      <section aria-label="Thống kê hội viên" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-lg items-stretch">
+        <div class="bg-background border border-border rounded-md p-xl shadow-sm flex flex-col justify-between gap-xs h-full">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Tổng số hội viên</span>
+            <i data-lucide="users" class="w-4 h-4 text-muted" aria-hidden="true"></i>
+          </div>
+          <p id="stat-total-members" class="font-headline text-headline-lg text-on-background tabular-nums" data-design-text-token="headline-lg">8</p>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Toàn hệ thống FitnessLife</p>
+        </div>
+
+        <div class="bg-background border border-border rounded-md p-xl shadow-sm flex flex-col justify-between gap-xs h-full">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Hội viên mới trong tháng</span>
+            <i data-lucide="user-plus" class="w-4 h-4 text-muted" aria-hidden="true"></i>
+          </div>
+          <p id="stat-new-members" class="font-headline text-headline-lg text-on-background tabular-nums" data-design-text-token="headline-lg">2</p>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Tháng 12/2026 (Toàn hệ thống)</p>
+        </div>
+
+        <div class="bg-background border border-border rounded-md p-xl shadow-sm flex flex-col justify-between gap-xs h-full">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Gói đang hiệu lực</span>
+            <i data-lucide="badge-check" class="w-4 h-4 text-muted" aria-hidden="true"></i>
+          </div>
+          <p id="stat-active-pkg" class="font-headline text-headline-lg text-on-background tabular-nums" data-design-text-token="headline-lg">4</p>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Theo dữ liệu hiện tại</p>
+        </div>
+
+        <div class="bg-background border border-border rounded-md p-xl shadow-sm flex flex-col justify-between gap-xs h-full">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Sắp hết hạn gói</span>
+            <i data-lucide="alert-circle" class="w-4 h-4 text-warning" aria-hidden="true"></i>
+          </div>
+          <p id="stat-expiring-pkg" class="font-headline text-headline-lg text-on-background tabular-nums" data-design-text-token="headline-lg">2</p>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Cần nhắc gia hạn sớm</p>
+        </div>
+      </section>
+
+      <!-- Search and Filters Toolbar -->
+      <section aria-label="Tìm kiếm và bộ lọc hội viên" class="flex flex-col xl:flex-row xl:items-center justify-between gap-md">
+        <div class="relative flex-1 max-w-lg flex items-center">
+          <span aria-hidden="true" class="absolute left-md text-muted pointer-events-none">
+            <i data-lucide="search" class="w-4 h-4"></i>
+          </span>
+          <input id="member-search" type="search" placeholder="Tìm theo mã hội viên, họ tên, SĐT hoặc CCCD..." oninput="applyMemberFilters()" class="w-full pl-9 pr-md py-sm rounded border border-border bg-background text-on-background font-body text-body-md placeholder:text-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring">
+        </div>
+
+        <div class="flex flex-wrap items-center gap-sm">
+          <select id="filter-tier" aria-label="Lọc theo hạng thành viên" onchange="applyMemberFilters()" class="pl-md pr-8 py-sm rounded border border-border bg-background text-on-background font-body text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring">
+            <option value="all">Hạng: Tất cả</option>
+            <option value="Silver">Silver</option>
+            <option value="Gold">Gold</option>
+            <option value="Platinum">Platinum</option>
+          </select>
+
+          <select id="filter-pkg-status" aria-label="Lọc theo trạng thái gói tập" onchange="applyMemberFilters()" class="pl-md pr-8 py-sm rounded border border-border bg-background text-on-background font-body text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring">
+            <option value="all">Gói tập: Tất cả</option>
+            <option value="Đang hiệu lực">Đang hiệu lực</option>
+            <option value="Sắp hết hạn">Sắp hết hạn</option>
+            <option value="Hết hạn">Hết hạn</option>
+            <option value="Chưa có gói tập">Chưa có gói tập</option>
+          </select>
+
+          <select id="filter-reg-period" aria-label="Lọc theo ngày đăng ký" onchange="applyMemberFilters()" class="pl-md pr-8 py-sm rounded border border-border bg-background text-on-background font-body text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring">
+            <option value="all">Đăng ký: Tất cả</option>
+            <option value="2026-12">Tháng 12/2026</option>
+            <option value="2026-11">Tháng 11/2026</option>
+            <option value="earlier">Trước 11/2026</option>
+          </select>
+
+          <button type="button" onclick="resetMemberFilters()" class="inline-flex items-center gap-xs px-md py-sm rounded border border-border bg-background hover:bg-surface text-on-background font-label text-label-md transition-colors duration-state-change">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            <span>Xóa bộ lọc</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Member Data Table -->
+      <section aria-label="Danh sách hội viên" class="bg-background border border-border rounded-md shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-border bg-surface">
+                <th scope="col" class="px-md py-md font-label text-label-md text-on-surface-variant whitespace-nowrap">Mã hội viên</th>
+                <th scope="col" class="px-md py-md font-label text-label-md text-on-surface-variant whitespace-nowrap">Họ và tên</th>
+                <th scope="col" class="px-md py-md font-label text-label-md text-on-surface-variant whitespace-nowrap">Số điện thoại</th>
+                <th scope="col" class="px-md py-md font-label text-label-md text-on-surface-variant whitespace-nowrap">Hạng thành viên</th>
+                <th scope="col" class="px-md py-md font-label text-label-md text-on-surface-variant whitespace-nowrap">Ngày đăng ký</th>
+                <th scope="col" class="px-md py-md font-label text-label-md text-on-surface-variant whitespace-nowrap">Trạng thái gói tập</th>
+                <th scope="col" class="px-md py-md font-label text-label-md text-on-surface-variant text-right whitespace-nowrap">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="members-tbody" class="divide-y divide-border">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Loading State (hidden by default) -->
+        <div id="members-loading-state" class="hidden p-lg flex-col gap-sm" aria-hidden="true">
+          <div class="h-10 rounded bg-surface border border-border animate-pulse"></div>
+          <div class="h-10 rounded bg-surface border border-border animate-pulse"></div>
+          <div class="h-10 rounded bg-surface border border-border animate-pulse"></div>
+        </div>
+
+        <!-- Empty State -->
+        <div id="members-empty-state" class="hidden p-2xl flex-col items-center text-center gap-sm">
+          <div class="w-10 h-10 rounded-full bg-surface border border-border flex items-center justify-center text-muted">
+            <i data-lucide="search-x" class="w-5 h-5" aria-hidden="true"></i>
+          </div>
+          <p class="font-title text-title-md text-on-background" data-design-text-token="title-md">Không tìm thấy hội viên phù hợp</p>
+          <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Kiểm tra lại từ khóa tìm kiếm hoặc xóa bộ lọc hiện tại.</p>
+        </div>
+
+        <!-- Pagination -->
+        <div id="members-pagination" class="px-lg py-md border-t border-border bg-background flex items-center justify-between gap-md">
+          <span id="members-page-info" class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">Hiển thị 1–6 trong tổng số 8 hội viên</span>
+          <div class="flex items-center gap-xs">
+            <button id="members-prev-btn" type="button" onclick="changeMembersPage(-1)" class="px-md py-xs rounded border border-border bg-background hover:bg-surface text-on-background font-label text-label-md disabled:bg-surface disabled:text-muted disabled:cursor-not-allowed">
+              Trước
+            </button>
+            <button id="members-next-btn" type="button" onclick="changeMembersPage(1)" class="px-md py-xs rounded border border-border bg-background hover:bg-surface text-on-background font-label text-label-md disabled:bg-surface disabled:text-muted disabled:cursor-not-allowed">
+              Sau
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Member Registration Dialog -->
+  <dialog id="register-member-dialog" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="register-modal-title" class="rounded-lg border border-border bg-background p-xl max-w-lg w-full">
+    <header class="flex items-start justify-between gap-md pb-md border-b border-border mb-lg">
+      <div>
+        <h2 id="register-modal-title" class="font-headline text-headline-sm text-on-background" data-design-text-token="headline-sm">Đăng ký hội viên mới</h2>
+        <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Nhập thông tin cơ bản để tạo hồ sơ hội viên tại quầy.</p>
+      </div>
+      <button type="button" onclick="document.getElementById(&#39;register-member-dialog&#39;).close()" aria-label="Đóng hộp thoại" class="p-xs rounded text-muted hover:bg-surface hover:text-on-background">
+        <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <!-- Validation / Status Banner -->
+    <div id="reg-status-banner" role="alert" class="hidden items-start gap-sm p-md rounded border mb-lg">
+      <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true"></i>
+      <div class="flex flex-col gap-xs min-w-0">
+        <p id="reg-status-title" class="font-title text-title-md" data-design-text-token="title-md"></p>
+        <p id="reg-status-desc" class="font-body text-body-sm" data-design-text-token="body-sm"></p>
+      </div>
+    </div>
+
+    <form onsubmit="event.preventDefault(); submitRegisterMember();" class="flex flex-col gap-md">
+      <div class="flex flex-col gap-xs">
+        <label for="reg-fullname" class="font-label text-label-md text-on-background" data-design-text-token="label-md">Họ và tên <span class="text-destructive">*</span></label>
+        <input id="reg-fullname" type="text" placeholder="Ví dụ: Nguyễn Văn An" class="w-full px-md py-sm rounded border border-border bg-background text-on-background font-body text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring">
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+        <div class="flex flex-col gap-xs">
+          <label for="reg-dob" class="font-label text-label-md text-on-background" data-design-text-token="label-md">Ngày sinh <span class="text-destructive">*</span></label>
+          <input id="reg-dob" type="date" class="w-full px-md py-sm rounded border border-border bg-background text-on-background font-body text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring">
+        </div>
+        <div class="flex flex-col gap-xs">
+          <label for="reg-phone" class="font-label text-label-md text-on-background" data-design-text-token="label-md">Số điện thoại <span class="text-destructive">*</span></label>
+          <input id="reg-phone" type="tel" placeholder="09xxxxxxxx" class="w-full px-md py-sm rounded border border-border bg-background text-on-background font-mono text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring">
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-xs">
+        <label for="reg-cccd" class="font-label text-label-md text-on-background" data-design-text-token="label-md">CCCD <span class="text-destructive">*</span></label>
+        <input id="reg-cccd" type="text" placeholder="12 chữ số căn cước công dân" class="w-full px-md py-sm rounded border border-border bg-background text-on-background font-mono text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring">
+      </div>
+
+      <!-- Automatically Assigned Info -->
+      <div class="p-md rounded bg-surface border border-border flex flex-col gap-xs">
+        <p class="font-label text-label-sm text-on-surface-variant">Thông tin hệ thống tự động gán</p>
+        <dl class="grid grid-cols-2 gap-sm">
+          <div>
+            <dt class="font-body text-body-sm text-on-surface-variant">Hạng thành viên</dt>
+            <dd class="font-title text-title-md text-on-background">Silver</dd>
+          </div>
+          <div>
+            <dt class="font-body text-body-sm text-on-surface-variant">Điểm tích lũy</dt>
+            <dd class="font-mono text-title-md text-on-background tabular-nums">0</dd>
+          </div>
+          <div>
+            <dt class="font-body text-body-sm text-on-surface-variant">Tổng chi tiêu năm</dt>
+            <dd class="font-mono text-title-md text-on-background tabular-nums">0 ₫</dd>
+          </div>
+          <div>
+            <dt class="font-body text-body-sm text-on-surface-variant">Ngày đăng ký</dt>
+            <dd class="font-mono text-title-md text-on-background tabular-nums">07/12/2026</dd>
+          </div>
+        </dl>
+      </div>
+
+      <footer class="flex items-center justify-end gap-sm pt-md border-t border-border mt-sm">
+        <button type="button" onclick="document.getElementById(&#39;register-member-dialog&#39;).close()" class="px-lg py-sm rounded border border-border bg-background text-on-background font-label text-label-lg hover:bg-surface">
+          <span data-design-text-token="label-lg">Hủy</span>
+        </button>
+        <button id="reg-submit-btn" type="submit" class="px-lg py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 disabled:bg-surface disabled:text-muted disabled:border disabled:border-border">
+          <span data-design-text-token="label-lg">Đăng ký hội viên</span>
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Right-Side Member Details Drawer -->
+  <dialog id="member-detail-drawer" data-component-id="modal-drawer" data-component-type="modal" data-component-variant="drawer" aria-labelledby="drawer-member-name" class="mr-0 ml-auto my-0 h-full max-h-none w-full max-w-lg border-l border-border bg-background p-0">
+    <div class="min-h-screen flex flex-col justify-between">
+      <div>
+        <header class="h-16 px-xl border-b border-border flex items-center justify-between gap-md">
+          <div class="min-w-0">
+            <h2 id="drawer-member-name" class="font-headline text-headline-sm text-on-background truncate" data-design-text-token="headline-sm">Hồ sơ hội viên</h2>
+            <p id="drawer-member-code" class="font-mono text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm"></p>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;member-detail-drawer&#39;).close()" aria-label="Đóng hồ sơ" class="p-xs rounded text-muted hover:bg-surface hover:text-on-background">
+            <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </header>
+
+        <!-- Drawer Tabs -->
+        <div role="tablist" aria-label="Chi tiết hồ sơ hội viên" class="px-xl pt-md flex items-center gap-lg border-b border-border">
+          <button role="tab" id="dtab-info" aria-selected="true" aria-controls="dpanel-info" onclick="switchDrawerTab(&#39;info&#39;)" class="pb-md border-b-2 border-primary text-on-background font-label text-label-md">Thông tin cá nhân</button>
+          <button role="tab" id="dtab-pkg" aria-selected="false" aria-controls="dpanel-pkg" onclick="switchDrawerTab(&#39;pkg&#39;)" class="pb-md border-b-2 border-transparent text-muted hover:text-on-background font-label text-label-md">Gói tập</button>
+          <button role="tab" id="dtab-activity" aria-selected="false" aria-controls="dpanel-activity" onclick="switchDrawerTab(&#39;activity&#39;)" class="pb-md border-b-2 border-transparent text-muted hover:text-on-background font-label text-label-md">Lịch sử hoạt động</button>
+        </div>
+
+        <div class="p-xl">
+          <!-- Tab 1: Thông tin cá nhân -->
+          <div role="tabpanel" id="dpanel-info" aria-labelledby="dtab-info">
+            <dl id="drawer-info-list" class="flex flex-col divide-y divide-border"></dl>
+          </div>
+
+          <!-- Tab 2: Gói tập -->
+          <div role="tabpanel" id="dpanel-pkg" aria-labelledby="dtab-pkg" hidden>
+            <div id="drawer-pkg-content"></div>
+          </div>
+
+          <!-- Tab 3: Lịch sử hoạt động -->
+          <div role="tabpanel" id="dpanel-activity" aria-labelledby="dtab-activity" hidden>
+            <div id="drawer-activity-content" class="flex flex-col gap-lg"></div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="p-xl border-t border-border bg-sidebar-surface flex items-center justify-end gap-sm">
+        <button type="button" onclick="document.getElementById(&#39;member-detail-drawer&#39;).close()" class="px-lg py-sm rounded border border-border bg-background text-on-background font-label text-label-lg hover:bg-surface">
+          Đóng
+        </button>
+        <button id="drawer-edit-btn" type="button" class="px-lg py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90">
+          Chỉnh sửa thông tin
+        </button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- Edit Member Dialog -->
+  <dialog id="edit-member-dialog" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="edit-modal-title" class="rounded-lg border border-border bg-background p-xl max-w-lg w-full">
+    <header class="flex items-start justify-between gap-md pb-md border-b border-border mb-lg">
+      <div>
+        <h2 id="edit-modal-title" class="font-headline text-headline-sm text-on-background" data-design-text-token="headline-sm">Chỉnh sửa thông tin hội viên</h2>
+        <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Chỉ cập nhật thông tin liên hệ và định danh được phép.</p>
+      </div>
+      <button type="button" onclick="document.getElementById(&#39;edit-member-dialog&#39;).close()" aria-label="Đóng hộp thoại" class="p-xs rounded text-muted hover:bg-surface hover:text-on-background">
+        <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <div id="edit-status-banner" role="alert" class="hidden items-start gap-sm p-md rounded border mb-lg">
+      <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true"></i>
+      <div class="flex flex-col gap-xs min-w-0">
+        <p id="edit-status-title" class="font-title text-title-md" data-design-text-token="title-md"></p>
+        <p id="edit-status-desc" class="font-body text-body-sm" data-design-text-token="body-sm"></p>
+      </div>
+    </div>
+
+    <form onsubmit="event.preventDefault(); submitEditMember();" class="flex flex-col gap-md">
+      <!-- Read-Only System Fields -->
+      <div class="p-md rounded bg-surface border border-border grid grid-cols-2 gap-sm">
+        <div>
+          <p class="font-body text-body-sm text-on-surface-variant">Mã hội viên (Chỉ đọc)</p>
+          <p id="edit-ro-id" class="font-mono text-title-md text-on-background tabular-nums"></p>
+        </div>
+        <div>
+          <p class="font-body text-body-sm text-on-surface-variant">Hạng thành viên (Chỉ đọc)</p>
+          <p id="edit-ro-tier" class="font-title text-title-md text-on-background"></p>
+        </div>
+        <div>
+          <p class="font-body text-body-sm text-on-surface-variant">Tổng chi tiêu năm (Chỉ đọc)</p>
+          <p id="edit-ro-spending" class="font-mono text-title-md text-on-background tabular-nums"></p>
+        </div>
+        <div>
+          <p class="font-body text-body-sm text-on-surface-variant">Điểm tích lũy (Chỉ đọc)</p>
+          <p id="edit-ro-points" class="font-mono text-title-md text-on-background tabular-nums"></p>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-xs">
+        <label for="edit-fullname" class="font-label text-label-md text-on-background">Họ và tên <span class="text-destructive">*</span></label>
+        <input id="edit-fullname" type="text" class="w-full px-md py-sm rounded border border-border bg-background text-on-background font-body text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring">
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+        <div class="flex flex-col gap-xs">
+          <label for="edit-dob" class="font-label text-label-md text-on-background">Ngày sinh <span class="text-destructive">*</span></label>
+          <input id="edit-dob" type="date" class="w-full px-md py-sm rounded border border-border bg-background text-on-background font-body text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring">
+        </div>
+        <div class="flex flex-col gap-xs">
+          <label for="edit-phone" class="font-label text-label-md text-on-background">Số điện thoại <span class="text-destructive">*</span></label>
+          <input id="edit-phone" type="tel" class="w-full px-md py-sm rounded border border-border bg-background text-on-background font-mono text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring">
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-xs">
+        <label for="edit-cccd" class="font-label text-label-md text-on-background">CCCD <span class="text-destructive">*</span></label>
+        <input id="edit-cccd" type="text" class="w-full px-md py-sm rounded border border-border bg-background text-on-background font-mono text-body-md focus:outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring">
+      </div>
+
+      <footer class="flex items-center justify-end gap-sm pt-md border-t border-border mt-sm">
+        <button type="button" onclick="document.getElementById(&#39;edit-member-dialog&#39;).close()" class="px-lg py-sm rounded border border-border bg-background text-on-background font-label text-label-lg hover:bg-surface">
+          Hủy
+        </button>
+        <button id="edit-submit-btn" type="submit" class="px-lg py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 disabled:bg-surface disabled:text-muted disabled:border disabled:border-border">
+          Lưu thay đổi
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script>
+    const formatVND = (n) => n.toLocaleString('vi-VN') + ' ₫';
+    const maskCCCD = (cccd) => '••••••••' + cccd.slice(-4);
+
+    let MEMBERS = [
+      {
+        id: 'FL-8386-0492',
+        name: 'Nguyễn Minh Anh',
+        dob: '1996-05-14',
+        dobDisplay: '14/05/1996',
+        phone: '0908123456',
+        cccd: '079196004821',
+        tier: 'Gold',
+        regDate: '12/03/2025',
+        regPeriod: 'earlier',
+        pkgStatus: 'Đang hiệu lực',
+        pkgName: 'Gói Gym Toàn Hệ Thống 12 tháng',
+        pkgStart: '15/03/2026',
+        pkgEnd: '15/03/2027',
+        spending: 16800000,
+        points: 1680
+      },
+      {
+        id: 'FL-8386-0518',
+        name: 'Trần Hoàng Nam',
+        dob: '1992-11-03',
+        dobDisplay: '03/11/1992',
+        phone: '0912345678',
+        cccd: '079092001934',
+        tier: 'Platinum',
+        regDate: '04/12/2026',
+        regPeriod: '2026-12',
+        pkgStatus: 'Đang hiệu lực',
+        pkgName: 'Gói PT 1-1 Chuyên sâu (24 buổi)',
+        pkgStart: '04/12/2026',
+        pkgEnd: '04/06/2027',
+        spending: 32400000,
+        points: 3240
+      },
+      {
+        id: 'FL-8386-0441',
+        name: 'Lê Thị Bảo Ngọc',
+        dob: '1998-08-22',
+        dobDisplay: '22/08/1998',
+        phone: '0987654321',
+        cccd: '079198007112',
+        tier: 'Silver',
+        regDate: '18/11/2026',
+        regPeriod: '2026-11',
+        pkgStatus: 'Sắp hết hạn',
+        pkgName: 'Gói Gym Tiêu Chuẩn 3 tháng',
+        pkgStart: '20/09/2026',
+        pkgEnd: '20/12/2026',
+        spending: 3600000,
+        points: 360
+      },
+      {
+        id: 'FL-8386-0395',
+        name: 'Phạm Quốc Bảo',
+        dob: '1990-02-10',
+        dobDisplay: '10/02/1990',
+        phone: '0903456789',
+        cccd: '079090003345',
+        tier: 'Gold',
+        regDate: '05/06/2025',
+        regPeriod: 'earlier',
+        pkgStatus: 'Hết hạn',
+        pkgName: 'Gói Yoga & Cân Bằng 6 tháng',
+        pkgStart: '01/06/2026',
+        pkgEnd: '01/12/2026',
+        spending: 11200000,
+        points: 1120
+      },
+      {
+        id: 'FL-8386-0524',
+        name: 'Võ Minh Khang',
+        dob: '2001-01-19',
+        dobDisplay: '19/01/2001',
+        phone: '0938112233',
+        cccd: '079201009910',
+        tier: 'Silver',
+        regDate: '06/12/2026',
+        regPeriod: '2026-12',
+        pkgStatus: 'Chưa có gói tập',
+        pkgName: null,
+        pkgStart: null,
+        pkgEnd: null,
+        spending: 0,
+        points: 0
+      },
+      {
+        id: 'FL-8386-0479',
+        name: 'Đặng Thùy Linh',
+        dob: '1995-09-30',
+        dobDisplay: '30/09/1995',
+        phone: '0977554433',
+        cccd: '079195006288',
+        tier: 'Gold',
+        regDate: '14/11/2026',
+        regPeriod: '2026-11',
+        pkgStatus: 'Sắp hết hạn',
+        pkgName: 'Gói Phục Hồi & Spa (10 lượt)',
+        pkgStart: '22/06/2026',
+        pkgEnd: '22/12/2026',
+        spending: 14500000,
+        points: 1450
+      },
+      {
+        id: 'FL-8386-0312',
+        name: 'Huỳnh Tấn Phát',
+        dob: '1989-07-08',
+        dobDisplay: '08/07/1989',
+        phone: '0909887766',
+        cccd: '079089001122',
+        tier: 'Platinum',
+        regDate: '10/01/2025',
+        regPeriod: 'earlier',
+        pkgStatus: 'Đang hiệu lực',
+        pkgName: 'Gói Gym Toàn Hệ Thống 12 tháng',
+        pkgStart: '10/01/2026',
+        pkgEnd: '10/01/2027',
+        spending: 28900000,
+        points: 2890
+      },
+      {
+        id: 'FL-8386-0501',
+        name: 'Bùi Thanh Thảo',
+        dob: '1999-03-27',
+        dobDisplay: '27/03/1999',
+        phone: '0918223344',
+        cccd: '079199005577',
+        tier: 'Silver',
+        regDate: '20/11/2026',
+        regPeriod: '2026-11',
+        pkgStatus: 'Đang hiệu lực',
+        pkgName: 'Gói PT 1-1 Cơ bản (12 buổi)',
+        pkgStart: '20/11/2026',
+        pkgEnd: '20/02/2027',
+        spending: 8400000,
+        points: 840
+      }
+    ];
+
+    let membersPage = 1;
+    const MEMBERS_PAGE_SIZE = 6;
+    let activeEditId = null;
+
+    function applyMemberFilters() {
+      membersPage = 1;
+      renderMembersTable();
+    }
+
+    function resetMemberFilters() {
+      document.getElementById('member-search').value = '';
+      document.getElementById('filter-tier').value = 'all';
+      document.getElementById('filter-pkg-status').value = 'all';
+      document.getElementById('filter-reg-period').value = 'all';
+      membersPage = 1;
+      renderMembersTable();
+    }
+
+    function changeMembersPage(delta) {
+      membersPage += delta;
+      renderMembersTable();
+    }
+
+    function renderMembersTable() {
+      const q = document.getElementById('member-search').value.trim().toLowerCase();
+      const tier = document.getElementById('filter-tier').value;
+      const pkgStatus = document.getElementById('filter-pkg-status').value;
+      const regPeriod = document.getElementById('filter-reg-period').value;
+
+      const filtered = MEMBERS.filter(m => {
+        const matchQ = !q ||
+          m.id.toLowerCase().includes(q) ||
+          m.name.toLowerCase().includes(q) ||
+          m.phone.includes(q) ||
+          m.cccd.includes(q);
+        const matchTier = tier === 'all' || m.tier === tier;
+        const matchStatus = pkgStatus === 'all' || m.pkgStatus === pkgStatus;
+        const matchPeriod = regPeriod === 'all' || m.regPeriod === regPeriod;
+        return matchQ && matchTier && matchStatus && matchPeriod;
+      });
+
+      const tbody = document.getElementById('members-tbody');
+      const empty = document.getElementById('members-empty-state');
+      const pagination = document.getElementById('members-pagination');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        empty.classList.add('flex');
+        pagination.classList.add('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      empty.classList.remove('flex');
+      pagination.classList.remove('hidden');
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / MEMBERS_PAGE_SIZE));
+      if (membersPage > totalPages) membersPage = totalPages;
+      if (membersPage < 1) membersPage = 1;
+
+      const start = (membersPage - 1) * MEMBERS_PAGE_SIZE;
+      const pageItems = filtered.slice(start, start + MEMBERS_PAGE_SIZE);
+
+      tbody.innerHTML = pageItems.map(m => {
+        let statusCls = 'bg-surface border border-border text-on-surface-variant';
+        if (m.pkgStatus === 'Đang hiệu lực') statusCls = 'bg-success-container text-on-success-container';
+        if (m.pkgStatus === 'Sắp hết hạn') statusCls = 'bg-warning-container text-on-warning-container';
+        if (m.pkgStatus === 'Hết hạn') statusCls = 'bg-destructive-container text-on-destructive-container';
+
+        const tierCls = m.tier === 'Platinum'
+          ? 'bg-primary text-on-primary'
+          : 'bg-surface border border-border text-on-background';
+
+        return `
+          <tr class="hover:bg-surface/40 transition-colors duration-state-change">
+            <td class="px-md py-md font-mono text-body-md text-on-background tabular-nums whitespace-nowrap">${m.id}</td>
+            <td class="px-md py-md font-title text-title-md text-on-background whitespace-nowrap">${m.name}</td>
+            <td class="px-md py-md font-mono text-body-md text-on-surface-variant tabular-nums whitespace-nowrap">${m.phone}</td>
+            <td class="px-md py-md whitespace-nowrap">
+              <span class="inline-flex items-center px-sm py-xs rounded-full font-label text-label-sm ${tierCls}">${m.tier}</span>
+            </td>
+            <td class="px-md py-md font-mono text-body-md text-on-surface-variant tabular-nums whitespace-nowrap">${m.regDate}</td>
+            <td class="px-md py-md whitespace-nowrap">
+              <span class="inline-flex items-center px-sm py-xs rounded-full font-label text-label-sm ${statusCls}">${m.pkgStatus}</span>
+            </td>
+            <td class="px-md py-md text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-xs">
+                <button type="button" onclick="openMemberDetail('${m.id}')" class="px-sm py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background">Xem hồ sơ</button>
+                <details class="relative text-left">
+                  <summary aria-label="Menu thao tác cho ${m.name}" class="list-none cursor-pointer p-xs rounded border border-border bg-background hover:bg-surface text-on-background inline-flex items-center justify-center">
+                    <i data-lucide="more-horizontal" class="w-4 h-4" aria-hidden="true"></i>
+                  </summary>
+                  <div class="absolute right-0 mt-xs w-48 rounded-md border border-border bg-background shadow-md p-xs z-20 flex flex-col">
+                    <button type="button" onclick="openMemberDetail('${m.id}')" class="w-full text-left px-md py-sm rounded text-body-sm text-on-background hover:bg-surface">Xem hồ sơ</button>
+                    <button type="button" onclick="openEditDialog('${m.id}')" class="w-full text-left px-md py-sm rounded text-body-sm text-on-background hover:bg-surface">Chỉnh sửa thông tin</button>
+                    <button type="button" onclick="alert('Chuyển sang Quầy thanh toán cho hội viên ' + '${m.id}')" class="w-full text-left px-md py-sm rounded text-body-sm text-on-background hover:bg-surface">Lập hóa đơn</button>
+                    <button type="button" onclick="alert('Chuyển sang Đặt lịch PT cho hội viên ' + '${m.id}')" class="w-full text-left px-md py-sm rounded text-body-sm text-on-background hover:bg-surface">Đặt lịch PT</button>
+                  </div>
+                </details>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('members-page-info').textContent =
+        `Hiển thị ${start + 1}–${start + pageItems.length} trong tổng số ${filtered.length} hội viên`;
+      document.getElementById('members-prev-btn').disabled = membersPage <= 1;
+      document.getElementById('members-next-btn').disabled = membersPage >= totalPages;
+      syncSummaryStats();
+      lucide.createIcons();
+    }
+
+    function syncSummaryStats() {
+      document.getElementById('stat-total-members').textContent = MEMBERS.length.toLocaleString('vi-VN');
+      document.getElementById('stat-new-members').textContent = MEMBERS.filter(m => m.regPeriod === '2026-12').length.toLocaleString('vi-VN');
+      document.getElementById('stat-active-pkg').textContent = MEMBERS.filter(m => m.pkgStatus === 'Đang hiệu lực').length.toLocaleString('vi-VN');
+      document.getElementById('stat-expiring-pkg').textContent = MEMBERS.filter(m => m.pkgStatus === 'Sắp hết hạn').length.toLocaleString('vi-VN');
+    }
+
+    function openRegisterDialog() {
+      document.getElementById('reg-fullname').value = '';
+      document.getElementById('reg-dob').value = '';
+      document.getElementById('reg-phone').value = '';
+      document.getElementById('reg-cccd').value = '';
+      setRegState('idle');
+      document.getElementById('register-member-dialog').showModal();
+    }
+
+    function setRegState(status, customTitle, customDesc) {
+      const banner = document.getElementById('reg-status-banner');
+      const title = document.getElementById('reg-status-title');
+      const desc = document.getElementById('reg-status-desc');
+      const btn = document.getElementById('reg-submit-btn');
+
+      if (status === 'idle') {
+        banner.className = 'hidden items-start gap-sm p-md rounded border mb-lg';
+        btn.disabled = false;
+        return;
+      }
+      if (status === 'loading') {
+        banner.className = 'flex items-start gap-sm p-md rounded border border-border bg-surface text-on-background mb-lg';
+        title.textContent = 'Đang tạo hồ sơ hội viên';
+        desc.textContent = 'Đang kiểm tra trùng lặp số điện thoại và CCCD...';
+        btn.disabled = true;
+        return;
+      }
+      if (status === 'error') {
+        banner.className = 'flex items-start gap-sm p-md rounded border border-destructive bg-destructive-container text-on-destructive-container mb-lg';
+        title.textContent = customTitle;
+        desc.textContent = customDesc;
+        btn.disabled = false;
+        return;
+      }
+      if (status === 'success') {
+        banner.className = 'flex items-start gap-sm p-md rounded border border-border bg-success-container text-on-success-container mb-lg';
+        title.textContent = customTitle;
+        desc.textContent = customDesc;
+        btn.disabled = true;
+      }
+    }
+
+    function submitRegisterMember() {
+      const name = document.getElementById('reg-fullname').value.trim();
+      const dob = document.getElementById('reg-dob').value;
+      const phone = document.getElementById('reg-phone').value.trim();
+      const cccd = document.getElementById('reg-cccd').value.trim();
+
+      if (!name || !dob || !phone || !cccd) {
+        setRegState('error', 'Thiếu thông tin bắt buộc', 'Vui lòng điền đầy đủ Họ và tên, Ngày sinh, Số điện thoại và CCCD.');
+        return;
+      }
+      if (new Date(dob) >= new Date('2026-12-07')) {
+        setRegState('error', 'Ngày sinh không hợp lệ', 'Ngày sinh phải nhỏ hơn ngày hiện tại.');
+        return;
+      }
+      if (MEMBERS.some(m => m.phone === phone)) {
+        setRegState('error', 'Số điện thoại đã tồn tại', 'Số điện thoại này đã được đăng ký cho một hội viên khác.');
+        return;
+      }
+      if (MEMBERS.some(m => m.cccd === cccd)) {
+        setRegState('error', 'CCCD đã tồn tại', 'Số CCCD này đã tồn tại trong hệ thống.');
+        return;
+      }
+
+      setRegState('success', 'Đăng ký hội viên thành công', 'Hồ sơ hội viên mới đã được khởi tạo với hạng Silver (dữ liệu mô phỏng).');
+    }
+
+    function switchDrawerTab(key) {
+      const tabs = [
+        { k: 'info', t: 'dtab-info', p: 'dpanel-info' },
+        { k: 'pkg', t: 'dtab-pkg', p: 'dpanel-pkg' },
+        { k: 'activity', t: 'dtab-activity', p: 'dpanel-activity' }
+      ];
+      tabs.forEach(item => {
+        const active = item.k === key;
+        const tEl = document.getElementById(item.t);
+        const pEl = document.getElementById(item.p);
+        tEl.setAttribute('aria-selected', active ? 'true' : 'false');
+        tEl.className = active
+          ? 'pb-md border-b-2 border-primary text-on-background font-label text-label-md'
+          : 'pb-md border-b-2 border-transparent text-muted hover:text-on-background font-label text-label-md';
+        pEl.hidden = !active;
+      });
+    }
+
+    function openMemberDetail(id) {
+      const m = MEMBERS.find(x => x.id === id);
+      if (!m) return;
+
+      document.getElementById('drawer-member-name').textContent = m.name;
+      document.getElementById('drawer-member-code').textContent = m.id;
+      document.getElementById('drawer-edit-btn').onclick = () => {
+        document.getElementById('member-detail-drawer').close();
+        openEditDialog(m.id);
+      };
+
+      document.getElementById('drawer-info-list').innerHTML = [
+        ['Mã hội viên', m.id],
+        ['Họ và tên', m.name],
+        ['Ngày sinh', m.dobDisplay],
+        ['Số điện thoại', m.phone],
+        ['CCCD (Đã che)', maskCCCD(m.cccd)],
+        ['Ngày đăng ký', m.regDate],
+        ['Hạng thành viên (Chỉ đọc)', m.tier],
+        ['Tổng chi tiêu năm (Chỉ đọc)', formatVND(m.spending)],
+        ['Điểm tích lũy (Chỉ đọc)', m.points.toLocaleString('vi-VN')]
+      ].map(([k, v]) => `
+        <div class="py-sm flex items-center justify-between gap-md">
+          <dt class="font-body text-body-sm text-on-surface-variant">${k}</dt>
+          <dd class="font-title text-title-md text-on-background tabular-nums text-right">${v}</dd>
+        </div>
+      `).join('');
+
+      document.getElementById('drawer-pkg-content').innerHTML = m.pkgName ? `
+        <div class="p-lg rounded-md border border-border bg-surface flex flex-col gap-sm">
+          <div class="flex items-center justify-between gap-sm">
+            <p class="font-title text-title-lg text-on-background">${m.pkgName}</p>
+            <span class="inline-flex items-center px-sm py-xs rounded-full bg-background border border-border font-label text-label-sm text-on-background">${m.pkgStatus}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-md pt-sm border-t border-border">
+            <div>
+              <p class="font-body text-body-sm text-on-surface-variant">Ngày bắt đầu</p>
+              <p class="font-mono text-title-md text-on-background tabular-nums">${m.pkgStart}</p>
+            </div>
+            <div>
+              <p class="font-body text-body-sm text-on-surface-variant">Ngày hết hạn</p>
+              <p class="font-mono text-title-md text-on-background tabular-nums">${m.pkgEnd}</p>
+            </div>
+          </div>
+        </div>
+      ` : `
+        <div class="p-lg rounded-md border border-border bg-surface text-center">
+          <p class="font-title text-title-md text-on-background">Chưa có gói tập</p>
+          <p class="font-body text-body-sm text-on-surface-variant">Hội viên chưa đăng ký gói dịch vụ nào.</p>
+        </div>
+      `;
+
+      document.getElementById('drawer-activity-content').innerHTML = `
+        <div class="flex flex-col gap-xs">
+          <h3 class="font-title text-title-md text-on-background">Check-in gần đây</h3>
+          <div class="p-md rounded border border-border bg-surface text-body-sm flex items-center justify-between">
+            <span>FitnessLife Quận 1 — Nguyễn Huệ</span>
+            <span class="font-mono tabular-nums text-on-surface-variant">07/12/2026 · 07:15</span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-xs">
+          <h3 class="font-title text-title-md text-on-background">Lịch hẹn PT</h3>
+          <div class="p-md rounded border border-border bg-surface text-body-sm flex items-center justify-between">
+            <span>Trần Minh Tuấn · Sắp tới</span>
+            <span class="font-mono tabular-nums text-on-surface-variant">10/12/2026 · 09:00</span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-xs">
+          <h3 class="font-title text-title-md text-on-background">Lịch sử mua hàng</h3>
+          <div class="p-md rounded border border-border bg-surface text-body-sm flex items-center justify-between">
+            <span>${m.pkgName || 'Chưa phát sinh giao dịch'}</span>
+            <span class="font-mono tabular-nums text-on-background">${formatVND(m.spending)}</span>
+          </div>
+        </div>
+      `;
+
+      switchDrawerTab('info');
+      document.getElementById('member-detail-drawer').showModal();
+    }
+
+    function openEditDialog(id) {
+      const m = MEMBERS.find(x => x.id === id);
+      if (!m) return;
+      activeEditId = id;
+      document.getElementById('edit-ro-id').textContent = m.id;
+      document.getElementById('edit-ro-tier').textContent = m.tier;
+      document.getElementById('edit-ro-spending').textContent = formatVND(m.spending);
+      document.getElementById('edit-ro-points').textContent = m.points.toLocaleString('vi-VN');
+      document.getElementById('edit-fullname').value = m.name;
+      document.getElementById('edit-dob').value = m.dob;
+      document.getElementById('edit-phone').value = m.phone;
+      document.getElementById('edit-cccd').value = m.cccd;
+      setEditState('idle');
+      document.getElementById('edit-member-dialog').showModal();
+    }
+
+    function setEditState(status, titleText, descText) {
+      const banner = document.getElementById('edit-status-banner');
+      const title = document.getElementById('edit-status-title');
+      const desc = document.getElementById('edit-status-desc');
+      const btn = document.getElementById('edit-submit-btn');
+
+      if (status === 'idle') {
+        banner.className = 'hidden items-start gap-sm p-md rounded border mb-lg';
+        btn.disabled = false;
+        return;
+      }
+      if (status === 'loading') {
+        banner.className = 'flex items-start gap-sm p-md rounded border border-border bg-surface text-on-background mb-lg';
+        title.textContent = 'Đang lưu thay đổi';
+        desc.textContent = 'Đang kiểm tra tính hợp lệ của dữ liệu...';
+        btn.disabled = true;
+        return;
+      }
+      if (status === 'error') {
+        banner.className = 'flex items-start gap-sm p-md rounded border border-destructive bg-destructive-container text-on-destructive-container mb-lg';
+        title.textContent = titleText;
+        desc.textContent = descText;
+        btn.disabled = false;
+        return;
+      }
+      if (status === 'success') {
+        banner.className = 'flex items-start gap-sm p-md rounded border border-border bg-success-container text-on-success-container mb-lg';
+        title.textContent = 'Cập nhật thông tin thành công';
+        desc.textContent = 'Thông tin hội viên đã được cập nhật (dữ liệu mô phỏng).';
+        btn.disabled = false;
+      }
+    }
+
+    function submitEditMember() {
+      const name = document.getElementById('edit-fullname').value.trim();
+      const dob = document.getElementById('edit-dob').value;
+      const phone = document.getElementById('edit-phone').value.trim();
+      const cccd = document.getElementById('edit-cccd').value.trim();
+
+      if (!name || !dob || !phone || !cccd) {
+        setEditState('error', 'Thiếu thông tin bắt buộc', 'Vui lòng không để trống các trường thông tin cá nhân.');
+        return;
+      }
+
+      setEditState('loading');
+      const m = MEMBERS.find(x => x.id === activeEditId);
+      if (m) {
+        m.name = name;
+        m.dob = dob;
+        m.phone = phone;
+        m.cccd = cccd;
+      }
+      renderMembersTable();
+      setEditState('success');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderMembersTable();
+      lucide.createIcons();
+    });
+  </script>
+
+
+
+</body></html>

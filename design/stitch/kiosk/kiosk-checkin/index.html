@@ -1,0 +1,456 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kiosk Check-in — FitnessLife</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="1bcf9d4d8d26aca1===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#242424',
+        'on-primary': '#FFFFFF',
+        'background': '#FFFFFF',
+        'on-background': '#242424',
+        'surface': '#F3F4F6',
+        'on-surface': '#242424',
+        'surface-container': '#FFFFFF',
+        'on-surface-variant': '#676B75',
+        'muted': '#676B75',
+        'border': '#E5E7EB',
+        'focus-ring': '#9CA3AF',
+        'sidebar-surface': '#FAFAFA',
+        'sidebar-ink': '#171717',
+        'chart-gray': '#777778',
+        'destructive': '#E40014',
+        'on-destructive': '#FFFFFF',
+        'destructive-container': '#FEF2F2',
+        'on-destructive-container': '#991B1B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#166534',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.9px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-background text-on-background font-body antialiased min-h-screen flex flex-col">
+
+  <!-- Kiosk Top Bar (No Sidebar) -->
+  <header class="h-20 px-xl lg:px-2xl border-b border-border bg-sidebar-surface flex items-center justify-between gap-lg">
+    <div class="flex items-center gap-md">
+      <div class="w-11 h-11 rounded bg-primary text-on-primary flex items-center justify-center">
+        <i data-lucide="dumbbell" class="w-5 h-5" aria-hidden="true"></i>
+      </div>
+      <div class="flex flex-col">
+        <span class="font-headline text-headline-sm text-sidebar-ink" data-design-text-token="headline-sm">FitnessLife</span>
+        <span class="font-body text-body-sm text-muted" data-design-text-token="body-sm">Kiosk tự động</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-xl">
+      <div class="hidden md:flex flex-col items-end gap-xs">
+        <div class="flex items-center gap-sm">
+          <span class="font-title text-title-lg text-on-background" data-design-text-token="title-lg">Chi nhánh Quận 1 — Lê Lợi</span>
+          <span id="branch-status-badge" class="inline-flex items-center px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">
+            Đang hoạt động
+          </span>
+        </div>
+        <span class="font-body text-body-sm text-muted tabular-nums" data-design-text-token="body-sm">Giờ mở cửa: 05:30 – 22:00</span>
+      </div>
+      <div class="pl-xl border-l border-border flex flex-col items-end">
+        <span id="kiosk-time" class="font-headline text-headline-md text-on-background tabular-nums" data-design-text-token="headline-md">08:45</span>
+        <span id="kiosk-date" class="font-body text-body-sm text-muted tabular-nums" data-design-text-token="body-sm">Thứ Hai, 07/12/2026</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Centered Kiosk Interface -->
+  <main class="flex-1 flex items-center justify-center p-xl lg:p-2xl bg-background">
+    <div class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-xl items-stretch">
+
+      <!-- Left Column: QR Scanning Area & Manual Member Code Lookup -->
+      <section aria-label="Quét mã QR hoặc tra cứu mã hội viên" class="lg:col-span-6 bg-sidebar-surface border border-border rounded-lg p-2xl flex flex-col justify-between gap-xl">
+        <div class="flex flex-col gap-xs">
+          <h1 class="font-headline text-headline-lg text-on-background" data-design-text-token="headline-lg">Check-in / Check-out</h1>
+          <p class="font-body text-body-lg text-muted text-pretty" data-design-text-token="body-lg">
+            Đưa mã QR hội viên vào vùng quét hoặc nhập mã hội viên để tra cứu.
+          </p>
+        </div>
+
+        <!-- Large QR Scanning Frame -->
+        <div class="bg-background border border-border rounded-lg p-2xl flex flex-col items-center justify-center text-center gap-lg flex-1">
+          <div class="relative w-56 h-56 flex items-center justify-center bg-surface rounded-md border border-border">
+            <!-- Corner Brackets -->
+            <span class="absolute top-3 left-3 w-7 h-7 border-t-2 border-l-2 border-primary rounded-tl-sm"></span>
+            <span class="absolute top-3 right-3 w-7 h-7 border-t-2 border-r-2 border-primary rounded-tr-sm"></span>
+            <span class="absolute bottom-3 left-3 w-7 h-7 border-b-2 border-l-2 border-primary rounded-bl-sm"></span>
+            <span class="absolute bottom-3 right-3 w-7 h-7 border-b-2 border-r-2 border-primary rounded-br-sm"></span>
+
+            <div class="flex flex-col items-center gap-sm text-on-background">
+              <i data-lucide="scan-line" class="w-16 h-16 text-primary" aria-hidden="true"></i>
+              <span class="font-label text-label-lg text-muted" data-design-text-token="label-lg">Sẵn sàng quét mã QR</span>
+            </div>
+          </div>
+
+          <p class="font-body text-body-md text-muted text-pretty" data-design-text-token="body-md">
+            Giữ mã QR cách đầu đọc khoảng 15–20 cm cho đến khi có tín hiệu xác nhận.
+          </p>
+        </div>
+
+        <!-- Alternative Manual Member Code Input -->
+        <form id="kiosk-form" class="flex flex-col gap-md" onsubmit="handleKioskLookup(event)" novalidate>
+          <label class="flex flex-col gap-sm">
+            <span class="font-label text-label-lg text-on-background" data-design-text-token="label-lg">Hoặc nhập mã hội viên</span>
+            <div class="flex flex-col sm:flex-row gap-sm">
+              <div class="relative flex-1 flex items-center">
+                <span aria-hidden="true" class="absolute left-lg text-muted pointer-events-none">
+                  <i data-lucide="hash" class="w-5 h-5"></i>
+                </span>
+                <input id="member-code-input" type="text" value placeholder="Ví dụ: FL-8386-0492" class="w-full h-14 pl-12 pr-md rounded border border-border bg-background text-on-background font-mono text-body-lg placeholder:font-body placeholder:text-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-focus-ring transition-colors duration-state-change">
+              </div>
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="h-14 px-xl rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 transition-colors duration-state-change shrink-0 inline-flex items-center justify-center gap-sm">
+                <i data-lucide="search" class="w-5 h-5" aria-hidden="true"></i>
+                <span data-design-text-token="label-lg">Tra cứu hội viên</span>
+              </button>
+            </div>
+          </label>
+        </form>
+      </section>
+
+      <!-- Right Column: Neutral Placeholder (Default) / Verified Member / Error States -->
+      <section aria-label="Kết quả nhận diện hội viên" class="lg:col-span-6 bg-background border border-border rounded-lg p-2xl flex flex-col justify-between gap-xl">
+
+        <!-- Status Feedback Banner -->
+        <div id="status-banner" role="status" aria-live="polite" class="hidden items-start gap-md p-lg rounded border">
+          <i id="status-icon" data-lucide="check-circle-2" class="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true"></i>
+          <div class="flex flex-col gap-xs">
+            <h2 id="status-title" class="font-title text-title-lg" data-design-text-token="title-lg"></h2>
+            <p id="status-desc" class="font-body text-body-md" data-design-text-token="body-md"></p>
+          </div>
+        </div>
+
+        <!-- 1. Neutral Waiting Placeholder (Default before identification) -->
+        <div id="waiting-placeholder-body" class="flex-1 flex flex-col items-center justify-center text-center gap-lg py-xl">
+          <div class="w-20 h-20 rounded-full bg-surface border border-border flex items-center justify-center text-on-surface-variant">
+            <i data-lucide="user-check" class="w-9 h-9" aria-hidden="true"></i>
+          </div>
+          <div class="flex flex-col gap-sm max-w-sm">
+            <h2 class="font-headline text-headline-md text-on-background" data-design-text-token="headline-md">Đang chờ nhận diện hội viên</h2>
+            <p class="font-body text-body-lg text-muted text-pretty" data-design-text-token="body-lg">
+              Quét mã QR hoặc nhập mã hội viên ở bên trái để kiểm tra thông tin gói tập và thực hiện Check-in / Check-out.
+            </p>
+          </div>
+          <div class="flex items-center gap-xs px-md py-sm rounded bg-surface border border-border">
+            <i data-lucide="shield-check" class="w-4 h-4 text-muted shrink-0" aria-hidden="true"></i>
+            <span class="font-body text-body-sm text-muted" data-design-text-token="body-sm">Thông tin hội viên tự động xóa sau khi hoàn tất để bảo mật.</span>
+          </div>
+        </div>
+
+        <!-- 2. Verified Member Details (Shown ONLY after successful identification) -->
+        <div id="member-card-body" class="hidden flex-col gap-xl flex-1 justify-between">
+          <div class="flex flex-col gap-lg">
+            <div class="flex items-start justify-between gap-md pb-lg border-b border-border">
+              <div class="flex items-center gap-md">
+                <div class="w-14 h-14 rounded-full bg-surface border border-border flex items-center justify-center font-headline text-headline-md text-on-background shrink-0">
+                  MA
+                </div>
+                <div class="flex flex-col gap-xs">
+                  <span class="font-label text-label-sm text-muted" data-design-text-token="label-sm">Hội viên đã xác thực</span>
+                  <h2 id="member-name" class="font-headline text-headline-md text-on-background" data-design-text-token="headline-md">Nguyễn Minh Anh</h2>
+                  <span id="member-code-display" class="font-mono text-mono-md text-muted tabular-nums" data-design-text-token="mono-md">FL-8386-0492</span>
+                </div>
+              </div>
+              <span id="member-tier-badge" class="inline-flex items-center px-md py-xs rounded-full bg-primary text-on-primary font-label text-label-md shrink-0" data-design-text-token="label-md">
+                Hạng Platinum
+              </span>
+            </div>
+
+            <!-- Package & Status Details Grid -->
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-lg">
+              <div class="p-lg rounded bg-surface border border-border flex flex-col gap-xs">
+                <dt class="font-label text-label-sm text-muted" data-design-text-token="label-sm">Gói tập đang sử dụng</dt>
+                <dd id="member-package" class="font-title text-title-lg text-on-background" data-design-text-token="title-lg">Platinum 12 tháng</dd>
+              </div>
+
+              <div class="p-lg rounded bg-surface border border-border flex flex-col gap-xs">
+                <dt class="font-label text-label-sm text-muted" data-design-text-token="label-sm">Ngày hết hạn gói</dt>
+                <dd id="member-expiry" class="font-title text-title-lg text-on-background tabular-nums" data-design-text-token="title-lg">18/09/2027</dd>
+              </div>
+
+              <div class="sm:col-span-2 p-lg rounded bg-surface border border-border flex items-center justify-between gap-md">
+                <div class="flex flex-col gap-xs">
+                  <dt class="font-label text-label-sm text-muted" data-design-text-token="label-sm">Trạng thái phiên tập</dt>
+                  <dd id="member-checkin-status" class="font-title text-title-lg text-on-background" data-design-text-token="title-lg">Hiện không có phiên tập</dd>
+                </div>
+                <span id="member-status-pill" class="inline-flex items-center px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-md" data-design-text-token="label-md">
+                  Hợp lệ
+                </span>
+              </div>
+            </dl>
+          </div>
+
+          <!-- Contextual Check-in / Check-out Action -->
+          <div class="pt-lg border-t border-border flex flex-col gap-sm">
+            <button id="contextual-action-btn" type="button" onclick="handleCheckAction()" class="w-full h-14 rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 transition-colors duration-state-change inline-flex items-center justify-center gap-sm">
+              <i id="contextual-action-icon" data-lucide="log-in" class="w-5 h-5" aria-hidden="true"></i>
+              <span id="contextual-action-label" data-design-text-token="label-lg">Xác nhận Check-in</span>
+            </button>
+            <p class="font-body text-body-sm text-muted text-center" data-design-text-token="body-sm">
+              Thông tin sẽ tự động xóa sau 15 giây để bảo vệ quyền riêng tư.
+            </p>
+          </div>
+        </div>
+
+        <!-- 3. Error / Closed Branch / Connection Failure Fallback Body -->
+        <div id="error-fallback-body" class="hidden flex-1 flex-col items-center justify-center text-center gap-lg py-xl">
+          <div class="w-16 h-16 rounded-full bg-destructive-container border border-destructive flex items-center justify-center text-destructive">
+            <i id="fallback-icon" data-lucide="alert-circle" class="w-8 h-8" aria-hidden="true"></i>
+          </div>
+          <div class="flex flex-col gap-sm max-w-sm">
+            <h2 id="fallback-title" class="font-headline text-headline-md text-on-background" data-design-text-token="headline-md">Không tìm thấy hội viên</h2>
+            <p id="fallback-desc" class="font-body text-body-lg text-muted text-pretty" data-design-text-token="body-lg">
+              Mã hội viên chưa được đăng ký trên hệ thống. Vui lòng kiểm tra lại hoặc liên hệ Lễ tân.
+            </p>
+          </div>
+          <button type="button" onclick="resetKiosk()" class="h-14 px-xl rounded border border-border bg-background text-on-background font-label text-label-lg hover:bg-surface transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Tra cứu mã khác</span>
+          </button>
+        </div>
+
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    const KIOSK_STATES = {
+      WAITING: 'waiting',
+      READY_CHECKIN: 'ready_checkin',
+      IN_GYM: 'in_gym',
+      CHECKIN_SUCCESS: 'checkin_success',
+      CHECKOUT_SUCCESS: 'checkout_success',
+      EXPIRED: 'expired',
+      NOT_FOUND: 'not_found',
+      BRANCH_CLOSED: 'branch_closed',
+      CONNECTION_ERROR: 'connection_error'
+    };
+
+    let currentState = KIOSK_STATES.WAITING;
+    let privacyTimer = null;
+
+    function schedulePrivacyClear() {
+      if (privacyTimer) clearTimeout(privacyTimer);
+      privacyTimer = setTimeout(() => {
+        resetKiosk();
+      }, 15000);
+    }
+
+    function applyKioskState(state) {
+      currentState = state;
+      if (privacyTimer) clearTimeout(privacyTimer);
+
+      const banner = document.getElementById('status-banner');
+      const statusTitle = document.getElementById('status-title');
+      const statusDesc = document.getElementById('status-desc');
+      const waitingBody = document.getElementById('waiting-placeholder-body');
+      const memberBody = document.getElementById('member-card-body');
+      const fallbackBody = document.getElementById('error-fallback-body');
+      const actionBtn = document.getElementById('contextual-action-btn');
+      const actionLabel = document.getElementById('contextual-action-label');
+      const checkinStatus = document.getElementById('member-checkin-status');
+      const statusPill = document.getElementById('member-status-pill');
+      const branchBadge = document.getElementById('branch-status-badge');
+
+      banner.className = 'hidden items-start gap-md p-lg rounded border';
+      waitingBody.classList.add('hidden');
+      waitingBody.classList.remove('flex');
+      memberBody.classList.add('hidden');
+      memberBody.classList.remove('flex');
+      fallbackBody.classList.add('hidden');
+      fallbackBody.classList.remove('flex');
+      actionBtn.disabled = false;
+      branchBadge.textContent = 'Đang hoạt động';
+      branchBadge.className = 'inline-flex items-center px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm';
+
+      if (state === KIOSK_STATES.WAITING) {
+        waitingBody.classList.remove('hidden');
+        waitingBody.classList.add('flex');
+      } else if (state === KIOSK_STATES.READY_CHECKIN) {
+        memberBody.classList.remove('hidden');
+        memberBody.classList.add('flex');
+        checkinStatus.textContent = 'Hiện không có phiên tập';
+        statusPill.textContent = 'Hợp lệ';
+        statusPill.className = 'inline-flex items-center px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-md';
+        actionBtn.className = 'w-full h-14 rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 transition-colors duration-state-change inline-flex items-center justify-center gap-sm';
+        actionLabel.textContent = 'Xác nhận Check-in';
+        schedulePrivacyClear();
+      } else if (state === KIOSK_STATES.IN_GYM) {
+        memberBody.classList.remove('hidden');
+        memberBody.classList.add('flex');
+        banner.className = 'flex items-start gap-md p-lg rounded border border-border bg-surface text-on-background';
+        statusTitle.textContent = 'Hội viên đang có phiên tập';
+        statusDesc.textContent = 'Ghi nhận Check-in lúc 07:20 hôm nay tại Chi nhánh Quận 1.';
+        checkinStatus.textContent = 'Đang tập tại chi nhánh (vào lúc 07:20)';
+        statusPill.textContent = 'Đang tập';
+        statusPill.className = 'inline-flex items-center px-md py-xs rounded-full bg-surface text-on-background border border-border font-label text-label-md';
+        actionLabel.textContent = 'Xác nhận Check-out';
+        schedulePrivacyClear();
+      } else if (state === KIOSK_STATES.CHECKIN_SUCCESS) {
+        memberBody.classList.remove('hidden');
+        memberBody.classList.add('flex');
+        banner.className = 'flex items-start gap-md p-lg rounded border border-success bg-success-container text-on-success-container';
+        statusTitle.textContent = 'Check-in thành công';
+        statusDesc.textContent = 'Cổng kiểm soát đã mở. Thông tin sẽ tự động ẩn sau ít giây.';
+        checkinStatus.textContent = 'Đang tập tại chi nhánh (vào lúc 08:45)';
+        statusPill.textContent = 'Đang tập';
+        statusPill.className = 'inline-flex items-center px-md py-xs rounded-full bg-success-container text-on-success-container font-label text-label-md';
+        actionLabel.textContent = 'Xác nhận Check-out';
+        schedulePrivacyClear();
+      } else if (state === KIOSK_STATES.CHECKOUT_SUCCESS) {
+        memberBody.classList.remove('hidden');
+        memberBody.classList.add('flex');
+        banner.className = 'flex items-start gap-md p-lg rounded border border-success bg-success-container text-on-success-container';
+        statusTitle.textContent = 'Check-out thành công';
+        statusDesc.textContent = 'Đã ghi nhận giờ ra lúc 08:45. Thông tin sẽ tự động ẩn sau ít giây.';
+        checkinStatus.textContent = 'Hiện không có phiên tập';
+        statusPill.textContent = 'Đã check-out';
+        statusPill.className = 'inline-flex items-center px-md py-xs rounded-full bg-surface text-muted border border-border font-label text-label-md';
+        actionLabel.textContent = 'Xác nhận Check-in';
+        schedulePrivacyClear();
+      } else if (state === KIOSK_STATES.EXPIRED) {
+        memberBody.classList.remove('hidden');
+        memberBody.classList.add('flex');
+        banner.className = 'flex items-start gap-md p-lg rounded border border-destructive bg-destructive-container text-on-destructive-container';
+        statusTitle.textContent = 'Gói tập hết hạn';
+        statusDesc.textContent = 'Gói tập đã hết hạn từ 01/12/2026. Vui lòng gia hạn tại quầy Lễ tân.';
+        checkinStatus.textContent = 'Không thể check-in';
+        statusPill.textContent = 'Hết hạn';
+        statusPill.className = 'inline-flex items-center px-md py-xs rounded-full bg-destructive-container text-on-destructive-container font-label text-label-md';
+        actionBtn.disabled = true;
+        actionBtn.className = 'w-full h-14 rounded bg-surface text-muted border border-border font-label text-label-lg cursor-not-allowed inline-flex items-center justify-center gap-sm';
+        actionLabel.textContent = 'Gói tập đã hết hạn';
+        schedulePrivacyClear();
+      } else if (state === KIOSK_STATES.NOT_FOUND) {
+        fallbackBody.classList.remove('hidden');
+        fallbackBody.classList.add('flex');
+        document.getElementById('fallback-title').textContent = 'Không tìm thấy hội viên';
+        document.getElementById('fallback-desc').textContent = 'Mã hội viên chưa được đăng ký trên hệ thống. Vui lòng kiểm tra lại hoặc liên hệ Lễ tân.';
+      } else if (state === KIOSK_STATES.BRANCH_CLOSED) {
+        fallbackBody.classList.remove('hidden');
+        fallbackBody.classList.add('flex');
+        branchBadge.textContent = 'Ngoài giờ hoạt động';
+        branchBadge.className = 'inline-flex items-center px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm';
+        document.getElementById('fallback-title').textContent = 'Chi nhánh ngoài giờ hoạt động';
+        document.getElementById('fallback-desc').textContent = 'Chi nhánh Quận 1 — Lê Lợi hoạt động từ 05:30 đến 22:00. Kiosk tạm ngưng nhận Check-in.';
+      } else if (state === KIOSK_STATES.CONNECTION_ERROR) {
+        fallbackBody.classList.remove('hidden');
+        fallbackBody.classList.add('flex');
+        document.getElementById('fallback-title').textContent = 'Lỗi kết nối máy chủ';
+        document.getElementById('fallback-desc').textContent = 'Không thể kết nối hệ thống xác thực. Vui lòng thử lại sau hoặc liên hệ quầy Lễ tân.';
+      }
+    }
+
+    function handleCheckAction() {
+      if (currentState === KIOSK_STATES.IN_GYM || currentState === KIOSK_STATES.CHECKIN_SUCCESS) {
+        applyKioskState(KIOSK_STATES.CHECKOUT_SUCCESS);
+      } else {
+        applyKioskState(KIOSK_STATES.CHECKIN_SUCCESS);
+      }
+    }
+
+    function handleKioskLookup(e) {
+      e.preventDefault();
+      const val = document.getElementById('member-code-input').value.trim().toUpperCase();
+      if (!val) {
+        applyKioskState(KIOSK_STATES.NOT_FOUND);
+      } else if (val === 'EXPIRED') {
+        applyKioskState(KIOSK_STATES.EXPIRED);
+      } else if (val === 'CLOSED') {
+        applyKioskState(KIOSK_STATES.BRANCH_CLOSED);
+      } else if (val === 'OFFLINE') {
+        applyKioskState(KIOSK_STATES.CONNECTION_ERROR);
+      } else if (val === 'INTRAINING') {
+        applyKioskState(KIOSK_STATES.IN_GYM);
+      } else {
+        applyKioskState(KIOSK_STATES.READY_CHECKIN);
+      }
+    }
+
+    function resetKiosk() {
+      if (privacyTimer) clearTimeout(privacyTimer);
+      document.getElementById('member-code-input').value = '';
+      applyKioskState(KIOSK_STATES.WAITING);
+    }
+  </script>
+
+
+
+</body></html>

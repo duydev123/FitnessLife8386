@@ -1,0 +1,26 @@
+Limit  (cost=7548.14..7548.37 rows=2 width=69) (actual time=9.720..11.325 rows=5 loops=1)
+  Buffers: shared hit=4070
+  ->  Gather Merge  (cost=7548.14..7548.37 rows=2 width=69) (actual time=9.718..11.321 rows=5 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=4070
+        ->  Sort  (cost=6548.11..6548.12 rows=1 width=69) (actual time=7.727..7.729 rows=2 loops=3)
+              Sort Key: ci.thoigianvao DESC
+              Sort Method: quicksort  Memory: 25kB
+              Buffers: shared hit=4070
+              Worker 0:  Sort Method: quicksort  Memory: 25kB
+              Worker 1:  Sort Method: quicksort  Memory: 25kB
+              ->  Nested Loop  (cost=0.00..6548.10 rows=1 width=69) (actual time=5.674..7.662 rows=2 loops=3)
+                    Join Filter: ((cn.machinhanh)::text = (ci.machinhanh)::text)
+                    Rows Removed by Join Filter: 9
+                    Buffers: shared hit=3996
+                    ->  Parallel Seq Scan on check_in ci  (cost=0.00..6546.83 rows=1 width=51) (actual time=5.656..7.638 rows=2 loops=3)
+                          Filter: ((thoigianvao >= '2026-06-01 00:00:00'::timestamp without time zone) AND (thoigianvao < '2026-12-03 00:00:00'::timestamp without time zone) AND ((mahoivien)::text = 'HV17603'::text))
+                          Rows Removed by Filter: 116807
+                          Buffers: shared hit=3991
+                    ->  Seq Scan on chi_nhanh cn  (cost=0.00..1.12 rows=12 width=23) (actual time=0.008..0.009 rows=7 loops=5)
+                          Buffers: shared hit=5
+Planning:
+  Buffers: shared hit=4
+Planning Time: 0.130 ms
+Execution Time: 11.346 ms

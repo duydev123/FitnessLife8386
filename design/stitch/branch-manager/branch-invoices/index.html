@@ -1,0 +1,1292 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý hóa đơn — FitnessLife</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="1bcf9d4d8d26aca1===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#242424',
+        'on-primary': '#FFFFFF',
+        'background': '#FFFFFF',
+        'on-background': '#242424',
+        'surface': '#F3F4F6',
+        'on-surface': '#242424',
+        'surface-container': '#FFFFFF',
+        'on-surface-variant': '#676B75',
+        'muted': '#676B75',
+        'border': '#E5E7EB',
+        'focus-ring': '#9CA3AF',
+        'sidebar-surface': '#FAFAFA',
+        'sidebar-ink': '#171717',
+        'chart-gray': '#777778',
+        'destructive': '#E40014',
+        'on-destructive': '#FFFFFF',
+        'destructive-container': '#FEF2F2',
+        'on-destructive-container': '#991B1B',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#F0FDF4',
+        'on-success-container': '#166534',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.9px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-background text-on-background font-body antialiased min-h-screen flex">
+
+  <!-- Branch Manager Shared Sidebar (240px) -->
+  <aside id="manager-sidebar" class="hidden lg:flex lg:flex-col w-60 shrink-0 bg-sidebar-surface border-r border-border min-h-screen justify-between">
+    <div>
+      <!-- Brand Logo -->
+      <div class="h-16 px-lg flex items-center gap-sm border-b border-border">
+        <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center">
+          <i data-lucide="dumbbell" class="w-5 h-5" aria-hidden="true"></i>
+        </div>
+        <span class="font-headline text-headline-sm text-sidebar-ink" data-design-text-token="headline-sm">FitnessLife</span>
+      </div>
+
+      <!-- Branch Manager Navigation -->
+      <nav aria-label="Điều hướng quản lý chi nhánh" class="p-md flex flex-col gap-xs">
+        <a href="../branch-dashboard/BranchDashboard.html" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg transition-colors duration-state-change">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg">Tổng quan chi nhánh</span>
+        </a>
+        <a href="#quan-ly-hoa-don" aria-current="page" class="flex items-center gap-md px-md py-md rounded bg-background border border-border text-sidebar-ink font-title text-title-md">
+          <i data-lucide="receipt" class="w-4 h-4 shrink-0 text-sidebar-ink" aria-hidden="true"></i>
+          <span data-design-text-token="title-md">Quản lý hóa đơn</span>
+        </a>
+        <a href="#kho-hang-chuyen-kho" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg transition-colors duration-state-change">
+          <i data-lucide="package" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg">Kho hàng &amp; chuyển kho</span>
+        </a>
+        <a href="#van-hanh-hoi-vien" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg transition-colors duration-state-change">
+          <i data-lucide="users" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-lg">Vận hành &amp; hội viên</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Bottom Account Section -->
+    <div class="p-md border-t border-border flex flex-col gap-sm">
+      <div class="flex items-center gap-sm px-sm py-xs">
+        <div class="w-9 h-9 rounded-full bg-surface border border-border flex items-center justify-center font-title text-label-md text-sidebar-ink shrink-0">
+          TB
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="font-title text-title-md text-sidebar-ink truncate" data-design-text-token="title-md">Nguyễn Thanh Bình</p>
+          <p class="font-body text-body-sm text-muted truncate" data-design-text-token="body-sm">Quản lý chi nhánh</p>
+        </div>
+      </div>
+      <a href="../login/Login.html" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface hover:text-destructive font-label text-label-md transition-colors duration-state-change">
+        <i data-lucide="log-out" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+        <span data-design-text-token="label-md">Đăng xuất</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Mobile Navigation Drawer -->
+  <dialog id="mobile-nav-drawer" data-component-id="modal-drawer" data-component-type="modal" data-component-variant="drawer" aria-labelledby="mobile-drawer-title" class="m-0 h-full max-h-none w-72 border-r border-border bg-sidebar-surface p-0">
+    <div class="min-h-screen flex flex-col justify-between">
+      <div>
+        <header class="h-16 px-lg flex items-center justify-between border-b border-border">
+          <div class="flex items-center gap-sm">
+            <div class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center">
+              <i data-lucide="dumbbell" class="w-4 h-4" aria-hidden="true"></i>
+            </div>
+            <span id="mobile-drawer-title" class="font-headline text-title-lg text-sidebar-ink" data-design-text-token="title-lg">FitnessLife</span>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;mobile-nav-drawer&#39;).close()" aria-label="Đóng menu" class="p-xs rounded text-muted hover:bg-surface">
+            <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </header>
+        <nav aria-label="Điều hướng di động" class="p-md flex flex-col gap-xs">
+          <a href="../branch-dashboard/BranchDashboard.html" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Tổng quan chi nhánh</span>
+          </a>
+          <a href="#quan-ly-hoa-don" aria-current="page" class="flex items-center gap-md px-md py-md rounded bg-background border border-border text-sidebar-ink font-title text-title-md">
+            <i data-lucide="receipt" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="title-md">Quản lý hóa đơn</span>
+          </a>
+          <a href="#kho-hang-chuyen-kho" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg">
+            <i data-lucide="package" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Kho hàng &amp; chuyển kho</span>
+          </a>
+          <a href="#van-hanh-hoi-vien" class="flex items-center gap-md px-md py-md rounded text-on-surface-variant hover:bg-surface hover:text-sidebar-ink font-label text-label-lg">
+            <i data-lucide="users" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Vận hành &amp; hội viên</span>
+          </a>
+        </nav>
+      </div>
+      <div class="p-md border-t border-border">
+        <a href="../login/Login.html" class="flex items-center gap-md px-md py-sm rounded text-on-surface-variant hover:bg-surface hover:text-destructive font-label text-label-md">
+          <i data-lucide="log-out" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="label-md">Đăng xuất</span>
+        </a>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Main Column -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Header (64px) -->
+    <header class="h-16 px-lg lg:px-2xl border-b border-border bg-background flex items-center justify-between gap-md sticky top-0 z-10">
+      <div class="flex items-center gap-md min-w-0">
+        <button type="button" onclick="document.getElementById(&#39;mobile-nav-drawer&#39;).showModal()" aria-label="Mở menu điều hướng" class="lg:hidden p-sm rounded border border-border text-on-background hover:bg-surface">
+          <i data-lucide="menu" class="w-4 h-4" aria-hidden="true"></i>
+        </button>
+
+        <!-- Breadcrumb -->
+        <nav data-component-id="breadcrumb-standard" data-component-type="breadcrumb" data-component-variant="standard" aria-label="Breadcrumb" class="flex items-center gap-xs min-w-0">
+          <ol class="flex items-center gap-xs">
+            <li class="hidden sm:flex items-center gap-xs">
+              <span class="font-body text-body-sm text-muted" data-design-text-token="body-sm">Quản lý chi nhánh</span>
+              <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-muted" aria-hidden="true"></i>
+            </li>
+            <li aria-current="page">
+              <span class="font-title text-title-md text-on-background truncate" data-design-text-token="title-md">Quản lý hóa đơn</span>
+            </li>
+          </ol>
+        </nav>
+      </div>
+
+      <!-- Assigned Branch & Manager Account Dropdown (no global branch switcher) -->
+      <div class="flex items-center gap-md shrink-0">
+        <span class="hidden md:inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface border border-border font-label text-label-sm text-on-background" data-design-text-token="label-sm">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-on-surface-variant" aria-hidden="true"></i>
+          <span>FitnessLife Quận 1 — Nguyễn Huệ</span>
+        </span>
+
+        <details class="relative">
+          <summary class="list-none cursor-pointer inline-flex items-center gap-xs px-md py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background">
+            <span>Nguyễn Thanh Bình</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-muted" aria-hidden="true"></i>
+          </summary>
+          <div class="absolute right-0 mt-xs w-56 rounded-md border border-border bg-background shadow-md p-xs z-20">
+            <div class="px-md py-sm border-b border-border">
+              <p class="font-title text-title-md text-on-background">Nguyễn Thanh Bình</p>
+              <p class="font-body text-body-sm text-on-surface-variant">Vai trò: Quản lý chi nhánh</p>
+            </div>
+            <a href="../login/Login.html" class="mt-xs flex items-center gap-sm px-md py-sm rounded text-body-sm text-destructive hover:bg-surface">
+              <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+              <span>Đăng xuất</span>
+            </a>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-lg lg:px-2xl lg:py-lg max-w-[1360px] w-full mx-auto flex flex-col gap-md pb-24">
+
+      <!-- Page Header -->
+      <section aria-label="Tiêu đề quản lý hóa đơn" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-sm">
+        <div class="flex flex-col gap-0.5">
+          <h1 class="font-headline text-headline-lg text-on-background" data-design-text-token="headline-lg">Quản lý hóa đơn</h1>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Tra cứu, xem chi tiết và quản lý hóa đơn tại chi nhánh.
+          </p>
+        </div>
+
+        <div class="inline-flex items-center gap-xs px-md py-xs rounded border border-border bg-surface font-label text-label-md text-on-background self-start sm:self-auto shrink-0">
+          <i data-lucide="calendar" class="w-3.5 h-3.5 text-on-surface-variant" aria-hidden="true"></i>
+          <span id="reporting-period-badge">Kỳ báo cáo: 01/12/2026 – 07/12/2026</span>
+        </div>
+      </section>
+
+      <!-- Four Compact KPI Cards -->
+      <section aria-label="Chỉ số hóa đơn trong kỳ" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-md items-stretch">
+        <article data-component-id="card-outlined" data-component-type="card" class="h-full bg-background border border-border rounded-md p-lg flex flex-col justify-between gap-xs">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Tổng hóa đơn</span>
+            <i data-lucide="receipt" class="w-4 h-4 text-muted shrink-0" aria-hidden="true"></i>
+          </div>
+          <p id="kpi-total-invoices" class="font-headline text-headline-lg text-on-background tabular-nums" data-design-text-token="headline-lg">248</p>
+          <span class="kpi-period-sub font-body text-body-sm text-on-surface-variant" data-suffix="Tại chi nhánh">01/12/2026 – 07/12/2026 · Tại chi nhánh</span>
+        </article>
+
+        <article data-component-id="card-outlined" data-component-type="card" class="h-full bg-background border border-border rounded-md p-lg flex flex-col justify-between gap-xs">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Đã thanh toán</span>
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-success shrink-0" aria-hidden="true"></i>
+          </div>
+          <p id="kpi-paid-invoices" class="font-headline text-headline-lg text-on-background tabular-nums" data-design-text-token="headline-lg">235</p>
+          <span class="kpi-period-sub font-body text-body-sm text-on-surface-variant" data-suffix="Hợp lệ">01/12/2026 – 07/12/2026 · Hợp lệ</span>
+        </article>
+
+        <article data-component-id="card-outlined" data-component-type="card" class="h-full bg-background border border-border rounded-md p-lg flex flex-col justify-between gap-xs">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Chờ thanh toán</span>
+            <i data-lucide="clock" class="w-4 h-4 text-warning shrink-0" aria-hidden="true"></i>
+          </div>
+          <p id="kpi-pending-invoices" class="font-headline text-headline-lg text-on-background tabular-nums" data-design-text-token="headline-lg">8</p>
+          <span class="kpi-period-sub font-body text-body-sm text-on-surface-variant" data-suffix="Đang xử lý">01/12/2026 – 07/12/2026 · Đang xử lý</span>
+        </article>
+
+        <article data-component-id="card-outlined" data-component-type="card" class="h-full bg-background border border-border rounded-md p-lg flex flex-col justify-between gap-xs">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Đã hủy</span>
+            <i data-lucide="x-circle" class="w-4 h-4 text-destructive shrink-0" aria-hidden="true"></i>
+          </div>
+          <p id="kpi-canceled-invoices" class="font-headline text-headline-lg text-on-background tabular-nums" data-design-text-token="headline-lg">5</p>
+          <span class="kpi-period-sub font-body text-body-sm text-on-surface-variant" data-suffix="Đã lưu vết">01/12/2026 – 07/12/2026 · Đã lưu vết</span>
+        </article>
+      </section>
+
+      <!-- Search and Filters -->
+      <section aria-label="Tìm kiếm và lọc hóa đơn" class="bg-background border border-border rounded-md p-lg flex flex-col gap-md">
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-sm items-end">
+          <!-- Search Input -->
+          <div class="xl:col-span-5 flex flex-col gap-xs">
+            <label for="invoice-search" class="font-label text-label-md text-on-surface-variant">Tìm kiếm hóa đơn</label>
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+              <input id="invoice-search" type="search" oninput="onFilterChange()" placeholder="Mã hóa đơn, mã hội viên, tên hoặc SĐT..." class="w-full pl-9 pr-md py-xs rounded border border-border bg-background font-body text-body-sm text-on-background placeholder:text-muted focus:border-focus-ring focus:ring-0">
+            </div>
+          </div>
+
+          <!-- Date Range (Reporting Period) -->
+          <div class="xl:col-span-4 grid grid-cols-2 gap-xs">
+            <div class="flex flex-col gap-xs">
+              <label for="filter-date-from" class="font-label text-label-md text-on-surface-variant">Từ ngày</label>
+              <div class="relative">
+                <input id="filter-date-from" type="text" value="01/12/2026" placeholder="DD/MM/YYYY" inputmode="numeric" onchange="onDateRangeChange()" class="w-full pl-sm pr-8 py-xs rounded border border-border bg-background font-body text-body-sm text-on-background tabular-nums focus:border-focus-ring focus:ring-0">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+              </div>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <label for="filter-date-to" class="font-label text-label-md text-on-surface-variant">Đến ngày</label>
+              <div class="relative">
+                <input id="filter-date-to" type="text" value="07/12/2026" placeholder="DD/MM/YYYY" inputmode="numeric" onchange="onDateRangeChange()" class="w-full pl-sm pr-8 py-xs rounded border border-border bg-background font-body text-body-sm text-on-background tabular-nums focus:border-focus-ring focus:ring-0">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Status Filter -->
+          <div class="xl:col-span-3 flex flex-col gap-xs">
+            <label for="filter-status" class="font-label text-label-md text-on-surface-variant">Trạng thái</label>
+            <select id="filter-status" onchange="onFilterChange()" class="w-full px-md py-xs rounded border border-border bg-background font-body text-body-sm text-on-background focus:border-focus-ring focus:ring-0">
+              <option value="all">Tất cả trạng thái</option>
+              <option value="paid">Đã thanh toán</option>
+              <option value="pending">Chờ thanh toán</option>
+              <option value="canceled">Đã hủy</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-12 gap-sm items-end">
+          <!-- Channel Filter -->
+          <div class="xl:col-span-3 flex flex-col gap-xs">
+            <label for="filter-channel" class="font-label text-label-md text-on-surface-variant">Kênh lập</label>
+            <select id="filter-channel" onchange="onFilterChange()" class="w-full px-md py-xs rounded border border-border bg-background font-body text-body-sm text-on-background focus:border-focus-ring focus:ring-0">
+              <option value="all">Tất cả kênh</option>
+              <option value="counter">Tại quầy</option>
+              <option value="online">Online</option>
+            </select>
+          </div>
+
+          <!-- Payment Method Filter -->
+          <div class="xl:col-span-4 flex flex-col gap-xs">
+            <label for="filter-payment" class="font-label text-label-md text-on-surface-variant">Phương thức thanh toán</label>
+            <select id="filter-payment" onchange="onFilterChange()" class="w-full px-md py-xs rounded border border-border bg-background font-body text-body-sm text-on-background focus:border-focus-ring focus:ring-0">
+              <option value="all">Tất cả phương thức</option>
+              <option value="Chuyển khoản">Chuyển khoản</option>
+              <option value="Thẻ ngân hàng">Thẻ ngân hàng</option>
+              <option value="Tiền mặt">Tiền mặt</option>
+              <option value="Ví MoMo">Ví MoMo</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-sm pt-xs border-t border-border">
+          <p class="font-body text-body-sm text-on-surface-variant">
+            Hiển thị hóa đơn thuộc chi nhánh <span class="font-title text-title-md text-on-background">FitnessLife Quận 1 — Nguyễn Huệ</span>. Số tiền và chiết khấu được hệ thống tính toán tự động.
+          </p>
+          <button type="button" onclick="resetFilters()" class="inline-flex items-center gap-xs px-md py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background transition-colors duration-state-change">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            <span>Xóa bộ lọc</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Full-Width Invoice Table -->
+      <section aria-label="Danh sách hóa đơn" class="bg-background border border-border rounded-md flex flex-col">
+        <div class="px-lg py-md border-b border-border flex flex-wrap items-center justify-between gap-md">
+          <div class="flex items-center gap-sm">
+            <h2 class="font-title text-title-lg text-on-background" data-design-text-token="title-lg">Danh sách hóa đơn</h2>
+            <span id="invoice-total-badge" class="px-sm py-0.5 rounded-full bg-surface border border-border font-mono text-label-sm text-on-background tabular-nums">248</span>
+          </div>
+
+          <div class="flex items-center gap-xs">
+            <button type="button" onclick="simulateLoadingState()" class="inline-flex items-center gap-xs px-md py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background transition-colors duration-state-change">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5" aria-hidden="true"></i>
+              <span>Tải lại</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Loading Skeleton (hidden by default) -->
+        <div id="invoice-loading-state" class="hidden p-lg flex-col gap-sm" aria-hidden="true">
+          <div class="h-11 bg-surface rounded animate-pulse"></div>
+          <div class="h-11 bg-surface rounded animate-pulse"></div>
+          <div class="h-11 bg-surface rounded animate-pulse"></div>
+          <div class="h-11 bg-surface rounded animate-pulse"></div>
+          <div class="h-11 bg-surface rounded animate-pulse"></div>
+        </div>
+
+        <!-- Error State (hidden by default) -->
+        <div id="invoice-error-state" class="hidden p-2xl flex-col items-center text-center gap-sm">
+          <div class="w-10 h-10 rounded-full bg-destructive-container text-on-destructive-container flex items-center justify-center">
+            <i data-lucide="alert-triangle" class="w-5 h-5" aria-hidden="true"></i>
+          </div>
+          <p class="font-title text-title-md text-on-background">Không thể tải danh sách hóa đơn</p>
+          <p class="font-body text-body-sm text-on-surface-variant max-w-md">Đã xảy ra lỗi kết nối khi truy xuất dữ liệu hóa đơn của chi nhánh. Vui lòng thử lại.</p>
+          <button type="button" onclick="retryLoadInvoices()" class="mt-xs inline-flex items-center gap-xs px-md py-xs rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+            <span>Thử lại</span>
+          </button>
+        </div>
+
+        <!-- Empty State (hidden by default) -->
+        <div id="invoice-empty-state" class="hidden p-2xl flex-col items-center text-center gap-xs">
+          <i data-lucide="receipt" class="w-6 h-6 text-muted" aria-hidden="true"></i>
+          <p class="font-title text-title-md text-on-background">Không tìm thấy hóa đơn phù hợp</p>
+          <p class="font-body text-body-sm text-on-surface-variant">Thử điều chỉnh từ khóa tìm kiếm, khoảng ngày hoặc bộ lọc trạng thái.</p>
+        </div>
+
+        <!-- Table -->
+        <div id="invoice-table-wrap" class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-sidebar-surface border-b border-border">
+                <th class="px-lg py-sm font-label text-label-md text-on-surface-variant whitespace-nowrap">Mã hóa đơn</th>
+                <th class="px-lg py-sm font-label text-label-md text-on-surface-variant whitespace-nowrap">Hội viên</th>
+                <th class="px-lg py-sm font-label text-label-md text-on-surface-variant whitespace-nowrap">Ngày lập</th>
+                <th class="px-lg py-sm font-label text-label-md text-on-surface-variant whitespace-nowrap">Kênh lập</th>
+                <th class="px-lg py-sm font-label text-label-md text-on-surface-variant text-right whitespace-nowrap">Thành tiền</th>
+                <th class="px-lg py-sm font-label text-label-md text-on-surface-variant whitespace-nowrap">Trạng thái</th>
+                <th class="px-lg py-sm font-label text-label-md text-on-surface-variant text-right whitespace-nowrap">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="invoice-table-body" class="divide-y divide-border">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <div id="invoice-pagination" class="px-lg py-md border-t border-border bg-sidebar-surface flex flex-wrap items-center justify-between gap-md">
+          <span id="invoice-page-info" class="font-body text-body-sm text-on-surface-variant tabular-nums">Hiển thị 1–8 / 248 hóa đơn</span>
+          <div class="inline-flex items-center gap-xs">
+            <button id="btn-prev-invoice" type="button" onclick="changeInvoicePage(-1)" class="px-md py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background disabled:bg-surface disabled:text-on-surface-variant disabled:pointer-events-none">
+              Trước
+            </button>
+            <span id="invoice-page-number" class="px-sm font-mono text-label-md text-on-surface-variant tabular-nums">Trang 1 / 31</span>
+            <button id="btn-next-invoice" type="button" onclick="changeInvoicePage(1)" class="px-md py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background disabled:bg-surface disabled:text-on-surface-variant disabled:pointer-events-none">
+              Sau
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Right-Side Invoice Detail Drawer (hidden by default) -->
+  <div id="invoice-drawer-backdrop" onclick="closeInvoiceDrawer()" class="fixed inset-0 z-30 bg-primary/30 hidden" aria-hidden="true"></div>
+  <aside id="invoice-detail-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-invoice-title" class="fixed top-0 right-0 z-40 h-full w-full max-w-xl bg-background border-l border-border shadow-lg hidden flex-col">
+    <!-- Drawer Header -->
+    <div class="h-16 px-xl border-b border-border flex items-center justify-between gap-md shrink-0">
+      <div class="flex items-center gap-sm min-w-0">
+        <h2 id="drawer-invoice-title" class="font-headline text-headline-sm text-on-background truncate">Chi tiết hóa đơn</h2>
+        <span id="drawer-status-badge" class="inline-flex items-center px-sm py-0.5 rounded-full font-label text-label-sm"></span>
+      </div>
+      <button type="button" onclick="closeInvoiceDrawer()" aria-label="Đóng chi tiết hóa đơn" class="p-xs rounded text-muted hover:bg-surface">
+        <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <!-- Drawer Body -->
+    <div id="drawer-body" class="flex-1 overflow-y-auto p-xl flex flex-col gap-lg">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Drawer Footer -->
+    <div id="drawer-footer" class="px-xl py-md border-t border-border bg-sidebar-surface flex items-center justify-between gap-md shrink-0">
+      <!-- Populated by JS -->
+    </div>
+  </aside>
+
+  <!-- Cancel Invoice Confirmation Modal (hidden by default) -->
+  <div id="cancel-modal-backdrop" class="fixed inset-0 z-50 bg-primary/40 hidden items-center justify-center p-lg">
+    <div id="cancel-invoice-modal" role="dialog" aria-modal="true" aria-labelledby="cancel-modal-title" class="w-full max-w-lg rounded-lg border border-border bg-background shadow-lg flex flex-col overflow-hidden">
+      <div class="px-xl py-lg border-b border-border flex items-center justify-between gap-md">
+        <div class="flex items-center gap-sm">
+          <div class="w-8 h-8 rounded-full bg-destructive-container text-on-destructive-container flex items-center justify-center shrink-0">
+            <i data-lucide="alert-triangle" class="w-4 h-4" aria-hidden="true"></i>
+          </div>
+          <h2 id="cancel-modal-title" class="font-headline text-headline-sm text-on-background">Xác nhận hủy hóa đơn</h2>
+        </div>
+        <button type="button" onclick="closeCancelModal()" aria-label="Đóng hộp thoại hủy hóa đơn" class="p-xs rounded text-muted hover:bg-surface">
+          <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="p-xl flex flex-col gap-md">
+        <!-- Target Invoice Summary -->
+        <div class="rounded-md border border-border bg-surface p-md grid grid-cols-3 gap-sm">
+          <div>
+            <p class="font-label text-label-sm text-on-surface-variant">Mã hóa đơn</p>
+            <p id="cancel-modal-code" class="font-mono text-body-sm text-on-background mt-0.5 tabular-nums"></p>
+          </div>
+          <div>
+            <p class="font-label text-label-sm text-on-surface-variant">Hội viên</p>
+            <p id="cancel-modal-member" class="font-title text-title-md text-on-background mt-0.5 truncate"></p>
+          </div>
+          <div class="text-right">
+            <p class="font-label text-label-sm text-on-surface-variant">Thành tiền</p>
+            <p id="cancel-modal-amount" class="font-title text-title-md text-on-background mt-0.5 tabular-nums"></p>
+          </div>
+        </div>
+
+        <!-- Business Impact Warning -->
+        <div class="rounded-md border border-destructive/25 bg-destructive-container p-md flex flex-col gap-xs">
+          <p class="font-title text-title-md text-on-destructive-container">Lưu ý nghiệp vụ khi hủy hóa đơn</p>
+          <ul class="list-disc pl-lg font-body text-body-sm text-on-destructive-container flex flex-col gap-0.5">
+            <li>Thu hồi điểm tích lũy phát sinh.</li>
+            <li>Cập nhật tổng chi tiêu năm và hạng hội viên.</li>
+            <li>Hoàn lại tồn kho sản phẩm liên quan.</li>
+            <li>Xử lý gói dịch vụ liên quan theo quy định nghiệp vụ.</li>
+          </ul>
+        </div>
+
+        <!-- Required Reason Textarea -->
+        <div class="flex flex-col gap-xs">
+          <label for="cancel-reason-input" class="font-label text-label-md text-on-background">
+            Lý do hủy hóa đơn <span class="text-destructive">*</span>
+          </label>
+          <textarea id="cancel-reason-input" rows="3" oninput="onCancelReasonInput()" placeholder="Nhập lý do hủy hóa đơn (bắt buộc)..." class="w-full rounded border border-border bg-background px-md py-sm font-body text-body-sm text-on-background placeholder:text-muted focus:border-focus-ring focus:ring-0"></textarea>
+          <p class="font-body text-body-sm text-on-surface-variant">Thao tác hủy hóa đơn được xử lý đồng bộ trên hệ thống và lưu vết kiểm toán, không xóa vĩnh viễn chứng từ.</p>
+        </div>
+      </div>
+
+      <div class="px-xl py-md border-t border-border bg-sidebar-surface flex items-center justify-end gap-sm">
+        <button type="button" onclick="closeCancelModal()" class="px-lg py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background transition-colors duration-state-change">
+          Quay lại
+        </button>
+        <button id="btn-confirm-cancel" type="button" onclick="confirmCancelInvoice()" disabled class="px-lg py-xs rounded bg-destructive text-on-destructive hover:opacity-90 font-label text-label-md disabled:bg-surface disabled:text-on-surface-variant disabled:pointer-events-none transition-colors duration-state-change">
+          Xác nhận hủy hóa đơn
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-notification" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-50 hidden items-center gap-sm px-lg py-md rounded-md bg-primary text-on-primary shadow-lg">
+    <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+    <span id="toast-message" class="font-label text-label-md"></span>
+  </div>
+
+  <script>
+    const ASSIGNED_BRANCH = 'FitnessLife Quận 1 — Nguyễn Huệ';
+    const TOTAL_INVOICES_SEED = 248;
+    const PAID_SEED = 235;
+    const PENDING_SEED = 8;
+    const CANCELED_SEED = 5;
+
+    const FEATURED_INVOICES = [
+      {
+        code: 'HD-2026-1207-048',
+        memberCode: 'FL-8386-0492',
+        memberName: 'Nguyễn Minh Anh',
+        memberPhone: '0908 412 839',
+        memberRank: 'Gold',
+        dateISO: '2026-12-07',
+        dateDisplay: '07/12/2026 09:45',
+        channel: 'counter',
+        channelLabel: 'Tại quầy',
+        staffName: 'Lê Thị Thu Hà (Lễ tân)',
+        paymentMethod: 'Chuyển khoản',
+        status: 'paid',
+        canCancel: true,
+        items: [
+          { name: 'Gói Hội Viên Platinum 12 Tháng', qty: 1, unitPrice: 12000000 },
+          { name: 'Gói Tập PT Cá Nhân 12 Buổi', qty: 1, unitPrice: 7200000 }
+        ],
+        discount: 1200000
+      },
+      {
+        code: 'HD-2026-1207-047',
+        memberCode: 'FL-8386-0518',
+        memberName: 'Trần Hoàng Nam',
+        memberPhone: '0912 308 518',
+        memberRank: 'Platinum',
+        dateISO: '2026-12-07',
+        dateDisplay: '07/12/2026 09:18',
+        channel: 'online',
+        channelLabel: 'Online',
+        staffName: null,
+        paymentMethod: 'Ví MoMo',
+        status: 'pending',
+        canCancel: true,
+        items: [
+          { name: 'Bình nước giữ nhiệt FitnessLife', qty: 2, unitPrice: 350000 },
+          { name: 'Dây kéo lưng Lifting Straps', qty: 1, unitPrice: 280000 }
+        ],
+        discount: 0
+      },
+      {
+        code: 'HD-2026-1207-046',
+        memberCode: 'FL-8386-0604',
+        memberName: 'Lê Bảo Ngọc',
+        memberPhone: '0938 774 604',
+        memberRank: 'Gold',
+        dateISO: '2026-12-07',
+        dateDisplay: '07/12/2026 08:50',
+        channel: 'counter',
+        channelLabel: 'Tại quầy',
+        staffName: 'Lê Thị Thu Hà (Lễ tân)',
+        paymentMethod: 'Thẻ ngân hàng',
+        status: 'paid',
+        canCancel: true,
+        items: [
+          { name: 'Gói Hội Viên Gold 6 Tháng', qty: 1, unitPrice: 4800000 },
+          { name: 'Khăn tập thể thao Microfiber', qty: 2, unitPrice: 150000 }
+        ],
+        discount: 300000
+      },
+      {
+        code: 'HD-2026-1206-045',
+        memberCode: 'FL-8386-0719',
+        memberName: 'Phạm Quốc Bảo',
+        memberPhone: '0977 215 719',
+        memberRank: 'Silver',
+        dateISO: '2026-12-06',
+        dateDisplay: '06/12/2026 19:20',
+        channel: 'counter',
+        channelLabel: 'Tại quầy',
+        staffName: 'Nguyễn Minh Khoa (Lễ tân)',
+        paymentMethod: 'Tiền mặt',
+        status: 'canceled',
+        canCancel: false,
+        cancelReason: 'Khách hàng đổi sang gói tập 6 tháng ngay trong ngày, lập hóa đơn thay thế.',
+        canceledAt: '06/12/2026 19:42',
+        canceledBy: 'Nguyễn Thanh Bình (Quản lý chi nhánh)',
+        items: [
+          { name: 'Gói Hội Viên Silver 3 Tháng', qty: 1, unitPrice: 2100000 }
+        ],
+        discount: 0
+      },
+      {
+        code: 'HD-2026-1206-044',
+        memberCode: 'FL-8386-0387',
+        memberName: 'Võ Thảo Vy',
+        memberPhone: '0903 659 387',
+        memberRank: 'Platinum',
+        dateISO: '2026-12-06',
+        dateDisplay: '06/12/2026 17:10',
+        channel: 'online',
+        channelLabel: 'Online',
+        staffName: null,
+        paymentMethod: 'Chuyển khoản',
+        status: 'paid',
+        canCancel: true,
+        items: [
+          { name: 'Gói Tập PT Cá Nhân 24 Buổi', qty: 1, unitPrice: 13200000 }
+        ],
+        discount: 600000
+      },
+      {
+        code: 'HD-2026-1206-043',
+        memberCode: 'FL-8386-0612',
+        memberName: 'Đặng Minh Khôi',
+        memberPhone: '0984 119 612',
+        memberRank: 'Silver',
+        dateISO: '2026-12-06',
+        dateDisplay: '06/12/2026 15:05',
+        channel: 'counter',
+        channelLabel: 'Tại quầy',
+        staffName: 'Nguyễn Minh Khoa (Lễ tân)',
+        paymentMethod: 'Chuyển khoản',
+        status: 'pending',
+        canCancel: true,
+        items: [
+          { name: 'Gói Hội Viên Silver 3 Tháng', qty: 1, unitPrice: 2100000 },
+          { name: 'Bình nước giữ nhiệt FitnessLife', qty: 1, unitPrice: 350000 }
+        ],
+        discount: 0
+      },
+      {
+        code: 'HD-2026-1205-042',
+        memberCode: 'FL-8386-0195',
+        memberName: 'Bùi Ngọc Hân',
+        memberPhone: '0919 882 195',
+        memberRank: 'Gold',
+        dateISO: '2026-12-05',
+        dateDisplay: '05/12/2026 11:30',
+        channel: 'counter',
+        channelLabel: 'Tại quầy',
+        staffName: 'Lê Thị Thu Hà (Lễ tân)',
+        paymentMethod: 'Thẻ ngân hàng',
+        status: 'paid',
+        canCancel: false,
+        items: [
+          { name: 'Gói Hội Viên Gold 12 Tháng', qty: 1, unitPrice: 8600000 }
+        ],
+        discount: 400000
+      },
+      {
+        code: 'HD-2026-1205-041',
+        memberCode: 'FL-8386-0440',
+        memberName: 'Hoàng Gia Huy',
+        memberPhone: '0906 543 440',
+        memberRank: 'Silver',
+        dateISO: '2026-12-05',
+        dateDisplay: '05/12/2026 10:12',
+        channel: 'online',
+        channelLabel: 'Online',
+        staffName: null,
+        paymentMethod: 'Ví MoMo',
+        status: 'paid',
+        canCancel: true,
+        items: [
+          { name: 'Dây kéo lưng Lifting Straps', qty: 2, unitPrice: 280000 },
+          { name: 'Khăn tập thể thao Microfiber', qty: 1, unitPrice: 150000 }
+        ],
+        discount: 0
+      }
+    ];
+
+    const INVOICES = (() => {
+      const members = [
+        { code: 'FL-8386-0289', name: 'Phan Thanh Trúc', phone: '0907 311 289', rank: 'Platinum' },
+        { code: 'FL-8386-0703', name: 'Lý Đức Anh', phone: '0915 442 703', rank: 'Gold' },
+        { code: 'FL-8386-0551', name: 'Ngô Khánh Linh', phone: '0932 908 551', rank: 'Silver' },
+        { code: 'FL-8386-0814', name: 'Trịnh Quang Minh', phone: '0988 120 814', rank: 'Gold' },
+        { code: 'FL-8386-0921', name: 'Đỗ Hoàng Yến', phone: '0909 731 921', rank: 'Platinum' },
+        { code: 'FL-8386-0675', name: 'Dương Tuấn Kiệt', phone: '0918 604 675', rank: 'Silver' }
+      ];
+      const catalog = [
+        { name: 'Gói Hội Viên Gold 6 Tháng', unitPrice: 4800000 },
+        { name: 'Gói Hội Viên Silver 3 Tháng', unitPrice: 2100000 },
+        { name: 'Gói Tập PT Cá Nhân 8 Buổi', unitPrice: 5200000 },
+        { name: 'Bình nước giữ nhiệt FitnessLife', unitPrice: 350000 },
+        { name: 'Khăn tập thể thao Microfiber', unitPrice: 150000 }
+      ];
+      const payments = ['Chuyển khoản', 'Thẻ ngân hàng', 'Tiền mặt', 'Ví MoMo'];
+      const staffPool = ['Lê Thị Thu Hà (Lễ tân)', 'Nguyễn Minh Khoa (Lễ tân)'];
+
+      const list = FEATURED_INVOICES.map(inv => {
+        const subtotal = inv.items.reduce((s, it) => s + it.qty * it.unitPrice, 0);
+        return { ...inv, subtotal, total: subtotal - inv.discount };
+      });
+
+      let paidRem = PAID_SEED - list.filter(i => i.status === 'paid').length;
+      let pendingRem = PENDING_SEED - list.filter(i => i.status === 'pending').length;
+      let canceledRem = CANCELED_SEED - list.filter(i => i.status === 'canceled').length;
+
+      for (let idx = list.length; idx < TOTAL_INVOICES_SEED; idx++) {
+        let status = 'paid';
+        if (pendingRem > 0 && idx % 19 === 0) {
+          status = 'pending';
+          pendingRem--;
+        } else if (canceledRem > 0 && idx % 29 === 0) {
+          status = 'canceled';
+          canceledRem--;
+        } else if (paidRem > 0) {
+          status = 'paid';
+          paidRem--;
+        } else if (pendingRem > 0) {
+          status = 'pending';
+          pendingRem--;
+        } else if (canceledRem > 0) {
+          status = 'canceled';
+          canceledRem--;
+        }
+
+        const day = 7 - Math.floor((idx * 6) / TOTAL_INVOICES_SEED);
+        const dayStr = String(day).padStart(2, '0');
+        const dateISO = `2026-12-${dayStr}`;
+        const hour = String(7 + (idx % 14)).padStart(2, '0');
+        const min = String((idx * 13) % 60).padStart(2, '0');
+        const dateDisplay = `${dayStr}/12/2026 ${hour}:${min}`;
+        const code = `HD-2026-12${dayStr}-${String(TOTAL_INVOICES_SEED - idx).padStart(3, '0')}`;
+
+        const m = members[idx % members.length];
+        const isOnline = idx % 3 === 0;
+        const item = catalog[idx % catalog.length];
+        const qty = item.unitPrice < 500000 ? ((idx % 2) + 1) : 1;
+        const subtotal = item.unitPrice * qty;
+        const discount = subtotal >= 4000000 ? 200000 : 0;
+
+        list.push({
+          code,
+          memberCode: m.code,
+          memberName: m.name,
+          memberPhone: m.phone,
+          memberRank: m.rank,
+          dateISO,
+          dateDisplay,
+          channel: isOnline ? 'online' : 'counter',
+          channelLabel: isOnline ? 'Online' : 'Tại quầy',
+          staffName: isOnline ? null : staffPool[idx % staffPool.length],
+          paymentMethod: isOnline ? (idx % 2 === 0 ? 'Chuyển khoản' : 'Ví MoMo') : payments[idx % payments.length],
+          status,
+          canCancel: status !== 'canceled' && idx % 5 !== 0,
+          cancelReason: status === 'canceled' ? 'Hội viên yêu cầu hủy trước khi kích hoạt gói dịch vụ.' : null,
+          canceledAt: status === 'canceled' ? dateDisplay : null,
+          canceledBy: status === 'canceled' ? 'Nguyễn Thanh Bình (Quản lý chi nhánh)' : null,
+          items: [{ name: item.name, qty, unitPrice: item.unitPrice }],
+          discount,
+          subtotal,
+          total: subtotal - discount
+        });
+      }
+
+      return list;
+    })();
+
+    const PAGE_SIZE = 8;
+    let currentPage = 1;
+    let activeInvoiceCode = null;
+    let cancelTargetCode = null;
+    let openMenuCode = null;
+
+    function formatVND(amount) {
+      return amount.toLocaleString('vi-VN') + ' ₫';
+    }
+
+    function getStatusBadgeHTML(status) {
+      if (status === 'paid') {
+        return '<span class="inline-flex items-center px-sm py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm border border-success/20">Đã thanh toán</span>';
+      }
+      if (status === 'pending') {
+        return '<span class="inline-flex items-center px-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm border border-warning/20">Chờ thanh toán</span>';
+      }
+      return '<span class="inline-flex items-center px-sm py-0.5 rounded-full bg-destructive-container text-on-destructive-container font-label text-label-sm border border-destructive/20">Đã hủy</span>';
+    }
+
+    function parseDMY(str) {
+      const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec((str || '').trim());
+      if (!m) return null;
+      return `${m[3]}-${m[2]}-${m[1]}`;
+    }
+
+    function getPeriodInvoices() {
+      const fromText = document.getElementById('filter-date-from').value.trim();
+      const toText = document.getElementById('filter-date-to').value.trim();
+      const dateFrom = parseDMY(fromText);
+      const dateTo = parseDMY(toText);
+
+      return INVOICES.filter(inv => {
+        if (dateFrom && inv.dateISO < dateFrom) return false;
+        if (dateTo && inv.dateISO > dateTo) return false;
+        return true;
+      });
+    }
+
+    function renderKPIs() {
+      const fromText = document.getElementById('filter-date-from').value.trim() || '01/12/2026';
+      const toText = document.getElementById('filter-date-to').value.trim() || '07/12/2026';
+      const periodRange = `${fromText} – ${toText}`;
+
+      const periodBadge = document.getElementById('reporting-period-badge');
+      if (periodBadge) periodBadge.textContent = `Kỳ báo cáo: ${periodRange}`;
+      document.querySelectorAll('.kpi-period-sub').forEach(el => {
+        el.textContent = `${periodRange} · ${el.dataset.suffix || ''}`;
+      });
+
+      const periodInvoices = getPeriodInvoices();
+      const total = periodInvoices.length;
+      const paid = periodInvoices.filter(i => i.status === 'paid').length;
+      const pending = periodInvoices.filter(i => i.status === 'pending').length;
+      const canceled = periodInvoices.filter(i => i.status === 'canceled').length;
+
+      document.getElementById('kpi-total-invoices').textContent = total;
+      document.getElementById('kpi-paid-invoices').textContent = paid;
+      document.getElementById('kpi-pending-invoices').textContent = pending;
+      document.getElementById('kpi-canceled-invoices').textContent = canceled;
+    }
+
+    function getFilteredInvoices() {
+      const q = document.getElementById('invoice-search').value.trim().toLowerCase();
+      const status = document.getElementById('filter-status').value;
+      const channel = document.getElementById('filter-channel').value;
+      const payment = document.getElementById('filter-payment').value;
+
+      return getPeriodInvoices().filter(inv => {
+        if (q) {
+          const match =
+            inv.code.toLowerCase().includes(q) ||
+            inv.memberCode.toLowerCase().includes(q) ||
+            inv.memberName.toLowerCase().includes(q) ||
+            inv.memberPhone.replace(/\s+/g, '').includes(q.replace(/\s+/g, ''));
+          if (!match) return false;
+        }
+        if (status !== 'all' && inv.status !== status) return false;
+        if (channel !== 'all' && inv.channel !== channel) return false;
+        if (payment !== 'all' && inv.paymentMethod !== payment) return false;
+        return true;
+      });
+    }
+
+    function renderTable() {
+      const periodTotal = getPeriodInvoices().length;
+      const filtered = getFilteredInvoices();
+      const total = filtered.length;
+      const isTableFiltered = total !== periodTotal;
+      document.getElementById('invoice-total-badge').textContent = isTableFiltered ? `${total} / ${periodTotal}` : `${total}`;
+
+      const emptyEl = document.getElementById('invoice-empty-state');
+      const wrapEl = document.getElementById('invoice-table-wrap');
+      const pagEl = document.getElementById('invoice-pagination');
+
+      if (total === 0) {
+        emptyEl.classList.remove('hidden');
+        emptyEl.classList.add('flex');
+        wrapEl.classList.add('hidden');
+        pagEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      emptyEl.classList.remove('flex');
+      wrapEl.classList.remove('hidden');
+      pagEl.classList.remove('hidden');
+
+      const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const startIdx = (currentPage - 1) * PAGE_SIZE;
+      const pageItems = filtered.slice(startIdx, startIdx + PAGE_SIZE);
+
+      document.getElementById('invoice-page-info').textContent = isTableFiltered
+        ? `Hiển thị ${startIdx + 1}–${startIdx + pageItems.length} / ${total} kết quả (trong ${periodTotal} hóa đơn kỳ báo cáo)`
+        : `Hiển thị ${startIdx + 1}–${startIdx + pageItems.length} / ${total} hóa đơn`;
+      document.getElementById('invoice-page-number').textContent = `Trang ${currentPage} / ${totalPages}`;
+      document.getElementById('btn-prev-invoice').disabled = currentPage <= 1;
+      document.getElementById('btn-next-invoice').disabled = currentPage >= totalPages;
+
+      document.getElementById('invoice-table-body').innerHTML = pageItems.map(inv => {
+        const canCancelRow = inv.status !== 'canceled' && inv.canCancel;
+        const menuOpen = openMenuCode === inv.code;
+
+        return `
+          <tr class="hover:bg-surface/60 transition-colors duration-state-change">
+            <td class="px-lg py-sm font-mono text-body-sm text-on-background tabular-nums whitespace-nowrap">${inv.code}</td>
+            <td class="px-lg py-sm whitespace-nowrap">
+              <div class="flex flex-col">
+                <span class="font-title text-title-md text-on-background">${inv.memberName}</span>
+                <span class="font-mono text-label-sm text-on-surface-variant tabular-nums">${inv.memberCode} · ${inv.memberRank}</span>
+              </div>
+            </td>
+            <td class="px-lg py-sm font-mono text-body-sm text-on-surface-variant tabular-nums whitespace-nowrap">${inv.dateDisplay}</td>
+            <td class="px-lg py-sm font-body text-body-sm text-on-background whitespace-nowrap">${inv.channelLabel}</td>
+            <td class="px-lg py-sm font-title text-title-md text-on-background text-right tabular-nums whitespace-nowrap">${formatVND(inv.total)}</td>
+            <td class="px-lg py-sm whitespace-nowrap">${getStatusBadgeHTML(inv.status)}</td>
+            <td class="px-lg py-sm text-right whitespace-nowrap">
+              <div class="inline-flex items-center justify-end gap-xs relative">
+                <button type="button" onclick="openInvoiceDrawer('${inv.code}')" class="px-md py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background transition-colors duration-state-change">
+                  Chi tiết
+                </button>
+                <button type="button" onclick="toggleOverflowMenu('${inv.code}', event)" aria-label="Thao tác khác cho ${inv.code}" aria-expanded="${menuOpen}" class="p-xs rounded border border-border bg-background hover:bg-surface text-on-surface-variant transition-colors duration-state-change">
+                  <i data-lucide="more-vertical" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+                ${menuOpen ? `
+                  <div class="absolute right-0 top-full mt-xs w-44 rounded-md border border-border bg-background shadow-md p-xs z-20 text-left">
+                    <button type="button" onclick="openInvoiceDrawer('${inv.code}')" class="w-full flex items-center gap-sm px-md py-xs rounded text-body-sm text-on-background hover:bg-surface">
+                      <i data-lucide="file-text" class="w-3.5 h-3.5 text-muted" aria-hidden="true"></i>
+                      <span>Xem chi tiết</span>
+                    </button>
+                    <button type="button" onclick="printInvoice('${inv.code}')" class="w-full flex items-center gap-sm px-md py-xs rounded text-body-sm text-on-background hover:bg-surface">
+                      <i data-lucide="printer" class="w-3.5 h-3.5 text-muted" aria-hidden="true"></i>
+                      <span>In hóa đơn</span>
+                    </button>
+                    ${canCancelRow ? `
+                      <button type="button" onclick="openCancelModal('${inv.code}')" class="w-full flex items-center gap-sm px-md py-xs rounded text-body-sm text-destructive hover:bg-surface">
+                        <i data-lucide="x-circle" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                        <span>Hủy hóa đơn</span>
+                      </button>
+                    ` : ''}
+                  </div>
+                ` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function toggleOverflowMenu(code, event) {
+      event.stopPropagation();
+      openMenuCode = openMenuCode === code ? null : code;
+      renderTable();
+    }
+
+    document.addEventListener('click', () => {
+      if (openMenuCode) {
+        openMenuCode = null;
+        renderTable();
+      }
+    });
+
+    function onDateRangeChange() {
+      currentPage = 1;
+      renderKPIs();
+      renderTable();
+    }
+
+    function onFilterChange() {
+      currentPage = 1;
+      renderTable();
+    }
+
+    function resetFilters() {
+      document.getElementById('invoice-search').value = '';
+      document.getElementById('filter-date-from').value = '01/12/2026';
+      document.getElementById('filter-date-to').value = '07/12/2026';
+      document.getElementById('filter-status').value = 'all';
+      document.getElementById('filter-channel').value = 'all';
+      document.getElementById('filter-payment').value = 'all';
+      currentPage = 1;
+      renderKPIs();
+      renderTable();
+      showToast('Đã xóa toàn bộ bộ lọc.');
+    }
+
+    function changeInvoicePage(delta) {
+      currentPage += delta;
+      renderTable();
+    }
+
+    function openInvoiceDrawer(code) {
+      openMenuCode = null;
+      const inv = INVOICES.find(i => i.code === code);
+      if (!inv) return;
+      activeInvoiceCode = code;
+
+      document.getElementById('drawer-invoice-title').textContent = `Hóa đơn ${inv.code}`;
+      document.getElementById('drawer-status-badge').outerHTML = getStatusBadgeHTML(inv.status).replace('<span ', '<span id="drawer-status-badge" ');
+
+      const cancelInfoHTML = inv.status === 'canceled' ? `
+        <section class="rounded-md border border-destructive/25 bg-destructive-container p-md flex flex-col gap-xs">
+          <p class="font-title text-title-md text-on-destructive-container">Thông tin hủy hóa đơn</p>
+          <div class="grid grid-cols-1 gap-xs font-body text-body-sm text-on-destructive-container">
+            <p><span class="font-label">Lý do hủy:</span> ${inv.cancelReason}</p>
+            <p><span class="font-label">Thời gian hủy:</span> <span class="font-mono tabular-nums">${inv.canceledAt}</span></p>
+            <p><span class="font-label">Người thực hiện:</span> ${inv.canceledBy}</p>
+          </div>
+        </section>
+      ` : '';
+
+      document.getElementById('drawer-body').innerHTML = `
+        ${cancelInfoHTML}
+
+        <!-- Invoice Information -->
+        <section class="flex flex-col gap-sm">
+          <h3 class="font-title text-title-md text-on-background">Thông tin hóa đơn</h3>
+          <div class="rounded-md border border-border bg-surface/50 p-md grid grid-cols-2 gap-md">
+            <div>
+              <p class="font-label text-label-sm text-on-surface-variant">Mã hóa đơn</p>
+              <p class="font-mono text-body-sm text-on-background mt-0.5 tabular-nums">${inv.code}</p>
+            </div>
+            <div>
+              <p class="font-label text-label-sm text-on-surface-variant">Ngày lập</p>
+              <p class="font-mono text-body-sm text-on-background mt-0.5 tabular-nums">${inv.dateDisplay}</p>
+            </div>
+            <div class="col-span-2">
+              <p class="font-label text-label-sm text-on-surface-variant">Chi nhánh</p>
+              <p class="font-body text-body-sm text-on-background mt-0.5">${ASSIGNED_BRANCH}</p>
+            </div>
+            <div>
+              <p class="font-label text-label-sm text-on-surface-variant">Kênh lập</p>
+              <p class="font-body text-body-sm text-on-background mt-0.5">${inv.channelLabel}</p>
+            </div>
+            <div>
+              <p class="font-label text-label-sm text-on-surface-variant">Phương thức thanh toán</p>
+              <p class="font-body text-body-sm text-on-background mt-0.5">${inv.paymentMethod}</p>
+            </div>
+            ${inv.staffName ? `
+              <div class="col-span-2">
+                <p class="font-label text-label-sm text-on-surface-variant">Nhân viên lập hóa đơn</p>
+                <p class="font-body text-body-sm text-on-background mt-0.5">${inv.staffName}</p>
+              </div>
+            ` : ''}
+          </div>
+        </section>
+
+        <!-- Member Information -->
+        <section class="flex flex-col gap-sm">
+          <h3 class="font-title text-title-md text-on-background">Thông tin hội viên</h3>
+          <div class="rounded-md border border-border bg-surface/50 p-md grid grid-cols-3 gap-md">
+            <div>
+              <p class="font-label text-label-sm text-on-surface-variant">Mã hội viên</p>
+              <p class="font-mono text-body-sm text-on-background mt-0.5 tabular-nums">${inv.memberCode}</p>
+            </div>
+            <div>
+              <p class="font-label text-label-sm text-on-surface-variant">Họ và tên</p>
+              <p class="font-title text-title-md text-on-background mt-0.5">${inv.memberName}</p>
+            </div>
+            <div>
+              <p class="font-label text-label-sm text-on-surface-variant">Hạng thành viên</p>
+              <p class="font-body text-body-sm text-on-background mt-0.5">${inv.memberRank}</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Invoice Items -->
+        <section class="flex flex-col gap-sm">
+          <h3 class="font-title text-title-md text-on-background">Chi tiết sản phẩm &amp; dịch vụ</h3>
+          <div class="rounded-md border border-border overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-sidebar-surface border-b border-border">
+                  <th class="px-md py-xs font-label text-label-sm text-on-surface-variant">Sản phẩm / Dịch vụ</th>
+                  <th class="px-md py-xs font-label text-label-sm text-on-surface-variant text-center">SL</th>
+                  <th class="px-md py-xs font-label text-label-sm text-on-surface-variant text-right">Đơn giá</th>
+                  <th class="px-md py-xs font-label text-label-sm text-on-surface-variant text-right">Thành tiền</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                ${inv.items.map(it => `
+                  <tr>
+                    <td class="px-md py-sm font-body text-body-sm text-on-background">${it.name}</td>
+                    <td class="px-md py-sm font-body text-body-sm text-on-background text-center tabular-nums">${it.qty}</td>
+                    <td class="px-md py-sm font-body text-body-sm text-on-surface-variant text-right tabular-nums">${formatVND(it.unitPrice)}</td>
+                    <td class="px-md py-sm font-title text-title-md text-on-background text-right tabular-nums">${formatVND(it.qty * it.unitPrice)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Financial Summary -->
+        <section class="flex flex-col gap-sm">
+          <h3 class="font-title text-title-md text-on-background">Tổng kết tài chính</h3>
+          <div class="rounded-md border border-border p-md flex flex-col gap-xs">
+            <div class="flex items-center justify-between font-body text-body-sm text-on-surface-variant">
+              <span>Tổng tiền</span>
+              <span class="font-body tabular-nums text-on-background text-right">${formatVND(inv.subtotal)}</span>
+            </div>
+            <div class="flex items-center justify-between font-body text-body-sm text-on-surface-variant">
+              <span>Giảm giá</span>
+              <span class="font-body tabular-nums text-on-background text-right">-${formatVND(inv.discount)}</span>
+            </div>
+            <div class="pt-xs mt-xs border-t border-border flex items-center justify-between">
+              <span class="font-title text-title-md text-on-background">Thành tiền</span>
+              <span class="font-headline text-headline-sm text-on-background tabular-nums text-right">${formatVND(inv.total)}</span>
+            </div>
+          </div>
+        </section>
+      `;
+
+      const canCancel = inv.status !== 'canceled' && inv.canCancel;
+      document.getElementById('drawer-footer').innerHTML = `
+        <div class="flex items-center gap-sm">
+          ${canCancel ? `
+            <button type="button" onclick="openCancelModal('${inv.code}')" class="px-md py-xs rounded border border-destructive/30 bg-destructive-container text-on-destructive-container hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+              Hủy hóa đơn
+            </button>
+          ` : ''}
+        </div>
+        <div class="flex items-center gap-sm">
+          <button type="button" onclick="printInvoice('${inv.code}')" class="inline-flex items-center gap-xs px-md py-xs rounded border border-border bg-background hover:bg-surface font-label text-label-md text-on-background transition-colors duration-state-change">
+            <i data-lucide="printer" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            <span>In hóa đơn</span>
+          </button>
+          <button type="button" onclick="closeInvoiceDrawer()" class="px-lg py-xs rounded bg-primary text-on-primary hover:opacity-90 font-label text-label-md transition-colors duration-state-change">
+            Đóng
+          </button>
+        </div>
+      `;
+
+      document.getElementById('invoice-drawer-backdrop').classList.remove('hidden');
+      const drawer = document.getElementById('invoice-detail-drawer');
+      drawer.classList.remove('hidden');
+      drawer.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeInvoiceDrawer() {
+      document.getElementById('invoice-drawer-backdrop').classList.add('hidden');
+      const drawer = document.getElementById('invoice-detail-drawer');
+      drawer.classList.add('hidden');
+      drawer.classList.remove('flex');
+      activeInvoiceCode = null;
+    }
+
+    function openCancelModal(code) {
+      openMenuCode = null;
+      const inv = INVOICES.find(i => i.code === code);
+      if (!inv || inv.status === 'canceled' || !inv.canCancel) return;
+
+      cancelTargetCode = code;
+      document.getElementById('cancel-modal-code').textContent = inv.code;
+      document.getElementById('cancel-modal-member').textContent = inv.memberName;
+      document.getElementById('cancel-modal-amount').textContent = formatVND(inv.total);
+      document.getElementById('cancel-reason-input').value = '';
+      document.getElementById('btn-confirm-cancel').disabled = true;
+
+      const backdrop = document.getElementById('cancel-modal-backdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeCancelModal() {
+      const backdrop = document.getElementById('cancel-modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+      cancelTargetCode = null;
+    }
+
+    function onCancelReasonInput() {
+      const val = document.getElementById('cancel-reason-input').value.trim();
+      document.getElementById('btn-confirm-cancel').disabled = val.length === 0;
+    }
+
+    function confirmCancelInvoice() {
+      const reason = document.getElementById('cancel-reason-input').value.trim();
+      if (!reason || !cancelTargetCode) return;
+
+      const inv = INVOICES.find(i => i.code === cancelTargetCode);
+      if (!inv || inv.status === 'canceled') return;
+
+      inv.status = 'canceled';
+      inv.canCancel = false;
+      inv.cancelReason = reason;
+      inv.canceledAt = '07/12/2026 10:15';
+      inv.canceledBy = 'Nguyễn Thanh Bình (Quản lý chi nhánh)';
+
+      const canceledCode = inv.code;
+      closeCancelModal();
+      renderKPIs();
+      renderTable();
+
+      if (activeInvoiceCode === canceledCode) {
+        openInvoiceDrawer(canceledCode);
+      }
+
+      showToast(`Đã hủy hóa đơn ${canceledCode} và cập nhật dữ liệu liên quan.`);
+    }
+
+    function printInvoice(code) {
+      openMenuCode = null;
+      showToast(`Đang chuẩn bị bản in cho hóa đơn ${code}.`);
+    }
+
+    function simulateLoadingState() {
+      const loading = document.getElementById('invoice-loading-state');
+      const wrap = document.getElementById('invoice-table-wrap');
+      const error = document.getElementById('invoice-error-state');
+      error.classList.add('hidden');
+      error.classList.remove('flex');
+      wrap.classList.add('hidden');
+      loading.classList.remove('hidden');
+      loading.classList.add('flex');
+
+      setTimeout(() => {
+        loading.classList.add('hidden');
+        loading.classList.remove('flex');
+        renderTable();
+        showToast('Đã cập nhật danh sách hóa đơn.');
+      }, 400);
+    }
+
+    function retryLoadInvoices() {
+      simulateLoadingState();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast-notification');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderKPIs();
+      renderTable();
+      lucide.createIcons();
+    });
+  </script>
+
+
+</body></html>

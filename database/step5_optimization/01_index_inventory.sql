@@ -4,13 +4,16 @@
 -- ============================================================================
 
 SELECT
-    schemaname,
-    tablename,
-    indexname,
-    pg_size_pretty(pg_relation_size(indexrelid)) AS index_size,
-    indexdef
-FROM pg_indexes
-JOIN pg_stat_user_indexes ON indexname = indexrelname AND tablename = relname
-WHERE schemaname = 'public'
-ORDER BY tablename, indexname;
+    i.schemaname,
+    i.tablename,
+    i.indexname,
+    pg_size_pretty(pg_relation_size(s.indexrelid)) AS index_size,
+    i.indexdef
+FROM pg_indexes i
+JOIN pg_stat_user_indexes s
+  ON s.schemaname = i.schemaname
+ AND s.relname = i.tablename
+ AND s.indexrelname = i.indexname
+WHERE i.schemaname = 'public'
+ORDER BY i.tablename, i.indexname;
 

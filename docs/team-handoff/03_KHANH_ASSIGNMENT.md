@@ -1,0 +1,8 @@
+# Phân công Chi tiết — Khánh (`03_KHANH_ASSIGNMENT.md`)
+
+| # | Tệp hiện có | Đối tượng SQL / Mục tài liệu | Trước -> Sau | Lý do thay đổi | Hành động | Tệp đầu ra & Nội dung kỳ vọng | Lệnh kiểm tra & Tiêu chí nghiệm thu | Reviewer & Trạng thái |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `database/step3_vd02_vd05.sql` | `LICH_HEN_PT.MaDangKy`, `sp_dat_lich_hen_pt`, `fn_tinh_hoa_hong_pt_thang()` | Gắn chặt `MaDangKy` & kiểm tra đặt chỗ (`REV-01`) | Tránh trừ nhầm gói PT khác | `REVIEW_ONLY` | Xác nhận logic đặt lịch & hoa hồng | `0` overbooking, `0` sai lệch số buổi | **Khánh** (`PENDING`) |
+| 2 | `database/step9_ui_database_alignment.sql` | `sp_hq_dieu_chuyen_nhan_vien` | Đóng `LICH_SU_CONG_TAC` cũ ở `v_ts - 1s`, mở mới và sync `NHAN_VIEN` | Bảo toàn `trg_chong_lan_lich_su` & hoa hồng | `REVIEW_ONLY` | Xác nhận hoa hồng trước/sau điều chuyển | `05_commission_preserved_across_transfer` -> PASS (`50000`/`50000`) | **Khánh + Duỹ** (`PENDING`) |
+| 3 | `database/step10_final_business_rules.sql` | `trg_lhpt_kiem_tra_goi_pt`, `fn_kiem_tra_goi_pt_lich_hen()`, `sp_doi_lich_hen_pt` (`F-03`) | Chặn cả đặt mới & dời lịch sang CN `'Tạm ngừng'`, giữ nguyên hoàn thành/hủy lịch cũ | Triển khai `F-03` Option A | `REVIEW_ONLY` | Xác nhận `22/22` test `F-03` & đồng thời `F03-17/18` | `test_f03_rescheduling.py` -> `22/22 PASS` | **Khánh + Hoàng** (`PENDING`) |
+| 4 | `docs/audit/UI_CORRECTION_SPEC.md` | Mục `trainer-shifts` (`UI-10`) & `hq-payroll-commission` (`UIDEC-07`) | Map `ThuTrongTuan` `2..8` (`8 = Chủ Nhật`) & tính lương động | Khớp `CK_LLV_Thu` & `fn_tinh_hoa_hong_pt_thang` | `REVIEW_ONLY` | Xác nhận đặc tả UI PT & Payroll | Phê duyệt trong `FINAL_DATABASE_REVIEW_CHECKLIST.md` | **Khánh** (`PENDING`) |
