@@ -5,6 +5,6 @@ export { Card } from './Card';
 export { AreaChart, Chart, type AreaChartDatum, type ChartDatum } from './Chart';
 export { DataTable, type TableColumn } from './DataTable';
 export { Drawer } from './Drawer';
-export { FormField, TextInput } from './FormField';
+export { FormField, Select, TextInput } from './FormField';
 export { Modal } from './Modal';
 export { EmptyState, ErrorState, LoadingState } from './StateFeedback';

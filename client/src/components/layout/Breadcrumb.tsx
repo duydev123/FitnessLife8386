@@ -36,7 +36,8 @@ export function Breadcrumb() {
         display: 'flex',
         alignItems: 'center',
         gap: '6px',
-        fontSize: '0.8125rem',
+        fontSize: '13px',
+        lineHeight: '18px',
         color: 'var(--fl-text-muted)',
       }}
     >
@@ -46,12 +47,25 @@ export function Breadcrumb() {
         const label = SEGMENT_LABELS[segment] ?? segment;
 
         return (
-          <span key={to} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-            {index > 0 && <ChevronRight size={14} />}
+          <span key={to} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
+            {index > 0 && <ChevronRight size={14} aria-hidden="true" />}
             {isLast ? (
-              <span style={{ color: 'var(--fl-text-primary)', fontWeight: 500 }}>{label}</span>
+              <span
+                style={{
+                  color: 'var(--fl-text-primary)',
+                  fontWeight: 600,
+                  fontSize: '14px',
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}
+              >
+                {label}
+              </span>
             ) : (
-              <Link to={to}>{label}</Link>
+              <Link to={to} style={{ color: 'var(--fl-text-muted)', whiteSpace: 'nowrap' }}>
+                {label}
+              </Link>
             )}
           </span>
         );
@@ -59,4 +73,3 @@ export function Breadcrumb() {
     </nav>
   );
 }
-

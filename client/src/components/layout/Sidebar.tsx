@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   ShoppingBag,
   Users,
+  X,
 } from 'lucide-react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { ROLE_NAVIGATION, type NavItem } from '../../config/navigation';

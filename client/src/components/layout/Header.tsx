@@ -6,6 +6,7 @@ import { Breadcrumb } from './Breadcrumb';
 interface HeaderProps {
   sidebarCollapsed?: boolean;
   onToggleSidebar?: () => void;
+  onOpenMobileMenu?: () => void;
 }
 
 export function Header({ sidebarCollapsed = false, onToggleSidebar }: HeaderProps) {
@@ -13,11 +14,11 @@ export function Header({ sidebarCollapsed = false, onToggleSidebar }: HeaderProp
 
   return (
     <header
+      className="fl-header-bar"
       style={{
         height: 'var(--fl-header-height)',
         backgroundColor: 'var(--fl-bg-surface)',
         borderBottom: '1px solid var(--fl-border)',
-        padding: '0 24px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -32,8 +33,9 @@ export function Header({ sidebarCollapsed = false, onToggleSidebar }: HeaderProp
           <Button
             variant="ghost"
             size="sm"
+            className="fl-sidebar-desktop"
             onClick={onToggleSidebar}
-            aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-label={sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
             aria-expanded={!sidebarCollapsed}
             style={{ padding: '6px' }}
           >
