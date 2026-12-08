@@ -51,6 +51,13 @@ export const ptController = {
     res.status(200).json({ success: true, data: { deleted: true } });
   },
 
+  async getBranchBoard(req: Request, res: Response): Promise<void> {
+    if (!req.user) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
+    const query = req.query as unknown as ListAppointmentsQuery;
+    const data = await ptService.getBranchBoard(req.user, query);
+    res.status(200).json({ success: true, data });
+  },
+
   async listAppointments(req: Request, res: Response): Promise<void> {
     if (!req.user) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
     const query = req.query as unknown as ListAppointmentsQuery;

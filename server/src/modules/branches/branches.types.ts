@@ -1,5 +1,15 @@
 export type BranchServiceStatus = 'Đang hoạt động' | 'Tạm ngừng';
 
+export interface BranchDto {
+  branchId: string;
+  branchName: string;
+  status: string;
+  address: string;
+  phone: string;
+  openTime: string;
+  closeTime: string;
+}
+
 export interface BranchOperationsSummaryDto {
   branchId: string;
   branchName: string;

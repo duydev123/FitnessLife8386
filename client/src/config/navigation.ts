@@ -28,10 +28,9 @@ export const ROLE_NAVIGATION: Record<UserRole, readonly NavItem[]> = {
     { label: 'Check-in & Invoices', path: '/member/history', iconName: 'history' },
   ],
   [ROLES.FRONT_DESK]: [
-    { label: 'Reception Desk', path: '/front-desk', iconName: 'layout-dashboard' },
-    { label: 'Members', path: '/front-desk/members', iconName: 'users' },
-    { label: 'POS Checkout', path: '/front-desk/pos', iconName: 'shopping-bag' },
-    { label: 'Check-in / Out', path: '/front-desk/checkin', iconName: 'scan-line' },
+    { label: 'Quản lý hội viên', path: '/front-desk/members', iconName: 'users' },
+    { label: 'Quầy thanh toán', path: '/front-desk/pos', iconName: 'shopping-bag' },
+    { label: 'Quản lý lịch hẹn PT', path: '/front-desk/pt-appointments', iconName: 'calendar' },
   ],
   [ROLES.PERSONAL_TRAINER]: [
     { label: 'Đăng ký ca làm việc', path: '/trainer/schedule', iconName: 'calendar' },

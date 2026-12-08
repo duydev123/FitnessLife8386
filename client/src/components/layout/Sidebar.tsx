@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import {
   Building2,
   Calendar,
@@ -22,7 +23,7 @@ import { ROLE_LABELS } from '../../config/roles';
 import { useAuth } from '../../hooks/useAuth';
 
 function renderIcon(name: NavItem['iconName']) {
-  const props = { size: 17 };
+  const props = { size: 19 };
   switch (name) {
     case 'layout-dashboard':
       return <LayoutDashboard {...props} />;
@@ -61,34 +62,38 @@ function getInitials(name: string): string {
   return `${parts[parts.length - 2]?.[0] ?? ''}${parts[parts.length - 1]?.[0] ?? ''}`.toUpperCase();
 }
 
-export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
+interface SidebarProps {
+  collapsed?: boolean;
+  mobileOpen?: boolean;
+  onCloseMobile?: () => void;
+}
+
+interface SidebarContentProps {
+  collapsed?: boolean;
+  onNavigate?: () => void;
+  mobileHeaderAction?: ReactNode;
+}
+
+function SidebarContent({ collapsed = false, onNavigate, mobileHeaderAction }: SidebarContentProps) {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const items = user ? ROLE_NAVIGATION[user.role] : [];
 
   const handleSignOut = () => {
     signOut();
+    onNavigate?.();
     navigate('/login');
   };
 
   return (
-    <aside
-      aria-label="Primary navigation"
+    <div
       style={{
-        width: collapsed ? 'var(--fl-sidebar-collapsed-width)' : 'var(--fl-sidebar-width)',
-        flexShrink: 0,
-        backgroundColor: 'var(--fl-bg-surface)',
-        color: 'var(--fl-text-primary)',
-        borderRight: '1px solid var(--fl-border)',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
         padding: '16px 12px',
+        height: '100%',
         minHeight: '100vh',
-        position: 'sticky',
-        top: 0,
-        height: '100vh',
-        transition: 'width 150ms ease',
       }}
     >
       <div>
@@ -96,38 +101,41 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
           style={{
             display: 'flex',
             alignItems: 'center',
-            justifyContent: collapsed ? 'center' : 'flex-start',
+            justifyContent: collapsed ? 'center' : 'space-between',
             gap: '10px',
             padding: '4px 8px 18px',
           }}
         >
-          <div
-            style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: 'var(--fl-radius-md)',
-              backgroundColor: 'var(--fl-primary)',
-              color: '#ffffff',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0,
-            }}
-          >
-            <Dumbbell size={17} />
-          </div>
-          {!collapsed && (
-            <span
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div
               style={{
-                fontWeight: 700,
-                fontSize: '1.05rem',
-                letterSpacing: '-0.02em',
-                color: 'var(--fl-text-primary)',
+                width: '38px',
+                height: '38px',
+                borderRadius: 'var(--fl-radius-md)',
+                backgroundColor: 'var(--fl-primary)',
+                color: '#ffffff',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
               }}
             >
-              FitnessLife
-            </span>
-          )}
+              <Dumbbell size={20} />
+            </div>
+            {!collapsed && (
+              <span
+                style={{
+                  fontWeight: 700,
+                  fontSize: '1.2rem',
+                  letterSpacing: '-0.025em',
+                  color: 'var(--fl-text-primary)',
+                }}
+              >
+                FitnessLife
+              </span>
+            )}
+          </div>
+          {mobileHeaderAction}
         </div>
 
         <nav
@@ -144,15 +152,16 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
               key={item.path}
               to={item.path}
               end
+              onClick={onNavigate}
               title={collapsed ? item.label : undefined}
               style={({ isActive }) => ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: collapsed ? 'center' : 'flex-start',
-                gap: '10px',
-                padding: '9px 12px',
+                gap: '12px',
+                padding: '11px 14px',
                 borderRadius: 'var(--fl-radius-md)',
-                fontSize: '0.875rem',
+                fontSize: '0.9375rem',
                 fontWeight: isActive ? 600 : 500,
                 backgroundColor: isActive ? 'var(--fl-bg-subtle)' : 'transparent',
                 color: isActive ? 'var(--fl-text-primary)' : 'var(--fl-text-secondary)',

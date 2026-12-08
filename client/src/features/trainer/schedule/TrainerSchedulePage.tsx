@@ -1,3 +1,4 @@
+import '../../../styles/cal-portal.css';
 import { useState } from 'react';
 import { CalendarDays, Clock, Layers, Plus } from 'lucide-react';
 import {
@@ -12,6 +13,7 @@ import {
   Modal,
   type TableColumn,
 } from '../../../components/ui';
+import { timeToDecimalHour } from '../../../utils/formatters';
 import { DAY_OF_WEEK_LABELS, type PtScheduleItem } from '../types';
 import { TrainerScheduleProvider } from './TrainerScheduleContext';
 import { useTrainerSchedule } from './trainerScheduleContextInstance';
@@ -19,11 +21,6 @@ import { useTrainerSchedule } from './trainerScheduleContextInstance';
 const DAYS = [2, 3, 4, 5, 6, 7, 8] as const;
 const HOURS = Array.from({ length: 16 }, (_, i) => 6 + i); // 06:00 .. 21:00
 const HOUR_HEIGHT = 44;
-
-function timeToDecimalHour(hhmm: string): number {
-  const [hStr, mStr] = hhmm.split(':');
-  return Number(hStr ?? 0) + Number(mStr ?? 0) / 60;
-}
 
 function TrainerScheduleContent() {
   const {
@@ -129,111 +126,103 @@ function TrainerScheduleContent() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div className="cal-portal flex flex-col gap-6 text-zinc-950">
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 700, letterSpacing: '-0.02em' }}>
-            Đăng ký ca làm việc
-          </h1>
-          <p style={{ margin: '4px 0 0', fontSize: '0.875rem', color: 'var(--fl-text-muted)' }}>
+          <h1 className="m-0 text-3xl font-bold tracking-tight text-zinc-950">Đăng ký ca làm việc</h1>
+          <p className="mt-1.5 mb-0 text-base text-zinc-600">
             Thiết lập lịch làm việc cố định trong tuần để hội viên có thể đặt lịch tập cá nhân.
           </p>
         </div>
 
-        <Button
-          variant="primary"
-          style={{ backgroundColor: '#18181b' }}
+        <button
+          type="button"
+          className="inline-flex items-center gap-2 h-11 px-5 rounded-xl border border-zinc-950 text-white text-[15px] font-semibold transition active:translate-y-px cal-shadow-btn-primary"
           onClick={() => {
             clearActionError();
             setCreateModalOpen(true);
           }}
         >
-          <Plus size={15} />
+          <Plus size={17} />
           Thêm ca làm việc
-        </Button>
+        </button>
       </div>
 
       {error && <ErrorState message={error} onRetry={refresh} />}
 
       {/* 3 KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
-        <Card style={{ padding: '16px 20px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8125rem', color: 'var(--fl-text-secondary)' }}>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="rounded-2xl border border-zinc-300 bg-white p-5 transition hover:-translate-y-0.5 hover:border-zinc-950 cal-shadow-card">
+          <div className="flex items-center justify-between text-[15px] font-semibold text-zinc-700">
             <span>Số ngày làm việc trong tuần</span>
-            <CalendarDays size={16} color="var(--fl-text-muted)" />
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-100 border border-zinc-300 text-zinc-900">
+              <CalendarDays size={17} />
+            </span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: '10px' }}>
-            <span className="tabular-nums" style={{ fontSize: '1.5rem', fontWeight: 700 }}>
+          <div className="mt-3 flex items-baseline justify-between">
+            <span className="text-4xl font-bold tracking-tight text-zinc-950 tabular-nums">
               {loading && !summary ? '—' : `${summary?.workingDaysCount ?? 0} ngày`}
             </span>
-            <span style={{ fontSize: '0.75rem', color: 'var(--fl-text-muted)' }}>Cố định hàng tuần</span>
+            <span className="text-sm font-medium text-zinc-600">Cố định hàng tuần</span>
           </div>
-        </Card>
+        </div>
 
-        <Card style={{ padding: '16px 20px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8125rem', color: 'var(--fl-text-secondary)' }}>
+        <div className="rounded-2xl border border-zinc-300 bg-white p-5 transition hover:-translate-y-0.5 hover:border-zinc-950 cal-shadow-card">
+          <div className="flex items-center justify-between text-[15px] font-semibold text-zinc-700">
             <span>Tổng số ca làm việc</span>
-            <Layers size={16} color="var(--fl-text-muted)" />
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-100 border border-zinc-300 text-zinc-900">
+              <Layers size={17} />
+            </span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: '10px' }}>
-            <span className="tabular-nums" style={{ fontSize: '1.5rem', fontWeight: 700 }}>
+          <div className="mt-3 flex items-baseline justify-between">
+            <span className="text-4xl font-bold tracking-tight text-zinc-950 tabular-nums">
               {loading && !summary ? '—' : `${summary?.totalShiftsCount ?? 0} ca`}
             </span>
-            <span style={{ fontSize: '0.75rem', color: 'var(--fl-text-muted)' }}>
-              Tại {data?.branchName ?? 'chi nhánh'}
+            <span className="text-sm font-medium text-zinc-600">Tại {data?.branchName ?? 'chi nhánh'}</span>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-zinc-300 bg-white p-5 transition hover:-translate-y-0.5 hover:border-zinc-950 cal-shadow-card">
+          <div className="flex items-center justify-between text-[15px] font-semibold text-zinc-700">
+            <span>Tổng giờ làm việc mỗi tuần</span>
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-100 border border-zinc-300 text-zinc-900">
+              <Clock size={17} />
             </span>
           </div>
-        </Card>
-
-        <Card style={{ padding: '16px 20px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8125rem', color: 'var(--fl-text-secondary)' }}>
-            <span>Tổng giờ làm việc mỗi tuần</span>
-            <Clock size={16} color="var(--fl-text-muted)" />
-          </div>
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: '10px' }}>
-            <span className="tabular-nums" style={{ fontSize: '1.5rem', fontWeight: 700 }}>
+          <div className="mt-3 flex items-baseline justify-between">
+            <span className="text-4xl font-bold tracking-tight text-zinc-950 tabular-nums">
               {loading && !summary ? '—' : `${summary?.totalWeeklyHours ?? 0} giờ`}
             </span>
-            <span className="tabular-nums" style={{ fontSize: '0.75rem', color: 'var(--fl-text-muted)' }}>
+            <span className="text-sm font-medium text-zinc-600 tabular-nums">
               {data ? `${data.openTime} – ${data.closeTime}` : '06:00 – 22:00'}
             </span>
           </div>
-        </Card>
+        </div>
       </div>
 
       {/* View Switcher & Legend */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', borderBottom: '1px solid var(--fl-border)', flexWrap: 'wrap' }}>
-        <div style={{ display: 'flex', gap: '20px' }}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex items-center gap-1 rounded-xl bg-zinc-200/80 border border-zinc-300 p-1">
           <button
             type="button"
+            className={`rounded-lg px-4 py-2 text-[15px] transition ${
+              viewMode === 'week'
+                ? 'bg-white font-bold text-zinc-950 cal-shadow-segment'
+                : 'font-medium text-zinc-700 hover:text-zinc-950'
+            }`}
             onClick={() => setViewMode('week')}
-            style={{
-              background: 'none',
-              border: 'none',
-              borderBottom: viewMode === 'week' ? '2px solid #18181b' : '2px solid transparent',
-              padding: '10px 4px',
-              fontSize: '0.875rem',
-              fontWeight: viewMode === 'week' ? 600 : 500,
-              color: viewMode === 'week' ? 'var(--fl-text-primary)' : 'var(--fl-text-muted)',
-              cursor: 'pointer',
-            }}
           >
             Lịch tuần
           </button>
           <button
             type="button"
+            className={`rounded-lg px-4 py-2 text-[15px] transition ${
+              viewMode === 'list'
+                ? 'bg-white font-bold text-zinc-950 cal-shadow-segment'
+                : 'font-medium text-zinc-700 hover:text-zinc-950'
+            }`}
             onClick={() => setViewMode('list')}
-            style={{
-              background: 'none',
-              border: 'none',
-              borderBottom: viewMode === 'list' ? '2px solid #18181b' : '2px solid transparent',
-              padding: '10px 4px',
-              fontSize: '0.875rem',
-              fontWeight: viewMode === 'list' ? 600 : 500,
-              color: viewMode === 'list' ? 'var(--fl-text-primary)' : 'var(--fl-text-muted)',
-              cursor: 'pointer',
-            }}
           >
             Danh sách ca làm việc
           </button>
@@ -324,18 +313,10 @@ function TrainerScheduleContent() {
                         <button
                           key={h}
                           type="button"
+                          className="block w-full border-0 border-b border-zinc-200 bg-white hover:bg-zinc-950/5 cursor-pointer p-0 transition"
                           aria-label={`Thêm ca ${DAY_OF_WEEK_LABELS[day]} lúc ${String(h).padStart(2, '0')}:00`}
                           onClick={() => openQuickCreateAtCell(day, h)}
-                          style={{
-                            display: 'block',
-                            width: '100%',
-                            height: `${HOUR_HEIGHT}px`,
-                            border: 'none',
-                            borderBottom: '1px solid var(--fl-border)',
-                            backgroundColor: 'transparent',
-                            cursor: 'pointer',
-                            padding: 0,
-                          }}
+                          style={{ height: `${HOUR_HEIGHT}px` }}
                         />
                       ))}
 
@@ -348,6 +329,7 @@ function TrainerScheduleContent() {
                           <button
                             key={shift.scheduleId}
                             type="button"
+                            className="rounded-lg transition hover:-translate-y-0.5 cal-shadow-event"
                             onClick={() => openShiftDetail(shift)}
                             style={{
                               position: 'absolute',

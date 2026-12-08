@@ -13,6 +13,7 @@ export interface AuthSessionDto {
     userId: string;
     role: UserRole;
     branchId?: string | undefined;
+    branchName?: string | undefined;
     displayName: string;
   };
 }

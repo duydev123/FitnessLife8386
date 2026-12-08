@@ -11,6 +11,7 @@ import type {
   UpdateBranchServiceBody,
 } from './branches.schema.js';
 import type {
+  BranchDto,
   BranchOperationsSummaryDto,
   BranchServiceItemDto,
   MemberCareListResponseDto,
@@ -121,5 +122,17 @@ export const branchesService = {
 
   async listTrainerWorkHistory(staffId: string): Promise<TrainerWorkHistoryItemDto[]> {
     return branchesRepository.listTrainerWorkHistory(staffId);
+  },
+
+  async listBranches(): Promise<BranchDto[]> {
+    return branchesRepository.listBranches();
+  },
+
+  async getBranchById(branchId: string): Promise<BranchDto> {
+    const branch = await branchesRepository.getBranchById(branchId);
+    if (!branch) {
+      throw new AppError(404, 'BRANCH_NOT_FOUND', `Branch ${branchId} not found`);
+    }
+    return branch;
   },
 };

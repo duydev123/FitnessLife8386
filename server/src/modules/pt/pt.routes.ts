@@ -60,6 +60,13 @@ ptRouter.delete(
 );
 
 ptRouter.get(
+  '/branch-board',
+  requireRole(ROLES.FRONT_DESK, ROLES.BRANCH_MANAGER, ROLES.HEADQUARTERS),
+  validateRequest({ query: listAppointmentsQuerySchema }),
+  asyncHandler(ptController.getBranchBoard),
+);
+
+ptRouter.get(
   '/appointments',
   requireRole(ROLES.PERSONAL_TRAINER, ROLES.FRONT_DESK, ROLES.BRANCH_MANAGER, ROLES.HEADQUARTERS),
   validateRequest({ query: listAppointmentsQuerySchema }),

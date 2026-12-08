@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 
 const SEGMENT_LABELS: Record<string, string> = {
   member: 'Member',
-  'front-desk': 'Front Desk',
+  'front-desk': 'Lễ tân & bán hàng',
   trainer: 'Huấn luyện viên',
   'branch-manager': 'Quản lý chi nhánh',
   hq: 'Headquarters',
@@ -11,8 +11,9 @@ const SEGMENT_LABELS: Record<string, string> = {
   plans: 'Membership Plans',
   'pt-booking': 'PT Booking',
   history: 'History',
-  members: 'Members',
-  pos: 'POS Checkout',
+  members: 'Quản lý hội viên',
+  pos: 'Quầy thanh toán',
+  'pt-appointments': 'Quản lý lịch hẹn PT',
   checkin: 'Check-in / Out',
   schedule: 'Đăng ký ca làm việc',
   sessions: 'Đánh giá & thống kê',
@@ -36,9 +37,9 @@ export function Breadcrumb() {
       style={{
         display: 'flex',
         alignItems: 'center',
-        gap: '6px',
-        fontSize: '13px',
-        lineHeight: '18px',
+        gap: '8px',
+        fontSize: '0.9375rem',
+        lineHeight: '22px',
         color: 'var(--fl-text-muted)',
       }}
     >
@@ -51,14 +52,14 @@ export function Breadcrumb() {
             : (SEGMENT_LABELS[segment] ?? segment);
 
         return (
-          <span key={to} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
-            {index > 0 && <ChevronRight size={14} aria-hidden="true" />}
+          <span key={to} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+            {index > 0 && <ChevronRight size={16} aria-hidden="true" />}
             {isLast ? (
               <span
                 style={{
                   color: 'var(--fl-text-primary)',
-                  fontWeight: 600,
-                  fontSize: '14px',
+                  fontWeight: 700,
+                  fontSize: '1rem',
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -67,7 +68,7 @@ export function Breadcrumb() {
                 {label}
               </span>
             ) : (
-              <Link to={to} style={{ color: 'var(--fl-text-muted)', whiteSpace: 'nowrap' }}>
+              <Link to={to} style={{ color: 'var(--fl-text-secondary)', fontWeight: 500, whiteSpace: 'nowrap' }}>
                 {label}
               </Link>
             )}

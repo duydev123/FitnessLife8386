@@ -1,0 +1,78 @@
+/* ============================================================================
+ * Cal.com Custom Multi-Layer Shadows & Patterns (Paired with Tailwind utilities)
+ * ============================================================================ */
+
+.cal-shadow-card {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 8px 20px -12px rgba(0, 0, 0, 0.12);
+}
+
+.cal-shadow-card:hover {
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.16), 0 2px 5px rgba(0, 0, 0, 0.06);
+}
+
+.cal-shadow-btn-primary {
+  color: #ffffff;
+  background: linear-gradient(180deg, #27272a 0%, #0a0a0a 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.cal-shadow-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #3f3f46 0%, #18181b 100%);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.cal-shadow-btn-outline {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), inset 0 -1px 0 rgba(0, 0, 0, 0.04);
+}
+
+.cal-shadow-segment {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+.cal-shadow-event {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.09);
+}
+
+.cal-shadow-event:hover {
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
+}
+
+.cal-offshift {
+  background: repeating-linear-gradient(
+    -45deg,
+    #f4f4f5,
+    #f4f4f5 7px,
+    #e8e8ec 7px,
+    #e8e8ec 14px
+  );
+}
+
+.cal-portal table {
+  font-size: 0.9375rem;
+}
+
+.cal-portal thead tr {
+  background: #f4f4f5;
+  border-bottom: 1px solid #d4d4d8;
+}
+
+.cal-portal thead th {
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  color: #27272a !important;
+  padding: 14px 16px !important;
+}
+
+.cal-portal tbody tr {
+  border-bottom: 1px solid #e4e4e7 !important;
+  transition: background-color 120ms ease;
+}
+
+.cal-portal tbody tr:hover {
+  background-color: #f4f4f5;
+}
+
+.cal-portal tbody td {
+  padding: 15px 16px !important;
+  color: #0a0a0a;
+}

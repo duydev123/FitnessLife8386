@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import { dbPool } from '../../config/database.js';
 import { env } from '../../config/env.js';
 import type { AuthUser } from '../../types/auth.types.js';
 import { AppError } from '../../utils/appError.js';
@@ -11,13 +12,28 @@ export const authService = {
       input.identifier === 'demo' &&
       input.password === 'demo'
     ) {
+      const branchId =
+        input.role === 'headquarters' || input.role === 'member'
+          ? undefined
+          : input.branchId ?? 'CN01';
+
+      let branchName: string | undefined;
+      if (branchId) {
+        try {
+          const res = await dbPool.query<{ branchName: string }>(
+            'SELECT TenChiNhanh AS "branchName" FROM public.CHI_NHANH WHERE MaChiNhanh = $1',
+            [branchId],
+          );
+          branchName = res.rows[0]?.branchName;
+        } catch {
+          // Graceful fallback when database is not connected in local preview
+        }
+      }
+
       const user: AuthUser = {
         userId: `DEMO_${input.role.toUpperCase()}`,
         role: input.role,
-        branchId:
-          input.role === 'headquarters' || input.role === 'member'
-            ? undefined
-            : input.branchId ?? 'CN01',
+        branchId,
         displayName: `Preview (${input.role})`,
       };
 
@@ -27,6 +43,7 @@ export const authService = {
           userId: user.userId,
           role: user.role,
           branchId: user.branchId,
+          branchName,
           displayName: user.displayName ?? `Preview (${input.role})`,
         },
       };

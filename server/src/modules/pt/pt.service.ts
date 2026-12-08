@@ -1,7 +1,7 @@
-import crypto from 'node:crypto';
 import type { AuthUser } from '../../types/auth.types.js';
 import { ROLES } from '../../types/roles.js';
 import { AppError } from '../../utils/appError.js';
+import { generateEntityId, resolveBranchId, toIsoDate } from '../../utils/moduleHelpers.js';
 import { ptRepository } from './pt.repository.js';
 import type {
   CreateAppointmentBody,
@@ -16,17 +16,10 @@ import type {
 } from './pt.schema.js';
 import type {
   PtAppointmentsResponseDto,
+  PtBranchBoardResponseDto,
   PtRatingsStatsResponseDto,
   PtSchedulesResponseDto,
 } from './pt.types.js';
-
-function pad2(n: number): string {
-  return String(n).padStart(2, '0');
-}
-
-function toIsoDate(d: Date): string {
-  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-}
 
 function getCurrentWeekRange(): { from: string; to: string } {
   const now = new Date();
@@ -35,19 +28,6 @@ function getCurrentWeekRange(): { from: string; to: string } {
   const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
   const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 6);
   return { from: toIsoDate(mon), to: toIsoDate(sun) };
-}
-
-function resolveBranchId(user: AuthUser, queryBranchId?: string): string {
-  if (user.role === ROLES.HEADQUARTERS) {
-    if (!queryBranchId) {
-      throw new AppError(400, 'BRANCH_ID_REQUIRED', 'branchId is required');
-    }
-    return queryBranchId;
-  }
-  if (!user.branchId) {
-    throw new AppError(403, 'BRANCH_CONTEXT_MISSING', 'Branch assignment is required');
-  }
-  return user.branchId;
 }
 
 function resolveStaffId(user: AuthUser, queryStaffId?: string): string {
@@ -125,8 +105,7 @@ export const ptService = {
       throw new AppError(409, 'SCHEDULE_OVERLAP', 'Ca làm việc bị trùng giờ với ca đã đăng ký');
     }
 
-    const suffix = `${Date.now().toString(36).toUpperCase()}${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
-    const scheduleId = `LLV_${suffix}`.slice(0, 20);
+    const scheduleId = generateEntityId('LLV', 20);
 
     await ptRepository.createSchedule({
       scheduleId,
@@ -217,6 +196,62 @@ export const ptService = {
     await ptRepository.deleteSchedule(scheduleId);
   },
 
+  async getBranchBoard(
+    user: AuthUser,
+    query: ListAppointmentsQuery,
+  ): Promise<PtBranchBoardResponseDto> {
+    const branchId = resolveBranchId(user, query.branchId);
+    const branch = await ptRepository.getBranchHours(branchId);
+    if (!branch) {
+      throw new AppError(404, 'BRANCH_NOT_FOUND', `Branch ${branchId} not found`);
+    }
+
+    const today = toIsoDate(new Date());
+    const fromDate = query.from ?? today;
+    const toDate = query.to ?? fromDate;
+
+    const [trainers, schedules, allInRange, filteredItems] = await Promise.all([
+      ptRepository.listBranchTrainers(branchId),
+      ptRepository.listBranchActiveSchedules(branchId),
+      ptRepository.listAppointments({
+        branchId,
+        staffId: query.staffId,
+        fromDate,
+        toDate,
+        status: 'all',
+        search: query.search,
+      }),
+      query.status === 'all'
+        ? Promise.resolve(null)
+        : ptRepository.listAppointments({
+            branchId,
+            staffId: query.staffId,
+            fromDate,
+            toDate,
+            status: query.status,
+            search: query.search,
+          }),
+    ]);
+
+    return {
+      branchId: branch.branchId,
+      branchName: branch.branchName,
+      openTime: branch.openTime,
+      closeTime: branch.closeTime,
+      from: fromDate,
+      to: toDate,
+      summary: {
+        total: allInRange.length,
+        upcoming: allInRange.filter((a) => a.status === 'Đã đặt').length,
+        completed: allInRange.filter((a) => a.status === 'Đã hoàn thành').length,
+        cancelled: allInRange.filter((a) => a.status === 'Hủy').length,
+      },
+      trainers,
+      schedules,
+      items: filteredItems ?? allInRange,
+    };
+  },
+
   async listAppointments(
     user: AuthUser,
     query: ListAppointmentsQuery,
@@ -272,8 +307,7 @@ export const ptService = {
     const branchId = resolveBranchId(user, body.branchId);
     const staffId = resolveStaffId(user, body.staffId);
 
-    const suffix = `${Date.now().toString(36).toUpperCase()}${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
-    const appointmentId = `LHPT_${suffix}`.slice(0, 20);
+    const appointmentId = generateEntityId('LHPT', 20);
 
     await ptRepository.createAppointment({
       appointmentId,
