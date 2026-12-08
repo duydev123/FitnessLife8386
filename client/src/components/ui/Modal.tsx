@@ -34,7 +34,7 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(15, 23, 42, 0.45)',
+        backgroundColor: 'rgba(23, 23, 23, 0.35)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -46,22 +46,30 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
         onClick={(e) => e.stopPropagation()}
         style={{
           width: '100%',
-          maxWidth: '520px',
+          maxWidth: '480px',
           backgroundColor: 'var(--fl-bg-surface)',
+          border: '1px solid var(--fl-border)',
           borderRadius: 'var(--fl-radius-lg)',
-          boxShadow: 'var(--fl-shadow-lg)',
-          padding: '20px',
+          boxShadow: 'var(--fl-shadow-md)',
+          padding: '24px',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
-          <h3 style={{ margin: 0, fontSize: '1.125rem', fontWeight: 600 }}>{title}</h3>
+          <h3 style={{ margin: 0, fontSize: '15px', lineHeight: '22px', fontWeight: 600 }}>{title}</h3>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close modal"
-            style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '4px' }}
+            aria-label="Đóng hộp thoại"
+            style={{
+              background: 'transparent',
+              border: 'none',
+              cursor: 'pointer',
+              color: 'var(--fl-text-muted)',
+              padding: '4px',
+              borderRadius: 'var(--fl-radius-sm)',
+            }}
           >
-            <X size={18} />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
         {children}
@@ -69,4 +77,3 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
     </div>
   );
 }
-
