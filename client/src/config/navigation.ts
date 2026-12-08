@@ -34,9 +34,9 @@ export const ROLE_NAVIGATION: Record<UserRole, readonly NavItem[]> = {
     { label: 'Check-in / Out', path: '/front-desk/checkin', iconName: 'scan-line' },
   ],
   [ROLES.PERSONAL_TRAINER]: [
-    { label: 'PT Overview', path: '/trainer', iconName: 'layout-dashboard' },
-    { label: 'Weekly Schedule', path: '/trainer/schedule', iconName: 'calendar' },
-    { label: 'Sessions & Ratings', path: '/trainer/sessions', iconName: 'dumbbell' },
+    { label: 'Đăng ký ca làm việc', path: '/trainer/schedule', iconName: 'calendar' },
+    { label: 'Lịch dạy cá nhân', path: '/trainer', iconName: 'dumbbell' },
+    { label: 'Đánh giá & thống kê', path: '/trainer/sessions', iconName: 'layout-dashboard' },
   ],
   [ROLES.BRANCH_MANAGER]: [
     { label: 'Tổng quan chi nhánh', path: '/branch-manager', iconName: 'layout-dashboard' },

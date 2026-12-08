@@ -20,15 +20,7 @@ export function DashboardLayout() {
           onToggleSidebar={() => setSidebarCollapsed((prev) => !prev)}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
         />
-        <main
-          style={{
-            flex: 1,
-            padding: '24px 32px',
-            maxWidth: '1360px',
-            width: '100%',
-            margin: '0 auto',
-          }}
-        >
+        <main style={{ padding: '24px', maxWidth: '1440px', width: '100%', margin: '0 auto' }}>
           <Outlet />
         </main>
       </div>

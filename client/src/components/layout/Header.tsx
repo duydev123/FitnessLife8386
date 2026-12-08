@@ -1,8 +1,6 @@
-import { LogOut, MapPin, Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { ROLE_LABELS } from '../../config/roles';
+import { MapPin, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
-import { Badge, Button } from '../ui';
+import { Button } from '../ui';
 import { Breadcrumb } from './Breadcrumb';
 
 interface HeaderProps {
@@ -11,18 +9,8 @@ interface HeaderProps {
   onOpenMobileMenu?: () => void;
 }
 
-export function Header({
-  sidebarCollapsed = false,
-  onToggleSidebar,
-  onOpenMobileMenu,
-}: HeaderProps) {
-  const { user, signOut } = useAuth();
-  const navigate = useNavigate();
-
-  const handleSignOut = () => {
-    signOut();
-    navigate('/login');
-  };
+export function Header({ sidebarCollapsed = false, onToggleSidebar }: HeaderProps) {
+  const { user } = useAuth();
 
   return (
     <header
@@ -40,20 +28,7 @@ export function Header({
         zIndex: 40,
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-        {onOpenMobileMenu && (
-          <Button
-            variant="outline"
-            size="sm"
-            className="fl-mobile-menu-trigger"
-            onClick={onOpenMobileMenu}
-            aria-label="Mở menu điều hướng"
-            style={{ padding: '6px 8px' }}
-          >
-            <Menu size={16} aria-hidden="true" />
-          </Button>
-        )}
-
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
         {onToggleSidebar && (
           <Button
             variant="ghost"
@@ -62,60 +37,51 @@ export function Header({
             onClick={onToggleSidebar}
             aria-label={sidebarCollapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
             aria-expanded={!sidebarCollapsed}
-            style={{ padding: '6px 8px' }}
+            style={{ padding: '6px' }}
           >
-            {sidebarCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+            {sidebarCollapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
           </Button>
         )}
-
         <Breadcrumb />
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
         {user?.branchId && (
           <span
-            className="mono fl-header-secondary"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              padding: '4px 12px',
+              padding: '5px 12px',
               borderRadius: 'var(--fl-radius-full)',
-              backgroundColor: 'var(--fl-bg-subtle)',
               border: '1px solid var(--fl-border)',
-              fontSize: '12px',
+              backgroundColor: 'var(--fl-bg-canvas)',
+              fontSize: '0.8125rem',
               fontWeight: 500,
               color: 'var(--fl-text-primary)',
             }}
           >
-            <MapPin size={13} color="var(--fl-text-secondary)" aria-hidden="true" />
-            <span>{user.branchName ?? user.branchId}</span>
+            <MapPin size={14} color="var(--fl-text-muted)" />
+            {user.branchName ?? user.branchId}
           </span>
         )}
-
-        {user && (
-          <span className="fl-header-secondary">
-            <Badge tone="neutral">{ROLE_LABELS[user.role]}</Badge>
-          </span>
-        )}
-
         {user && (
           <span
-            className="fl-header-secondary"
             style={{
-              fontSize: '13px',
-              fontWeight: 600,
+              display: 'inline-flex',
+              alignItems: 'center',
+              padding: '5px 12px',
+              borderRadius: 'var(--fl-radius-full)',
+              border: '1px solid var(--fl-border)',
+              backgroundColor: 'var(--fl-bg-surface)',
+              fontSize: '0.8125rem',
+              fontWeight: 500,
               color: 'var(--fl-text-primary)',
             }}
           >
             {user.displayName}
           </span>
         )}
-
-        <Button variant="outline" size="sm" onClick={handleSignOut}>
-          <LogOut size={14} aria-hidden="true" />
-          Đăng xuất
-        </Button>
       </div>
     </header>
   );

@@ -33,10 +33,17 @@ invoicesRouter.post(
   validateRequest({ params: cancelInvoiceParamsSchema, body: cancelInvoiceBodySchema }),
   invoicesController.cancel,
 );
+
 invoicesRouter.patch(
-  '/:invoiceId/cancel',
+  '/:invoiceId/pay',
   requireRole(ROLES.FRONT_DESK, ROLES.BRANCH_MANAGER, ROLES.HEADQUARTERS),
   validateRequest({ params: cancelInvoiceParamsSchema, body: cancelInvoiceBodySchema }),
   invoicesController.cancel,
 );
 
+invoicesRouter.patch(
+  '/:invoiceId/cancel',
+  requireRole(ROLES.FRONT_DESK, ROLES.BRANCH_MANAGER, ROLES.HEADQUARTERS),
+  validateRequest({ params: invoiceIdParamsSchema, body: cancelInvoiceBodySchema }),
+  asyncHandler(invoicesController.cancelInvoice),
+);

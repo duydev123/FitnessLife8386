@@ -2,21 +2,21 @@ import { ChevronRight } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
 const SEGMENT_LABELS: Record<string, string> = {
-  member: 'Hội viên',
-  'front-desk': 'Lễ tân',
-  trainer: 'Huấn luyện viên PT',
+  member: 'Member',
+  'front-desk': 'Front Desk',
+  trainer: 'Huấn luyện viên',
   'branch-manager': 'Quản lý chi nhánh',
-  hq: 'Trụ sở chính (HQ)',
-  kiosk: 'Kiosk tự động',
-  plans: 'Gói dịch vụ',
-  'pt-booking': 'Đặt lịch PT',
-  history: 'Lịch sử & đánh giá',
-  members: 'Quản lý hội viên',
-  pos: 'Quầy thanh toán',
-  checkin: 'Check-in / Check-out',
-  schedule: 'Lịch dạy cá nhân',
+  hq: 'Headquarters',
+  kiosk: 'Kiosk',
+  plans: 'Membership Plans',
+  'pt-booking': 'PT Booking',
+  history: 'History',
+  members: 'Members',
+  pos: 'POS Checkout',
+  checkin: 'Check-in / Out',
+  schedule: 'Đăng ký ca làm việc',
   sessions: 'Đánh giá & thống kê',
-  staff: 'Nhân sự chi nhánh',
+  staff: 'Vận hành & hội viên',
   inventory: 'Kho hàng & chuyển kho',
   invoices: 'Quản lý hóa đơn',
   'member-care': 'Vận hành & hội viên',
@@ -40,7 +40,6 @@ export function Breadcrumb() {
         fontSize: '13px',
         lineHeight: '18px',
         color: 'var(--fl-text-muted)',
-        minWidth: 0,
       }}
     >
       {segments.map((segment, index) => {
