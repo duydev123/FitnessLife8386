@@ -6,9 +6,10 @@ export interface ChartDatum {
 interface ChartProps {
   data: readonly ChartDatum[];
   unit?: string;
+  formatValue?: (value: number) => string;
 }
 
-export function Chart({ data, unit = '' }: ChartProps) {
+export function Chart({ data, unit = '', formatValue }: ChartProps) {
   if (data.length === 0) {
     return (
       <div style={{ padding: '24px', textAlign: 'center', fontSize: '13px', color: 'var(--fl-text-muted)' }}>
@@ -38,8 +39,7 @@ export function Chart({ data, unit = '' }: ChartProps) {
             }}
           >
             <span className="tabular-nums" style={{ fontSize: '12px', color: 'var(--fl-text-muted)' }}>
-              {item.value.toLocaleString('vi-VN')}
-              {unit}
+              {formatValue ? formatValue(item.value) : `${item.value.toLocaleString('vi-VN')}${unit}`}
             </span>
             <div
               style={{

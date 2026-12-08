@@ -78,6 +78,129 @@ describe('Backend Foundation Tests', () => {
     }
   });
 
+  it('keeps the original branch routes available behind authentication', async () => {
+    const legacyBaseUrl = baseUrl.replace('/api/v1', '/api/branch');
+    const requests: Array<[string, RequestInit?]> = [
+      ['/dashboard/overview'],
+      ['/invoices'],
+      ['/invoices/INV001'],
+      ['/invoices/INV001/cancel', { method: 'POST' }],
+      ['/inventory/stock'],
+      ['/inventory/branches'],
+      ['/inventory/transfers'],
+      ['/inventory/transfers', { method: 'POST' }],
+      ['/inventory/transfers/TRF001/review', { method: 'POST' }],
+      ['/member-care/services/toggle', { method: 'PATCH' }],
+      ['/member-care/services'],
+      ['/member-care/lists'],
+      ['/member-care/pt-performance'],
+    ];
+
+    for (const [path, init] of requests) {
+      const res = await fetch(`${legacyBaseUrl}${path}`, init);
+      assert.equal(res.status, 401, `${init?.method ?? 'GET'} ${path} should require authentication`);
+      const json = (await res.json()) as { success: boolean; error: { code: string } };
+      assert.equal(json.success, false);
+      assert.equal(json.error.code, 'UNAUTHORIZED');
+    }
+  });
+
+  it('blocks unauthorized roles from branch dashboard routes before database access', async () => {
+    const token = authService.issueToken({
+      userId: 'HV001',
+      role: ROLES.MEMBER,
+      branchId: 'CN01',
+    });
+    const res = await fetch(`${baseUrl}/dashboard/overview`, {
+      headers: { authorization: `Bearer ${token}` },
+    });
+    assert.equal(res.status, 403);
+    const json = (await res.json()) as { success: boolean; error: { code: string } };
+    assert.equal(json.success, false);
+    assert.equal(json.error.code, 'FORBIDDEN');
+  });
+
+  it('rejects cross-branch requests and invalid dashboard dates before database access', async () => {
+    const token = authService.issueToken({
+      userId: 'NV001',
+      role: ROLES.BRANCH_MANAGER,
+      branchId: 'CN01',
+    });
+    const headers = { authorization: `Bearer ${token}` };
+
+    const crossBranchRes = await fetch(`${baseUrl}/dashboard/overview?branchId=CN02`, { headers });
+    assert.equal(crossBranchRes.status, 403);
+    const crossBranchJson = (await crossBranchRes.json()) as {
+      success: boolean;
+      error: { code: string };
+    };
+    assert.equal(crossBranchJson.error.code, 'BRANCH_ACCESS_DENIED');
+
+    const invalidDateRes = await fetch(`${baseUrl}/dashboard/overview?date=not-a-date`, { headers });
+    assert.equal(invalidDateRes.status, 400);
+    const invalidDateJson = (await invalidDateRes.json()) as {
+      success: boolean;
+      error: { code: string };
+    };
+    assert.equal(invalidDateJson.error.code, 'VALIDATION_ERROR');
+
+    const invalidRangeRes = await fetch(
+      `${baseUrl}/dashboard/overview?revenueFrom=2026-12-09&revenueTo=2026-12-08`,
+      { headers },
+    );
+    assert.equal(invalidRangeRes.status, 400);
+    const invalidRangeJson = (await invalidRangeRes.json()) as {
+      success: boolean;
+      error: { code: string };
+    };
+    assert.equal(invalidRangeJson.error.code, 'VALIDATION_ERROR');
+  });
+
+  it('validates invoice filters and multi-item transfer input before database access', async () => {
+    const token = authService.issueToken({
+      userId: 'NV001',
+      role: ROLES.BRANCH_MANAGER,
+      branchId: 'CN01',
+    });
+    const headers = {
+      authorization: `Bearer ${token}`,
+      'content-type': 'application/json',
+    };
+
+    const invoiceRes = await fetch(`${baseUrl}/invoices?status=unknown`, { headers });
+    assert.equal(invoiceRes.status, 400);
+    const invoiceJson = (await invoiceRes.json()) as { error: { code: string } };
+    assert.equal(invoiceJson.error.code, 'VALIDATION_ERROR');
+
+    const transferRes = await fetch(`${baseUrl}/inventory/transfers`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        fromBranchId: 'CN01',
+        toBranchId: 'CN02',
+        items: [{ productId: 'SP001', quantity: 0 }],
+      }),
+    });
+    assert.equal(transferRes.status, 400);
+    const transferJson = (await transferRes.json()) as { error: { code: string } };
+    assert.equal(transferJson.error.code, 'VALIDATION_ERROR');
+
+    const crossBranchTransferRes = await fetch(`${baseUrl}/inventory/transfers`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        fromBranchId: 'CN02',
+        toBranchId: 'CN03',
+        items: [{ productId: 'SP001', quantity: 1 }],
+      }),
+    });
+    assert.equal(crossBranchTransferRes.status, 403);
+    const crossBranchTransferJson = (await crossBranchTransferRes.json()) as {
+      error: { code: string };
+    };
+    assert.equal(crossBranchTransferJson.error.code, 'BRANCH_ACCESS_DENIED');
+  });
+
   it('returns 404 JSON envelope for unknown routes', async () => {
     const res = await fetch(`${baseUrl}/does-not-exist`);
     assert.equal(res.status, 404);

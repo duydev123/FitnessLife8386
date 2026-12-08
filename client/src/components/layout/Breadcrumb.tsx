@@ -19,6 +19,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   staff: 'Nhân sự chi nhánh',
   inventory: 'Kho hàng & chuyển kho',
   invoices: 'Quản lý hóa đơn',
+  'member-care': 'Vận hành & hội viên',
   catalog: 'Quản lý danh mục',
   operations: 'Nhân sự & điều chuyển',
 };
@@ -45,7 +46,10 @@ export function Breadcrumb() {
       {segments.map((segment, index) => {
         const to = `/${segments.slice(0, index + 1).join('/')}`;
         const isLast = index === segments.length - 1;
-        const label = SEGMENT_LABELS[segment] ?? segment;
+        const label =
+          segment === 'branch-manager' && segments.length === 1
+            ? 'Tổng quan chi nhánh'
+            : (SEGMENT_LABELS[segment] ?? segment);
 
         return (
           <span key={to} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>

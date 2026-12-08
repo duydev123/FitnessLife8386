@@ -4,10 +4,12 @@ import {
   CreditCard,
   Dumbbell,
   FileText,
+  HeartPulse,
   History,
   LayoutDashboard,
   LogOut,
   Package,
+  Receipt,
   ScanLine,
   ShieldCheck,
   ShoppingBag,
@@ -42,6 +44,10 @@ function renderIcon(name: NavItem['iconName']) {
       return <Package {...props} />;
     case 'file-text':
       return <FileText {...props} />;
+    case 'receipt':
+      return <Receipt {...props} />;
+    case 'heart-pulse':
+      return <HeartPulse {...props} />;
     case 'building-2':
       return <Building2 {...props} />;
     case 'shield-check':
@@ -84,7 +90,6 @@ function SidebarContent({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%' }}>
       <div>
-        {/* Brand Logo (Stitch: 36x36 primary #242424 square + Dumbbell + FitnessLife) */}
         <div
           style={{
             height: 'var(--fl-header-height)',
@@ -130,7 +135,6 @@ function SidebarContent({
           {mobileHeaderAction}
         </div>
 
-        {/* Navigation Links */}
         <nav
           aria-label="Primary navigation"
           style={{
@@ -161,7 +165,6 @@ function SidebarContent({
         </nav>
       </div>
 
-      {/* Bottom Account Section */}
       {user && (
         <div
           style={{
@@ -248,6 +251,7 @@ export function Sidebar({ collapsed = false, mobileOpen = false, onCloseMobile }
   return (
     <>
       <aside
+        aria-label="Primary navigation"
         className="fl-sidebar-desktop"
         style={{
           width: collapsed ? 'var(--fl-sidebar-collapsed-width)' : 'var(--fl-sidebar-width)',
