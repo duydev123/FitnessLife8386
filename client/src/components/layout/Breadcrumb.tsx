@@ -4,8 +4,8 @@ import { Link, useLocation } from 'react-router-dom';
 const SEGMENT_LABELS: Record<string, string> = {
   member: 'Member',
   'front-desk': 'Front Desk',
-  trainer: 'Personal Trainer',
-  'branch-manager': 'Branch Manager',
+  trainer: 'Huấn luyện viên',
+  'branch-manager': 'Quản lý chi nhánh',
   hq: 'Headquarters',
   kiosk: 'Kiosk',
   plans: 'Membership Plans',
@@ -14,11 +14,11 @@ const SEGMENT_LABELS: Record<string, string> = {
   members: 'Members',
   pos: 'POS Checkout',
   checkin: 'Check-in / Out',
-  schedule: 'Weekly Schedule',
-  sessions: 'Sessions',
-  staff: 'Staff & History',
-  inventory: 'Inventory & Transfers',
-  invoices: 'Invoices',
+  schedule: 'Đăng ký ca làm việc',
+  sessions: 'Đánh giá & thống kê',
+  staff: 'Vận hành & hội viên',
+  inventory: 'Kho hàng & chuyển kho',
+  invoices: 'Quản lý hóa đơn',
   catalog: 'Branches & Catalog',
   operations: 'Operations Audit',
 };
@@ -38,7 +38,6 @@ export function Breadcrumb() {
         gap: '6px',
         fontSize: '0.8125rem',
         color: 'var(--fl-text-muted)',
-        marginBottom: '16px',
       }}
     >
       {segments.map((segment, index) => {

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import { Breadcrumb } from './Breadcrumb';
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
 
@@ -16,7 +15,6 @@ export function DashboardLayout() {
           onToggleSidebar={() => setSidebarCollapsed((prev) => !prev)}
         />
         <main style={{ padding: '24px', maxWidth: '1440px', width: '100%', margin: '0 auto' }}>
-          <Breadcrumb />
           <Outlet />
         </main>
       </div>

@@ -1,8 +1,7 @@
-import { LogOut, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { ROLE_LABELS } from '../../config/roles';
+import { MapPin, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
-import { Badge, Button } from '../ui';
+import { Button } from '../ui';
+import { Breadcrumb } from './Breadcrumb';
 
 interface HeaderProps {
   sidebarCollapsed?: boolean;
@@ -10,13 +9,7 @@ interface HeaderProps {
 }
 
 export function Header({ sidebarCollapsed = false, onToggleSidebar }: HeaderProps) {
-  const { user, signOut } = useAuth();
-  const navigate = useNavigate();
-
-  const handleSignOut = () => {
-    signOut();
-    navigate('/login');
-  };
+  const { user } = useAuth();
 
   return (
     <header
@@ -28,12 +21,13 @@ export function Header({ sidebarCollapsed = false, onToggleSidebar }: HeaderProp
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
+        gap: '12px',
         position: 'sticky',
         top: 0,
         zIndex: 40,
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
         {onToggleSidebar && (
           <Button
             variant="ghost"
@@ -41,28 +35,51 @@ export function Header({ sidebarCollapsed = false, onToggleSidebar }: HeaderProp
             onClick={onToggleSidebar}
             aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-expanded={!sidebarCollapsed}
+            style={{ padding: '6px' }}
           >
-            {sidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+            {sidebarCollapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
           </Button>
         )}
-        {user && <Badge tone="primary">{ROLE_LABELS[user.role]}</Badge>}
-        {user?.branchId && (
-          <span className="mono" style={{ fontSize: '0.8125rem', color: 'var(--fl-text-secondary)' }}>
-            Branch: {user.branchName ?? user.branchId}
-          </span>
-        )}
+        <Breadcrumb />
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+        {user?.branchId && (
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '5px 12px',
+              borderRadius: 'var(--fl-radius-full)',
+              border: '1px solid var(--fl-border)',
+              backgroundColor: 'var(--fl-bg-canvas)',
+              fontSize: '0.8125rem',
+              fontWeight: 500,
+              color: 'var(--fl-text-primary)',
+            }}
+          >
+            <MapPin size={14} color="var(--fl-text-muted)" />
+            {user.branchName ?? user.branchId}
+          </span>
+        )}
         {user && (
-          <span style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--fl-text-primary)' }}>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              padding: '5px 12px',
+              borderRadius: 'var(--fl-radius-full)',
+              border: '1px solid var(--fl-border)',
+              backgroundColor: 'var(--fl-bg-surface)',
+              fontSize: '0.8125rem',
+              fontWeight: 500,
+              color: 'var(--fl-text-primary)',
+            }}
+          >
             {user.displayName}
           </span>
         )}
-        <Button variant="outline" size="sm" onClick={handleSignOut}>
-          <LogOut size={15} />
-          Sign out
-        </Button>
       </div>
     </header>
   );

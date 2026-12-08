@@ -3,6 +3,13 @@ import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { KioskLayout } from '../components/layout/KioskLayout';
 import { ROLE_HOME_ROUTES } from '../config/roles';
 import { useAuth } from '../hooks/useAuth';
+import { BranchInventoryPage } from '../features/branch-inventory/BranchInventoryPage';
+import { BranchInvoicesPage } from '../features/branch-invoices/BranchInvoicesPage';
+import { BranchOperationsPage } from '../features/branch-operations/BranchOperationsPage';
+import { BranchOverviewPage } from '../features/branch-overview/BranchOverviewPage';
+import { TrainerAppointmentsPage } from '../features/trainer/appointments/TrainerAppointmentsPage';
+import { TrainerRatingsPage } from '../features/trainer/ratings/TrainerRatingsPage';
+import { TrainerSchedulePage } from '../features/trainer/schedule/TrainerSchedulePage';
 import { LoginPage } from '../pages/auth/LoginPage';
 import { NotFoundPage, UnauthorizedPage } from '../pages/errors/ErrorPages';
 import { ScaffoldPage } from '../pages/shared/ScaffoldPage';
@@ -131,89 +138,19 @@ export function AppRouter() {
       {/* Personal Trainer */}
       <Route element={<RequireRole allowed={[ROLES.PERSONAL_TRAINER]} />}>
         <Route element={<DashboardLayout />}>
-          <Route
-            path="/trainer"
-            element={
-              <ScaffoldPage
-                title="PT Dashboard"
-                roleLabel="Personal Trainer"
-                tables={['LICH_HEN_PT', 'NHAN_VIEN']}
-                description="Today's assigned 1-1 training sessions."
-              />
-            }
-          />
-          <Route
-            path="/trainer/schedule"
-            element={
-              <ScaffoldPage
-                title="Weekly Working Schedule"
-                roleLabel="Personal Trainer"
-                tables={['LICH_LAM_VIEC_PT']}
-                description="Configure weekly availability shifts (ThuTrongTuan 2-8)."
-              />
-            }
-          />
-          <Route
-            path="/trainer/sessions"
-            element={
-              <ScaffoldPage
-                title="Sessions & Member Ratings"
-                roleLabel="Personal Trainer"
-                tables={['LICH_HEN_PT']}
-                description="Completed sessions and 1-5 star member feedback."
-              />
-            }
-          />
+          <Route path="/trainer" element={<TrainerAppointmentsPage />} />
+          <Route path="/trainer/schedule" element={<TrainerSchedulePage />} />
+          <Route path="/trainer/sessions" element={<TrainerRatingsPage />} />
         </Route>
       </Route>
 
       {/* Branch Manager */}
       <Route element={<RequireRole allowed={[ROLES.BRANCH_MANAGER]} />}>
         <Route element={<DashboardLayout />}>
-          <Route
-            path="/branch-manager"
-            element={
-              <ScaffoldPage
-                title="Branch KPIs & Revenue"
-                roleLabel="Branch Manager"
-                tables={['HOA_DON', 'CHECK_IN', 'mv_doanh_thu_thang_chinhanh']}
-                description="Branch monthly revenue, check-in traffic, and occupancy."
-              />
-            }
-          />
-          <Route
-            path="/branch-manager/staff"
-            element={
-              <ScaffoldPage
-                title="Branch Staff & Work History"
-                roleLabel="Branch Manager"
-                tables={['NHAN_VIEN', 'LICH_SU_CONG_TAC']}
-                description="Manage branch trainers, receptionists, and assignment history."
-              />
-            }
-          />
-          <Route
-            path="/branch-manager/inventory"
-            element={
-              <ScaffoldPage
-                title="Branch Inventory & Transfers"
-                roleLabel="Branch Manager"
-                tables={['TON_KHO', 'PHIEU_CHUYEN_KHO', 'CHI_TIET_PHIEU_CHUYEN_KHO']}
-                description="Monitor branch stock levels and inter-branch transfer slips."
-              />
-            }
-          />
-          <Route
-            path="/branch-manager/invoices"
-            element={
-              <ScaffoldPage
-                title="Branch Invoices"
-                roleLabel="Branch Manager"
-                tables={['HOA_DON']}
-                description="Audit branch invoices and handle cancellations with reason."
-              />
-            }
-          />
+          <Route path="/branch-manager" element={<BranchOverviewPage />} />
+          <Route path="/branch-manager/staff" element={<BranchOperationsPage />} />
+          <Route path="/branch-manager/inventory" element={<BranchInventoryPage />} />
+          <Route path="/branch-manager/invoices" element={<BranchInvoicesPage />} />
         </Route>
       </Route>
 

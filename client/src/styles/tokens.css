@@ -1,38 +1,39 @@
 :root {
-  --fl-primary: #0f766e;
-  --fl-primary-hover: #0d9488;
-  --fl-primary-active: #115e59;
-  --fl-primary-soft: #ccfbf1;
+  /* Monochrome Minimalist Palette (matching FitnessLife UI) */
+  --fl-primary: #18181b;
+  --fl-primary-hover: #27272a;
+  --fl-primary-active: #09090b;
+  --fl-primary-soft: #f4f4f5;
 
-  --fl-secondary: #f97316;
-  --fl-secondary-hover: #ea580c;
-  --fl-secondary-soft: #ffedd5;
+  --fl-secondary: #52525b;
+  --fl-secondary-hover: #3f3f46;
+  --fl-secondary-soft: #f4f4f5;
 
-  --fl-bg-canvas: #f8fafc;
+  --fl-bg-canvas: #fafafa;
   --fl-bg-surface: #ffffff;
-  --fl-bg-subtle: #f1f5f9;
-  --fl-bg-dark: #0f172a;
+  --fl-bg-subtle: #f4f4f5;
+  --fl-bg-dark: #18181b;
 
-  --fl-border: #e2e8f0;
-  --fl-border-strong: #cbd5e1;
+  --fl-border: #e4e4e7;
+  --fl-border-strong: #d4d4d8;
 
-  --fl-text-primary: #0f172a;
-  --fl-text-secondary: #475569;
-  --fl-text-muted: #64748b;
+  --fl-text-primary: #18181b;
+  --fl-text-secondary: #52525b;
+  --fl-text-muted: #71717a;
   --fl-text-inverse: #ffffff;
 
-  --fl-success: #16a34a;
+  --fl-success: #15803d;
   --fl-success-soft: #dcfce7;
-  --fl-warning: #d97706;
+  --fl-warning: #b45309;
   --fl-warning-soft: #fef3c7;
-  --fl-danger: #dc2626;
+  --fl-danger: #b91c1c;
   --fl-danger-soft: #fee2e2;
-  --fl-info: #0284c7;
+  --fl-info: #0369a1;
   --fl-info-soft: #e0f2fe;
 
-  --fl-sidebar-width: 260px;
-  --fl-sidebar-collapsed-width: 76px;
-  --fl-header-height: 64px;
+  --fl-sidebar-width: 248px;
+  --fl-sidebar-collapsed-width: 72px;
+  --fl-header-height: 60px;
 
   --fl-radius-sm: 6px;
   --fl-radius-md: 8px;
@@ -40,11 +41,10 @@
   --fl-radius-xl: 16px;
   --fl-radius-full: 9999px;
 
-  --fl-shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
-  --fl-shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
-  --fl-shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.1), 0 4px 6px -4px rgba(15, 23, 42, 0.05);
+  --fl-shadow-sm: 0 1px 2px 0 rgba(24, 24, 27, 0.04);
+  --fl-shadow-md: 0 4px 6px -1px rgba(24, 24, 27, 0.07), 0 2px 4px -2px rgba(24, 24, 27, 0.04);
+  --fl-shadow-lg: 0 10px 15px -3px rgba(24, 24, 27, 0.09), 0 4px 6px -4px rgba(24, 24, 27, 0.05);
 
   --fl-font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --fl-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
-
