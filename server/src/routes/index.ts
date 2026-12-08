@@ -3,8 +3,10 @@ import { checkDatabaseHealth } from '../config/database.js';
 import { authRouter } from '../modules/auth/auth.routes.js';
 import { branchesRouter } from '../modules/branches/branches.routes.js';
 import { checkinRouter } from '../modules/checkin/checkin.routes.js';
+import { dashboardRouter } from '../modules/dashboard/dashboard.routes.js';
 import { inventoryRouter } from '../modules/inventory/inventory.routes.js';
 import { invoicesRouter } from '../modules/invoices/invoices.routes.js';
+import { memberCareRouter } from '../modules/member-care/member-care.routes.js';
 import { membersRouter } from '../modules/members/members.routes.js';
 import { membershipsRouter } from '../modules/memberships/memberships.routes.js';
 import { ptRouter } from '../modules/pt/pt.routes.js';
@@ -57,6 +59,7 @@ apiRouter.get(
 );
 
 apiRouter.use('/auth', authRouter);
+apiRouter.use('/dashboard', dashboardRouter);
 apiRouter.use('/branches', branchesRouter);
 apiRouter.use('/members', membersRouter);
 apiRouter.use('/memberships', membershipsRouter);
@@ -64,4 +67,5 @@ apiRouter.use('/invoices', invoicesRouter);
 apiRouter.use('/checkin', checkinRouter);
 apiRouter.use('/pt', ptRouter);
 apiRouter.use('/inventory', inventoryRouter);
+apiRouter.use('/member-care', memberCareRouter);
 apiRouter.use('/reports', reportsRouter);

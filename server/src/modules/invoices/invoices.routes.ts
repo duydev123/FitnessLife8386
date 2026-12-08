@@ -4,45 +4,41 @@ import { requireBranchScope } from '../../middleware/branchScope.middleware.js';
 import { requireRole } from '../../middleware/rbac.middleware.js';
 import { validateRequest } from '../../middleware/validate.middleware.js';
 import { ROLES } from '../../types/roles.js';
-import { asyncHandler } from '../../utils/asyncHandler.js';
-import { notImplementedHandler } from '../../utils/notImplemented.js';
 import { invoicesController } from './invoices.controller.js';
 import {
   cancelInvoiceBodySchema,
-  invoiceIdParamsSchema,
-  listInvoicesQuerySchema,
-  payInvoiceBodySchema,
+  cancelInvoiceParamsSchema,
+  invoiceParamsSchema,
+  invoiceListQuerySchema,
 } from './invoices.schema.js';
 
 export const invoicesRouter = Router();
 
 invoicesRouter.use(requireAuth, requireBranchScope('branchId'));
-
 invoicesRouter.get(
   '/',
   requireRole(ROLES.FRONT_DESK, ROLES.BRANCH_MANAGER, ROLES.HEADQUARTERS),
-  validateRequest({ query: listInvoicesQuerySchema }),
-  asyncHandler(invoicesController.listInvoices),
+  validateRequest({ query: invoiceListQuerySchema }),
+  invoicesController.index,
 );
-
 invoicesRouter.get(
-  '/:invoiceId',
+  '/:id',
   requireRole(ROLES.FRONT_DESK, ROLES.BRANCH_MANAGER, ROLES.HEADQUARTERS),
-  validateRequest({ params: invoiceIdParamsSchema }),
-  asyncHandler(invoicesController.getInvoiceDetail),
+  validateRequest({ params: invoiceParamsSchema }),
+  invoicesController.show,
 );
-
 invoicesRouter.post(
-  '/',
-  requireRole(ROLES.MEMBER, ROLES.FRONT_DESK, ROLES.BRANCH_MANAGER),
-  notImplementedHandler('invoices'),
+  '/:id/cancel',
+  requireRole(ROLES.FRONT_DESK, ROLES.BRANCH_MANAGER, ROLES.HEADQUARTERS),
+  validateRequest({ params: cancelInvoiceParamsSchema, body: cancelInvoiceBodySchema }),
+  invoicesController.cancel,
 );
 
 invoicesRouter.patch(
   '/:invoiceId/pay',
   requireRole(ROLES.FRONT_DESK, ROLES.BRANCH_MANAGER, ROLES.HEADQUARTERS),
-  validateRequest({ params: invoiceIdParamsSchema, body: payInvoiceBodySchema }),
-  asyncHandler(invoicesController.payInvoice),
+  validateRequest({ params: cancelInvoiceParamsSchema, body: cancelInvoiceBodySchema }),
+  invoicesController.cancel,
 );
 
 invoicesRouter.patch(

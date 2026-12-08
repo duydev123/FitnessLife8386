@@ -1,122 +1,169 @@
-import type { AuthUser } from '../../types/auth.types.js';
-import { ROLES } from '../../types/roles.js';
+import { dbPool, withTransaction } from '../../config/database.js';
 import { AppError } from '../../utils/appError.js';
-import { invoicesRepository } from './invoices.repository.js';
-import type {
-  CancelInvoiceBody,
-  ListInvoicesQuery,
-  PayInvoiceBody,
-} from './invoices.schema.js';
-import type { InvoiceDetailDto, InvoiceListResponseDto } from './invoices.types.js';
 
-function pad2(n: number): string {
-  return String(n).padStart(2, '0');
-}
-
-function getDefaultDateRange(): { from: string; to: string } {
-  const now = new Date();
-  const yyyy = now.getFullYear();
-  const mm = pad2(now.getMonth() + 1);
-  const dd = pad2(now.getDate());
-  return {
-    from: `${yyyy}-${mm}-01`,
-    to: `${yyyy}-${mm}-${dd}`,
-  };
-}
-
-function resolveBranchId(user: AuthUser, queryBranchId?: string): string {
-  if (user.role === ROLES.HEADQUARTERS) {
-    if (!queryBranchId) {
-      throw new AppError(400, 'BRANCH_ID_REQUIRED', 'branchId query parameter is required');
-    }
-    return queryBranchId;
-  }
-  if (!user.branchId) {
-    throw new AppError(403, 'BRANCH_CONTEXT_MISSING', 'Branch assignment is required');
-  }
-  return user.branchId;
+export interface InvoiceListFilters {
+  status?: string | undefined;
+  search?: string | undefined;
+  channel?: string | undefined;
+  paymentMethod?: string | undefined;
+  dateFrom?: string | undefined;
+  dateTo?: string | undefined;
 }
 
 export const invoicesService = {
-  async listInvoices(user: AuthUser, query: ListInvoicesQuery): Promise<InvoiceListResponseDto> {
-    const branchId = resolveBranchId(user, query.branchId);
-    const branchName = await invoicesRepository.getBranchName(branchId);
-    if (!branchName) {
-      throw new AppError(404, 'BRANCH_NOT_FOUND', `Branch ${branchId} not found`);
+  async listBranchInvoices(branchId: string, filters: InvoiceListFilters = {}) {
+    if (!branchId) {
+      throw new AppError(400, 'BRANCH_REQUIRED', 'Thiếu branchId');
     }
 
-    const defaults = getDefaultDateRange();
-    const fromDate = query.from ?? defaults.from;
-    const toDate = query.to ?? defaults.to;
-    if (fromDate > toDate) {
-      throw new AppError(400, 'INVALID_DATE_RANGE', 'Ngày bắt đầu không được lớn hơn ngày kết thúc');
+    const params: unknown[] = [branchId];
+    let sql = `SELECT hd.MaHoaDon AS "invoiceId", hd.MaChiNhanh AS "branchId",
+                      hd.MaHoiVien AS "memberId", hv.HoTen AS "memberName", hv.SDT AS "memberPhone",
+                      hd.MaNhanVien AS "staffId", nv.HoTen AS "staffName",
+                      hd.KenhLap AS channel, hd.HinhThucThanhToan AS "paymentMethod",
+                      hd.TongTien AS subtotal, hd.GiamGia AS discount, hd.ThanhTien AS total,
+                      hd.TrangThai AS status, hd.NgayLap AS "createdAt",
+                      hd.NgayHuy AS "cancelledAt", hd.LyDoHuy AS "cancellationReason"
+               FROM HOA_DON hd
+               JOIN HOI_VIEN hv ON hv.MaHoiVien = hd.MaHoiVien
+               LEFT JOIN NHAN_VIEN nv ON nv.MaNhanVien = hd.MaNhanVien
+               WHERE hd.MaChiNhanh = $1`;
+
+    if (filters.status) {
+      params.push(filters.status);
+      sql += ` AND hd.TrangThai = $${params.length}`;
     }
+    if (filters.search) {
+      params.push(`%${filters.search}%`);
+      sql += ` AND (hd.MaHoaDon ILIKE $${params.length}
+                    OR hd.MaHoiVien ILIKE $${params.length}
+                    OR hv.HoTen ILIKE $${params.length}
+                    OR hv.SDT ILIKE $${params.length})`;
+    }
+    if (filters.channel) {
+      params.push(filters.channel);
+      sql += ` AND hd.KenhLap = $${params.length}`;
+    }
+    if (filters.paymentMethod) {
+      params.push(filters.paymentMethod);
+      sql += ` AND hd.HinhThucThanhToan = $${params.length}`;
+    }
+    if (filters.dateFrom) {
+      params.push(filters.dateFrom);
+      sql += ` AND hd.NgayLap >= $${params.length}::date`;
+    }
+    if (filters.dateTo) {
+      params.push(filters.dateTo);
+      sql += ` AND hd.NgayLap < ($${params.length}::date + INTERVAL '1 day')`;
+    }
+    sql += ' ORDER BY hd.NgayLap DESC';
 
-    const [kpis, list] = await Promise.all([
-      invoicesRepository.getKpis(branchId, fromDate, toDate),
-      invoicesRepository.listInvoices({
-        branchId,
-        fromDate,
-        toDate,
-        search: query.search,
-        status: query.status,
-        channel: query.channel,
-        paymentMethod: query.paymentMethod,
-        page: query.page,
-        pageSize: query.pageSize,
-      }),
-    ]);
-
-    return {
-      branchId,
-      branchName,
-      from: fromDate,
-      to: toDate,
-      kpis,
-      items: list.items,
-      total: list.total,
-      page: query.page,
-      pageSize: query.pageSize,
-      totalPages: Math.max(1, Math.ceil(list.total / query.pageSize)),
-    };
+    const { rows } = await dbPool.query(sql, params);
+    return rows;
   },
 
-  async getInvoiceDetail(user: AuthUser, invoiceId: string): Promise<InvoiceDetailDto> {
-    const detail = await invoicesRepository.findInvoiceDetail(invoiceId);
-    if (!detail) {
-      throw new AppError(404, 'INVOICE_NOT_FOUND', `Không tìm thấy hóa đơn ${invoiceId}`);
+  async getBranchInvoice(invoiceId: string, branchId: string) {
+    if (!branchId) {
+      throw new AppError(400, 'BRANCH_REQUIRED', 'Thiếu branchId');
     }
-    if (user.role !== ROLES.HEADQUARTERS && user.branchId && detail.branchId !== user.branchId) {
-      throw new AppError(403, 'BRANCH_ACCESS_DENIED', 'Bạn không có quyền xem hóa đơn chi nhánh khác');
+
+    const { rows } = await dbPool.query(
+      `SELECT hd.MaHoaDon AS "invoiceId", hd.MaChiNhanh AS "branchId",
+              cn.TenChiNhanh AS "branchName", hd.MaHoiVien AS "memberId",
+              hv.HoTen AS "memberName", hv.SDT AS "memberPhone", hv.Email AS "memberEmail",
+              hd.MaNhanVien AS "staffId", nv.HoTen AS "staffName",
+              hd.KenhLap AS channel, hd.HinhThucThanhToan AS "paymentMethod",
+              hd.TongTien AS subtotal, hd.GiamGia AS discount, hd.ThanhTien AS total,
+              hd.TrangThai AS status, hd.NgayLap AS "createdAt",
+              hd.NgayHuy AS "cancelledAt", hd.LyDoHuy AS "cancellationReason"
+       FROM HOA_DON hd
+       JOIN CHI_NHANH cn ON cn.MaChiNhanh = hd.MaChiNhanh
+       JOIN HOI_VIEN hv ON hv.MaHoiVien = hd.MaHoiVien
+       LEFT JOIN NHAN_VIEN nv ON nv.MaNhanVien = hd.MaNhanVien
+       WHERE hd.MaHoaDon = $1 AND hd.MaChiNhanh = $2`,
+      [invoiceId, branchId],
+    );
+    if (!rows[0]) {
+      throw new AppError(404, 'INVOICE_NOT_FOUND', 'Không tìm thấy hóa đơn tại chi nhánh này');
     }
-    return detail;
+
+    const { rows: items } = await dbPool.query(
+      `SELECT 'product' AS type, sp.MaSanPham AS "itemId", sp.TenSanPham AS name,
+              csp.SoLuong AS quantity, csp.DonGia AS "unitPrice", csp.ThanhTien AS total
+       FROM CHI_TIET_SAN_PHAM csp
+       JOIN SAN_PHAM sp ON sp.MaSanPham = csp.MaSanPham
+       WHERE csp.MaHoaDon = $1
+       UNION ALL
+       SELECT 'service' AS type, gdv.MaGoi AS "itemId", gdv.TenGoi AS name,
+              cds.SoLuong AS quantity, cds.DonGia AS "unitPrice", cds.ThanhTien AS total
+       FROM CHI_TIET_DICH_VU cds
+       JOIN GOI_DICH_VU gdv ON gdv.MaGoi = cds.MaGoi
+       WHERE cds.MaHoaDon = $1`,
+      [invoiceId],
+    );
+    return { ...rows[0], items };
   },
 
-  async payInvoice(
-    user: AuthUser,
-    invoiceId: string,
-    body: PayInvoiceBody,
-  ): Promise<InvoiceDetailDto> {
-    await this.getInvoiceDetail(user, invoiceId);
-    await invoicesRepository.payInvoice(invoiceId, body.paymentMethod);
-    const updated = await invoicesRepository.findInvoiceDetail(invoiceId);
-    if (!updated) {
-      throw new AppError(404, 'INVOICE_NOT_FOUND', `Không tìm thấy hóa đơn ${invoiceId}`);
+  async cancelInvoice(invoiceId: string, branchId: string, reason: string) {
+    if (!reason.trim()) {
+      throw new AppError(400, 'REASON_REQUIRED', 'Vui lòng nhập lý do hủy hóa đơn');
     }
-    return updated;
-  },
 
-  async cancelInvoice(
-    user: AuthUser,
-    invoiceId: string,
-    body: CancelInvoiceBody,
-  ): Promise<InvoiceDetailDto> {
-    await this.getInvoiceDetail(user, invoiceId);
-    await invoicesRepository.cancelInvoice(invoiceId, body.reason, body.restockProducts);
-    const updated = await invoicesRepository.findInvoiceDetail(invoiceId);
-    if (!updated) {
-      throw new AppError(404, 'INVOICE_NOT_FOUND', `Không tìm thấy hóa đơn ${invoiceId}`);
-    }
-    return updated;
+    return withTransaction(async (client) => {
+      const { rows } = await client.query(
+        `SELECT * FROM HOA_DON
+         WHERE MaHoaDon = $1 AND MaChiNhanh = $2
+         FOR UPDATE`,
+        [invoiceId, branchId],
+      );
+      const invoice = rows[0] as
+        | { TrangThai: string; ThanhTien: number | string }
+        | undefined;
+      if (!invoice) {
+        throw new AppError(404, 'INVOICE_NOT_FOUND', 'Không tìm thấy hóa đơn tại chi nhánh này');
+      }
+      if (invoice.TrangThai === 'Đã hủy') {
+        throw new AppError(409, 'INVOICE_ALREADY_CANCELLED', 'Hóa đơn đã được hủy trước đó');
+      }
+
+      await client.query(
+        `UPDATE HOA_DON
+         SET TrangThai = 'Đã hủy', LyDoHuy = $1, NgayHuy = CURRENT_TIMESTAMP
+         WHERE MaHoaDon = $2`,
+        [reason.trim(), invoiceId],
+      );
+
+      let restoredItemsCount = 0;
+      let revokedAnnualSpend = 0;
+      let revokedPoints = 0;
+      if (invoice.TrangThai === 'Đã thanh toán') {
+        const { rows: productItems } = await client.query<{ MaSanPham: string; SoLuong: number }>(
+          `SELECT MaSanPham, SoLuong
+           FROM CHI_TIET_SAN_PHAM
+           WHERE MaHoaDon = $1`,
+          [invoiceId],
+        );
+        for (const item of productItems) {
+          await client.query(
+            `INSERT INTO TON_KHO (MaSanPham, MaChiNhanh, SoLuongTon)
+             VALUES ($1, $2, $3)
+             ON CONFLICT (MaSanPham, MaChiNhanh)
+             DO UPDATE SET SoLuongTon = TON_KHO.SoLuongTon + EXCLUDED.SoLuongTon`,
+            [item.MaSanPham, branchId, item.SoLuong],
+          );
+        }
+        restoredItemsCount = productItems.length;
+        revokedAnnualSpend = Number(invoice.ThanhTien);
+        revokedPoints = Math.floor(revokedAnnualSpend / 100000);
+      }
+
+      return {
+        invoiceId,
+        status: 'Đã hủy',
+        revokedPoints,
+        revokedAnnualSpend,
+        restoredItemsCount,
+      };
+    });
   },
 };

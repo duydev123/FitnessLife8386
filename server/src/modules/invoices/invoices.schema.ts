@@ -1,32 +1,40 @@
 import { z } from 'zod';
 
-const isoDateRegex = /^\d{4}-\d{2}-\d{2}$/;
+const dateOnlySchema = z.string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine((value) => {
+    const parsed = new Date(`${value}T00:00:00.000Z`);
+    return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+  }, 'Date must be a real calendar date');
 
-export const listInvoicesQuerySchema = z.object({
-  branchId: z.string().trim().min(1).max(10).optional(),
+export const invoiceListQuerySchema = z.object({
+  branchId: z.string().trim().min(1).optional(),
+  status: z.enum(['Chưa thanh toán', 'Đã thanh toán', 'Đã hủy']).optional(),
   search: z.string().trim().max(100).optional(),
-  from: z.string().regex(isoDateRegex, 'from must be YYYY-MM-DD').optional(),
-  to: z.string().regex(isoDateRegex, 'to must be YYYY-MM-DD').optional(),
-  status: z.enum(['all', 'Đã thanh toán', 'Chưa thanh toán', 'Đã hủy']).default('all'),
-  channel: z.enum(['all', 'Online', 'Offline']).default('all'),
-  paymentMethod: z.enum(['all', 'Tiền mặt', 'VNPay', 'Thẻ']).default('all'),
-  page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(100).default(8),
-});
-
-export const invoiceIdParamsSchema = z.object({
-  invoiceId: z.string().trim().min(1).max(20),
-});
-
-export const payInvoiceBodySchema = z.object({
+  channel: z.enum(['Online', 'Offline']).optional(),
   paymentMethod: z.enum(['Tiền mặt', 'VNPay', 'Thẻ']).optional(),
+  dateFrom: dateOnlySchema.optional(),
+  dateTo: dateOnlySchema.optional(),
+}).superRefine((query, context) => {
+  if (query.dateFrom && query.dateTo && query.dateFrom > query.dateTo) {
+    context.addIssue({
+      code: 'custom',
+      message: 'dateFrom must not be after dateTo',
+      path: ['dateTo'],
+    });
+  }
+});
+
+export const invoiceParamsSchema = z.object({
+  id: z.string().trim().min(1),
+});
+
+export const cancelInvoiceParamsSchema = z.object({
+  id: z.string().trim().min(1).optional(),
+  invoiceId: z.string().trim().min(1).optional(),
 });
 
 export const cancelInvoiceBodySchema = z.object({
-  reason: z.string().trim().min(3, 'Lý do hủy phải có ít nhất 3 ký tự').max(255),
-  restockProducts: z.boolean().default(false),
+  branchId: z.string().trim().min(1).optional(),
+  reason: z.string().trim().min(1).max(255),
 });
-
-export type ListInvoicesQuery = z.infer<typeof listInvoicesQuerySchema>;
-export type PayInvoiceBody = z.infer<typeof payInvoiceBodySchema>;
-export type CancelInvoiceBody = z.infer<typeof cancelInvoiceBodySchema>;

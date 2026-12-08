@@ -12,6 +12,10 @@ import { TrainerRatingsPage } from '../features/trainer/ratings/TrainerRatingsPa
 import { TrainerSchedulePage } from '../features/trainer/schedule/TrainerSchedulePage';
 import { LoginPage } from '../pages/auth/LoginPage';
 import { NotFoundPage, UnauthorizedPage } from '../pages/errors/ErrorPages';
+import { BranchDashboardPage } from '../pages/branch-manager/BranchDashboardPage';
+import { BranchInvoicesPage } from '../pages/branch-manager/BranchInvoicesPage';
+import { BranchInventoryPage } from '../pages/branch-manager/BranchInventoryPage';
+import { MemberCarePage } from '../pages/branch-manager/MemberCarePage';
 import { ScaffoldPage } from '../pages/shared/ScaffoldPage';
 import { ROLES, type UserRole } from '../types/auth.types';
 
@@ -147,10 +151,33 @@ export function AppRouter() {
       {/* Branch Manager */}
       <Route element={<RequireRole allowed={[ROLES.BRANCH_MANAGER]} />}>
         <Route element={<DashboardLayout />}>
-          <Route path="/branch-manager" element={<BranchOverviewPage />} />
-          <Route path="/branch-manager/staff" element={<BranchOperationsPage />} />
-          <Route path="/branch-manager/inventory" element={<BranchInventoryPage />} />
-          <Route path="/branch-manager/invoices" element={<BranchInvoicesPage />} />
+          <Route
+            path="/branch-manager"
+            element={<BranchDashboardPage />}
+          />
+          <Route
+            path="/branch-manager/staff"
+            element={
+              <ScaffoldPage
+                title="Branch Staff & Work History"
+                roleLabel="Branch Manager"
+                tables={['NHAN_VIEN', 'LICH_SU_CONG_TAC']}
+                description="Manage branch trainers, receptionists, and assignment history."
+              />
+            }
+          />
+          <Route
+            path="/branch-manager/inventory"
+            element={<BranchInventoryPage />}
+          />
+          <Route
+            path="/branch-manager/invoices"
+            element={<BranchInvoicesPage />}
+          />
+          <Route
+            path="/branch-manager/member-care"
+            element={<MemberCarePage />}
+          />
         </Route>
       </Route>
 

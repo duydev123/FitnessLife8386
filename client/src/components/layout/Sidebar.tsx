@@ -4,10 +4,12 @@ import {
   CreditCard,
   Dumbbell,
   FileText,
+  HeartPulse,
   History,
   LayoutDashboard,
   LogOut,
   Package,
+  Receipt,
   ScanLine,
   ShieldCheck,
   ShoppingBag,
@@ -42,6 +44,10 @@ function renderIcon(name: NavItem['iconName']) {
       return <Package {...props} />;
     case 'file-text':
       return <FileText {...props} />;
+    case 'receipt':
+      return <Receipt {...props} />;
+    case 'heart-pulse':
+      return <HeartPulse {...props} />;
     case 'building-2':
       return <Building2 {...props} />;
     case 'shield-check':
@@ -86,7 +92,6 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
       }}
     >
       <div>
-        {/* Brand Header */}
         <div
           style={{
             display: 'flex',
@@ -125,8 +130,15 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
           )}
         </div>
 
-        {/* Navigation Links */}
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '6px' }}>
+        <nav
+          aria-label="Primary navigation"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '4px',
+            padding: '12px',
+          }}
+        >
           {items.map((item) => (
             <NavLink
               key={item.path}
@@ -154,7 +166,6 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
         </nav>
       </div>
 
-      {/* Bottom User Profile & Sign Out */}
       {user && (
         <div
           style={{
@@ -236,6 +247,78 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
           </button>
         </div>
       )}
-    </aside>
+    </div>
+  );
+}
+
+export function Sidebar({ collapsed = false, mobileOpen = false, onCloseMobile }: SidebarProps) {
+  return (
+    <>
+      <aside
+        aria-label="Primary navigation"
+        className="fl-sidebar-desktop"
+        style={{
+          width: collapsed ? 'var(--fl-sidebar-collapsed-width)' : 'var(--fl-sidebar-width)',
+          flexShrink: 0,
+          backgroundColor: 'var(--fl-sidebar-surface)',
+          color: 'var(--fl-sidebar-ink)',
+          borderRight: '1px solid var(--fl-border)',
+          minHeight: '100vh',
+          transition: 'width var(--fl-duration-exit) ease-out',
+        }}
+      >
+        <div style={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
+          <SidebarContent collapsed={collapsed} />
+        </div>
+      </aside>
+
+      {mobileOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu điều hướng"
+          onClick={onCloseMobile}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(23, 23, 23, 0.35)',
+            zIndex: 60,
+            display: 'flex',
+          }}
+        >
+          <aside
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: '280px',
+              maxWidth: '85vw',
+              height: '100%',
+              backgroundColor: 'var(--fl-sidebar-surface)',
+              borderRight: '1px solid var(--fl-border)',
+            }}
+          >
+            <SidebarContent
+              onNavigate={onCloseMobile}
+              mobileHeaderAction={
+                <button
+                  type="button"
+                  onClick={onCloseMobile}
+                  aria-label="Đóng menu"
+                  style={{
+                    padding: '6px',
+                    borderRadius: 'var(--fl-radius-sm)',
+                    border: '1px solid transparent',
+                    background: 'transparent',
+                    color: 'var(--fl-text-muted)',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <X size={16} aria-hidden="true" />
+                </button>
+              }
+            />
+          </aside>
+        </div>
+      )}
+    </>
   );
 }

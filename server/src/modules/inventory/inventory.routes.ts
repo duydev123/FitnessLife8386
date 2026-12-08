@@ -8,14 +8,11 @@ import { asyncHandler } from '../../utils/asyncHandler.js';
 import { notImplementedHandler } from '../../utils/notImplemented.js';
 import { inventoryController } from './inventory.controller.js';
 import {
-  cancelTransferBodySchema,
-  createTransferBodySchema,
-  inventorySummaryQuerySchema,
-  listStockQuerySchema,
-  listTransfersQuerySchema,
-  transferIdParamsSchema,
-  updateThresholdBodySchema,
-  updateThresholdParamsSchema,
+  reviewTransferBodySchema,
+  reviewTransferParamsSchema,
+  stockParamsSchema,
+  stockQuerySchema,
+  transferBodySchema,
 } from './inventory.schema.js';
 
 export const inventoryRouter = Router();
@@ -39,10 +36,27 @@ inventoryRouter.get(
 );
 
 inventoryRouter.get(
+  '/branches',
+  requireRole(ROLES.BRANCH_MANAGER, ROLES.HEADQUARTERS),
+  inventoryController.branches,
+);
+inventoryRouter.get(
+  '/stock',
+  requireRole(ROLES.FRONT_DESK, ROLES.BRANCH_MANAGER, ROLES.HEADQUARTERS),
+  validateRequest({ query: stockQuerySchema }),
+  inventoryController.stock,
+);
+inventoryRouter.get(
+  '/transfers',
+  requireRole(ROLES.BRANCH_MANAGER, ROLES.HEADQUARTERS),
+  validateRequest({ query: stockQuerySchema }),
+  inventoryController.transfers,
+);
+inventoryRouter.get(
   '/stock/:branchId',
   requireRole(ROLES.FRONT_DESK, ROLES.BRANCH_MANAGER, ROLES.HEADQUARTERS),
-  validateRequest({ query: listStockQuerySchema }),
-  asyncHandler(inventoryController.listStock),
+  validateRequest({ params: stockParamsSchema }),
+  inventoryController.stock,
 );
 
 inventoryRouter.patch(
@@ -62,8 +76,16 @@ inventoryRouter.get(
 inventoryRouter.post(
   '/transfers',
   requireRole(ROLES.BRANCH_MANAGER, ROLES.HEADQUARTERS),
-  validateRequest({ body: createTransferBodySchema }),
-  asyncHandler(inventoryController.createTransfer),
+  requireBranchScope('fromBranchId'),
+  validateRequest({ body: transferBodySchema }),
+  inventoryController.createTransfer,
+);
+inventoryRouter.post(
+  '/transfers/:id/review',
+  requireRole(ROLES.BRANCH_MANAGER, ROLES.HEADQUARTERS),
+  requireBranchScope('branchId'),
+  validateRequest({ params: reviewTransferParamsSchema, body: reviewTransferBodySchema }),
+  inventoryController.reviewTransfer,
 );
 
 inventoryRouter.patch(

@@ -1,5 +1,6 @@
 export const FEATURE_MODULES = [
   'auth',
+  'dashboard',
   'members',
   'checkin',
   'pos',

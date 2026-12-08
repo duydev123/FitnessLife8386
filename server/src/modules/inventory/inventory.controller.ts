@@ -1,80 +1,64 @@
 import type { Request, Response } from 'express';
 import { AppError } from '../../utils/appError.js';
-import type {
-  CancelTransferBody,
-  CreateTransferBody,
-  InventorySummaryQuery,
-  ListStockQuery,
-  ListTransfersQuery,
-  UpdateThresholdBody,
-} from './inventory.schema.js';
+import { asyncHandler } from '../../utils/asyncHandler.js';
 import { inventoryService } from './inventory.service.js';
 
 export const inventoryController = {
-  async getSummary(req: Request, res: Response): Promise<void> {
-    if (!req.user) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
-    const query = req.query as unknown as InventorySummaryQuery;
-    const data = await inventoryService.getSummary(req.user, query);
+  branches: asyncHandler(async (_req: Request, res: Response) => {
+    const data = await inventoryService.listBranches();
     res.status(200).json({ success: true, data });
-  },
+  }),
 
-  async listStock(req: Request, res: Response): Promise<void> {
-    if (!req.user) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
-    const query = req.query as unknown as ListStockQuery;
-    const paramBranchId = req.params.branchId as string | undefined;
-    const data = await inventoryService.listStock(req.user, query, paramBranchId);
-    res.status(200).json({
-      success: true,
-      data,
-      meta: { page: data.page, pageSize: data.pageSize, total: data.total },
-    });
-  },
-
-  async updateThreshold(req: Request, res: Response): Promise<void> {
-    if (!req.user) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
-    const { productId } = req.params as { productId: string };
-    const body = req.body as UpdateThresholdBody;
-    const data = await inventoryService.updateWarningThreshold(req.user, productId, body);
+  stock: asyncHandler(async (req: Request, res: Response) => {
+    const branchId = req.params.branchId
+      ?? (req.query.branchId as string | undefined)
+      ?? req.user?.branchId
+      ?? '';
+    const data = await inventoryService.getBranchStock(branchId);
     res.status(200).json({ success: true, data });
-  },
+  }),
 
-  async listTransfers(req: Request, res: Response): Promise<void> {
-    if (!req.user) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
-    const query = req.query as unknown as ListTransfersQuery;
-    const data = await inventoryService.listTransfers(req.user, query);
-    res.status(200).json({
-      success: true,
-      data,
-      meta: { page: data.page, pageSize: data.pageSize, total: data.total },
-    });
-  },
+  transfers: asyncHandler(async (req: Request, res: Response) => {
+    const branchId = (req.query.branchId as string | undefined) ?? req.user?.branchId ?? '';
+    const data = await inventoryService.listTransfers(branchId);
+    res.status(200).json({ success: true, data });
+  }),
 
-  async createTransfer(req: Request, res: Response): Promise<void> {
-    if (!req.user) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
-    const body = req.body as CreateTransferBody;
-    const data = await inventoryService.createTransfer(req.user, body);
+  createTransfer: asyncHandler(async (req: Request, res: Response) => {
+    const actorId = req.user?.userId;
+    if (!actorId) {
+      throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
+    }
+    const body = req.body as {
+      fromBranchId: string;
+      toBranchId: string;
+      items?: Array<{ productId: string; quantity: number }>;
+      productId?: string;
+      quantity?: number;
+    };
+    const items = body.items ?? (
+      body.productId && body.quantity !== undefined
+        ? [{ productId: body.productId, quantity: body.quantity }]
+        : []
+    );
+    const data = await inventoryService.createTransferRequest(
+      { fromBranchId: body.fromBranchId, toBranchId: body.toBranchId, items },
+      actorId,
+    );
     res.status(201).json({ success: true, data });
-  },
+  }),
 
-  async dispatchTransfer(req: Request, res: Response): Promise<void> {
-    if (!req.user) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
-    const { transferId } = req.params as { transferId: string };
-    const data = await inventoryService.dispatchTransfer(req.user, transferId);
+  reviewTransfer: asyncHandler(async (req: Request, res: Response) => {
+    const transferId = req.params.id;
+    if (!transferId) {
+      throw new AppError(400, 'INVALID_TRANSFER_ID', 'Mã phiếu chuyển không hợp lệ');
+    }
+    const branchId = (req.body.branchId as string | undefined) ?? req.user?.branchId ?? '';
+    const data = await inventoryService.reviewTransferRequest(
+      transferId,
+      branchId,
+      req.body.action as 'APPROVE' | 'REJECT',
+    );
     res.status(200).json({ success: true, data });
-  },
-
-  async receiveTransfer(req: Request, res: Response): Promise<void> {
-    if (!req.user) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
-    const { transferId } = req.params as { transferId: string };
-    const data = await inventoryService.receiveTransfer(req.user, transferId);
-    res.status(200).json({ success: true, data });
-  },
-
-  async cancelTransfer(req: Request, res: Response): Promise<void> {
-    if (!req.user) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
-    const { transferId } = req.params as { transferId: string };
-    const body = req.body as CancelTransferBody;
-    const data = await inventoryService.cancelTransfer(req.user, transferId, body);
-    res.status(200).json({ success: true, data });
-  },
+  }),
 };

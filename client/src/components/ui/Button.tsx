@@ -7,6 +7,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   loading?: boolean;
+  loadingLabel?: string;
   children: ReactNode;
 }
 
@@ -28,6 +29,7 @@ export function Button({
   variant = 'primary',
   size = 'md',
   loading = false,
+  loadingLabel = 'Đang xử lý...',
   disabled,
   style,
   children,
@@ -61,7 +63,7 @@ export function Button({
       }}
       {...rest}
     >
-      {loading ? 'Đang xử lý...' : children}
+      {loading ? loadingLabel : children}
     </button>
   );
 }

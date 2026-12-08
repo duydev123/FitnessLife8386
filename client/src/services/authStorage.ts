@@ -2,6 +2,7 @@ import { ROLES, type AuthSession, type UserRole } from '../types/auth.types';
 
 const STORAGE_KEY = 'fitnesslife.auth.session';
 const VALID_ROLES = new Set<string>(Object.values(ROLES));
+export const AUTH_UNAUTHORIZED_EVENT = 'fitnesslife:unauthorized';
 
 function isValidSession(value: unknown): value is AuthSession {
   if (typeof value !== 'object' || value === null) return false;
