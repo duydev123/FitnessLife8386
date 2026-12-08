@@ -1,32 +1,26 @@
-# FitnessLife8386 Design System
+# FitnessLife8386 Design System (Stitch Synchronized)
 
-## 1. Design Tokens
-Canonical tokens are defined in [design-tokens.json](./design-tokens.json) and mirrored into CSS custom properties in [tokens.css](../client/src/styles/tokens.css).
+## 1. Source of Truth
+Synchronized directly with Stitch Project `6787140678792170054` (*FitnessLife — Cal.com Minimalist SaaS*) and mirrored into [tokens.css](../client/src/styles/tokens.css) and [index.css](../client/src/index.css).
 
-- **Brand Primary**: `#0F766E` (`--fl-primary`)
-- **Brand Secondary**: `#F97316` (`--fl-secondary`)
-- **Neutral Canvas / Surface**: `#F8FAFC` / `#FFFFFF`
-- **Typography**: `Inter` (UI + `tabular-nums` for VND currency & counts), `JetBrains Mono` (entity IDs such as `MaHoiVien`, `MaHoaDon`, `MaCheckIn`).
+## 2. Color Palette
+- **Primary / Ink**: `#242424` (`--fl-primary`), On-Primary: `#FFFFFF` (`--fl-on-primary`)
+- **Canvas & Surface Container**: `#FFFFFF` (`--fl-bg-canvas`, `--fl-bg-surface`)
+- **Subtle Surface**: `#F3F4F6` (`--fl-bg-subtle`)
+- **Sidebar Surface / Ink**: `#FAFAFA` (`--fl-sidebar-surface`) / `#171717` (`--fl-sidebar-ink`)
+- **Borders & Focus Ring**: `#E5E7EB` (`--fl-border`), `#9CA3AF` (`--fl-focus-ring`)
+- **Muted / Secondary Text**: `#676B75` (`--fl-text-secondary`, `--fl-text-muted`)
+- **Semantic Status**:
+  - Success: `#15803D` / container `#F0FDF4` / text `#166534`
+  - Warning: `#B45309` / container `#FFFBEB` / text `#92400E`
+  - Destructive: `#E40014` / container `#FEF2F2` / text `#991B1B`
+- **Chart Gray**: `#777778` (`--fl-chart-gray`)
 
-## 2. Role Accent Mapping
-- `member`: `#0F766E`
-- `front_desk`: `#0284C7`
-- `personal_trainer`: `#EA580C`
-- `branch_manager`: `#7C3AED`
-- `headquarters`: `#0F172A`
-- `kiosk`: `#0D9488`
+## 3. Typography, Shapes & Elevation
+- **Fonts**: `Inter` (UI + `.tabular-nums` for VND currency and KPI counts), `JetBrains Mono` (`.mono` for entity IDs `MaHoiVien`, `MaHoaDon`, `MaCheckIn`, `MaChiNhanh`).
+- **Icons**: `lucide-react`.
+- **Radius**: `6px` (`--fl-radius-sm`), `8px` (`--fl-radius-md`), `12px` (`--fl-radius-lg`), `9999px` (`--fl-radius-full`).
+- **Elevation**: Flat border-first (`1px solid #E5E7EB`, no heavy shadows; subtle `0 4px 12px rgba(0,0,0,0.06)` only on modals/popovers).
 
-## 3. Core Component Primitives (`client/src/components/ui/`)
-`Button`, `Card`, `Badge`, `FormField`, `TextInput`, `DataTable`, `Calendar`, `Chart`, `Modal`, `Drawer`, `LoadingState`, `EmptyState`, `ErrorState`.
-
-## 4. Stitch Branch-Manager Screens
-The invoices, inventory/transfers, and member-care routes use a route-scoped monochrome palette matching the Stitch mockups. The shared brand tokens above remain unchanged for other roles.
-
-- **Primary / text**: `#242424`
-- **Canvas / cards**: `#FFFFFF`
-- **Subtle surface**: `#F3F4F6`
-- **Borders**: `#E5E7EB`
-- **Secondary text**: `#676B75`
-- **Typography / geometry**: Inter and JetBrains Mono; 6px, 8px, and 12px radii; 4px-based spacing.
-- Palette overrides are scoped by `data-palette="stitch"` in `client/src/index.css`; do not copy them into the global token file unless applying the palette app-wide.
-
+## 4. Core Component Primitives (`client/src/components/ui/`)
+`Button`, `Card`, `Badge`, `FormField`, `TextInput`, `Select`, `DataTable`, `Pagination`, `Calendar`, `Chart`, `Modal`, `Drawer`, `LoadingState`, `EmptyState`, `ErrorState`.

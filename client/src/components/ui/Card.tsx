@@ -14,9 +14,8 @@ export function Card({ title, subtitle, actions, children, style }: CardProps) {
       style={{
         backgroundColor: 'var(--fl-bg-surface)',
         border: '1px solid var(--fl-border)',
-        borderRadius: 'var(--fl-radius-lg)',
-        boxShadow: 'var(--fl-shadow-sm)',
-        padding: '20px',
+        borderRadius: 'var(--fl-radius-md)',
+        padding: 'var(--fl-space-xl)',
         ...style,
       }}
     >
@@ -32,10 +31,28 @@ export function Card({ title, subtitle, actions, children, style }: CardProps) {
         >
           <div>
             {title && (
-              <h2 style={{ margin: 0, fontSize: '1rem', fontWeight: 600 }}>{title}</h2>
+              <h2
+                style={{
+                  margin: 0,
+                  fontSize: '15px',
+                  lineHeight: '22px',
+                  letterSpacing: '-0.1px',
+                  fontWeight: 600,
+                  color: 'var(--fl-text-primary)',
+                }}
+              >
+                {title}
+              </h2>
             )}
             {subtitle && (
-              <p style={{ margin: '4px 0 0', fontSize: '0.875rem', color: 'var(--fl-text-muted)' }}>
+              <p
+                style={{
+                  margin: '4px 0 0',
+                  fontSize: '13px',
+                  lineHeight: '18px',
+                  color: 'var(--fl-text-muted)',
+                }}
+              >
                 {subtitle}
               </p>
             )}
@@ -47,4 +64,3 @@ export function Card({ title, subtitle, actions, children, style }: CardProps) {
     </section>
   );
 }
-

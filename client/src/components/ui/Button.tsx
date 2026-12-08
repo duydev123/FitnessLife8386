@@ -12,24 +12,24 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const VARIANT_STYLES: Record<ButtonVariant, { bg: string; color: string; border: string }> = {
-  primary: { bg: 'var(--fl-primary)', color: '#ffffff', border: 'transparent' },
-  secondary: { bg: 'var(--fl-secondary)', color: '#ffffff', border: 'transparent' },
-  outline: { bg: 'transparent', color: 'var(--fl-text-primary)', border: 'var(--fl-border-strong)' },
+  primary: { bg: 'var(--fl-primary)', color: 'var(--fl-on-primary)', border: 'transparent' },
+  secondary: { bg: 'var(--fl-bg-surface)', color: 'var(--fl-text-primary)', border: 'var(--fl-border)' },
+  outline: { bg: 'var(--fl-bg-surface)', color: 'var(--fl-text-primary)', border: 'var(--fl-border)' },
   ghost: { bg: 'transparent', color: 'var(--fl-text-secondary)', border: 'transparent' },
-  danger: { bg: 'var(--fl-danger)', color: '#ffffff', border: 'transparent' },
+  danger: { bg: 'var(--fl-danger)', color: 'var(--fl-text-inverse)', border: 'transparent' },
 };
 
-const SIZE_STYLES: Record<ButtonSize, { padding: string; fontSize: string }> = {
-  sm: { padding: '6px 12px', fontSize: '0.8125rem' },
-  md: { padding: '8px 16px', fontSize: '0.875rem' },
-  lg: { padding: '12px 20px', fontSize: '1rem' },
+const SIZE_STYLES: Record<ButtonSize, { padding: string; fontSize: string; minHeight: string }> = {
+  sm: { padding: '6px 12px', fontSize: '12px', minHeight: '32px' },
+  md: { padding: '8px 16px', fontSize: '14px', minHeight: '38px' },
+  lg: { padding: '12px 24px', fontSize: '14px', minHeight: '48px' },
 };
 
 export function Button({
   variant = 'primary',
   size = 'md',
   loading = false,
-  loadingLabel = 'Loading...',
+  loadingLabel = 'Đang xử lý...',
   disabled,
   style,
   children,
@@ -51,11 +51,14 @@ export function Button({
         backgroundColor: v.bg,
         color: v.color,
         padding: s.padding,
+        minHeight: s.minHeight,
         fontSize: s.fontSize,
         fontWeight: 500,
+        lineHeight: '20px',
         cursor: disabled || loading ? 'not-allowed' : 'pointer',
-        opacity: disabled || loading ? 0.6 : 1,
-        transition: 'opacity 150ms ease, background-color 150ms ease',
+        opacity: disabled || loading ? 0.45 : 1,
+        transition:
+          'opacity var(--fl-duration-fast) ease-out, background-color var(--fl-duration-fast) ease-out',
         ...style,
       }}
       {...rest}
@@ -64,4 +67,3 @@ export function Button({
     </button>
   );
 }
-
