@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import { Button } from './Button';
 
-export function LoadingState({ message = 'Loading...' }: { message?: string }) {
+export function LoadingState({ message = 'Đang tải dữ liệu...' }: { message?: string }) {
   return (
     <div
       role="status"
       aria-live="polite"
-      style={{ padding: '32px', textAlign: 'center', color: 'var(--fl-text-muted)', fontSize: '0.875rem' }}
+      style={{ padding: '32px', textAlign: 'center', color: 'var(--fl-text-muted)', fontSize: '14px' }}
     >
       {message}
     </div>
@@ -14,7 +14,7 @@ export function LoadingState({ message = 'Loading...' }: { message?: string }) {
 }
 
 export function EmptyState({
-  title = 'No data available',
+  title = 'Chưa có dữ liệu',
   description,
   action,
 }: {
@@ -24,9 +24,9 @@ export function EmptyState({
 }) {
   return (
     <div style={{ padding: '32px', textAlign: 'center' }}>
-      <div style={{ fontWeight: 600, fontSize: '0.9375rem', color: 'var(--fl-text-primary)' }}>{title}</div>
+      <div style={{ fontWeight: 600, fontSize: '15px', color: 'var(--fl-text-primary)' }}>{title}</div>
       {description && (
-        <p style={{ margin: '6px 0 14px', fontSize: '0.875rem', color: 'var(--fl-text-muted)' }}>
+        <p style={{ margin: '6px 0 14px', fontSize: '13px', color: 'var(--fl-text-muted)' }}>
           {description}
         </p>
       )}
@@ -36,7 +36,7 @@ export function EmptyState({
 }
 
 export function ErrorState({
-  message = 'Something went wrong while loading this view.',
+  message = 'Đã xảy ra lỗi khi tải dữ liệu.',
   onRetry,
 }: {
   message?: string;
@@ -46,23 +46,23 @@ export function ErrorState({
     <div
       role="alert"
       style={{
-        padding: '20px',
+        padding: '16px 20px',
         borderRadius: 'var(--fl-radius-md)',
+        border: '1px solid var(--fl-danger)',
         backgroundColor: 'var(--fl-danger-soft)',
-        color: 'var(--fl-danger)',
+        color: 'var(--fl-on-danger-soft)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         gap: '12px',
       }}
     >
-      <span style={{ fontSize: '0.875rem', fontWeight: 500 }}>{message}</span>
+      <span style={{ fontSize: '14px', fontWeight: 500 }}>{message}</span>
       {onRetry && (
         <Button variant="outline" size="sm" onClick={onRetry}>
-          Retry
+          Thử lại
         </Button>
       )}
     </div>
   );
 }
-

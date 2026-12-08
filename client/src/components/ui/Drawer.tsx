@@ -34,7 +34,7 @@ export function Drawer({ open, title, onClose, children }: DrawerProps) {
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(15, 23, 42, 0.35)',
+        backgroundColor: 'rgba(23, 23, 23, 0.35)',
         display: 'flex',
         justifyContent: 'flex-end',
         zIndex: 50,
@@ -47,20 +47,28 @@ export function Drawer({ open, title, onClose, children }: DrawerProps) {
           maxWidth: '480px',
           height: '100%',
           backgroundColor: 'var(--fl-bg-surface)',
+          borderLeft: '1px solid var(--fl-border)',
           boxShadow: 'var(--fl-shadow-lg)',
           padding: '24px',
           overflowY: 'auto',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
-          <h3 style={{ margin: 0, fontSize: '1.125rem', fontWeight: 600 }}>{title}</h3>
+          <h3 style={{ margin: 0, fontSize: '15px', lineHeight: '22px', fontWeight: 600 }}>{title}</h3>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close drawer"
-            style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '4px' }}
+            aria-label="Đóng ngăn kéo"
+            style={{
+              background: 'transparent',
+              border: 'none',
+              cursor: 'pointer',
+              color: 'var(--fl-text-muted)',
+              padding: '4px',
+              borderRadius: 'var(--fl-radius-sm)',
+            }}
           >
-            <X size={18} />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
         {children}
@@ -68,4 +76,3 @@ export function Drawer({ open, title, onClose, children }: DrawerProps) {
     </div>
   );
 }
-
