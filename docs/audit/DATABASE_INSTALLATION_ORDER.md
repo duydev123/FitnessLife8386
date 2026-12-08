@@ -9,11 +9,11 @@
 | Các tệp `database/step*.sql` riêng lẻ | **Dùng khi nâng cấp DB đã có dữ liệu** (theo Mục 2) hoặc kiểm thử từng phân hệ độc lập. |
 
 ## 1. Cài đặt mới (PostgreSQL 16, `ON_ERROR_STOP=1`)
-Cách nhanh nhất:
+1. Chạy `database/install.sql` (`ON_ERROR_STOP=1`):
 ```bash
 psql -v ON_ERROR_STOP=1 -U <admin_user> -d <target_db> -f database/install.sql
 ```
-*(Hoặc chạy `psql -v ON_ERROR_STOP=1 -U <admin_user> -d <target_db> -f database/schema_final.sql`)*
+*(Để xuất DDL tĩnh phục vụ sinh ERD hoặc đối chiếu schema sau khi cài đặt, chạy `pg_dump --schema-only --no-owner --no-privileges -U <admin_user> -d <target_db> -f schema_dump.sql`.)*
 
 Thứ tự chi tiết bên trong `database/install.sql`:
 1. `database/table.sql` — 17 bảng lõi & ràng buộc.

@@ -4,7 +4,11 @@ import { KioskLayout } from '../components/layout/KioskLayout';
 import { ROLE_HOME_ROUTES } from '../config/roles';
 import { useAuth } from '../hooks/useAuth';
 import { LoginPage } from '../pages/auth/LoginPage';
+import { BranchOverviewPage } from '../pages/branch-manager/BranchOverviewPage';
 import { NotFoundPage, UnauthorizedPage } from '../pages/errors/ErrorPages';
+import { FrontDeskCheckinPage } from '../pages/front-desk/FrontDeskCheckinPage';
+import { HqOverviewPage } from '../pages/headquarters/HqOverviewPage';
+import { KioskCheckinPage } from '../pages/kiosk/KioskCheckinPage';
 import { ScaffoldPage } from '../pages/shared/ScaffoldPage';
 import { ROLES, type UserRole } from '../types/auth.types';
 
@@ -114,17 +118,7 @@ export function AppRouter() {
               />
             }
           />
-          <Route
-            path="/front-desk/checkin"
-            element={
-              <ScaffoldPage
-                title="Manual Check-in / Check-out"
-                roleLabel="Front Desk / Sales"
-                tables={['CHECK_IN', 'DANG_KY_GOI']}
-                description="Verify active packages and record member entry/exit."
-              />
-            }
-          />
+          <Route path="/front-desk/checkin" element={<FrontDeskCheckinPage />} />
         </Route>
       </Route>
 
@@ -170,17 +164,7 @@ export function AppRouter() {
       {/* Branch Manager */}
       <Route element={<RequireRole allowed={[ROLES.BRANCH_MANAGER]} />}>
         <Route element={<DashboardLayout />}>
-          <Route
-            path="/branch-manager"
-            element={
-              <ScaffoldPage
-                title="Branch KPIs & Revenue"
-                roleLabel="Branch Manager"
-                tables={['HOA_DON', 'CHECK_IN', 'mv_doanh_thu_thang_chinhanh']}
-                description="Branch monthly revenue, check-in traffic, and occupancy."
-              />
-            }
-          />
+          <Route path="/branch-manager" element={<BranchOverviewPage />} />
           <Route
             path="/branch-manager/staff"
             element={
@@ -220,17 +204,7 @@ export function AppRouter() {
       {/* Headquarters */}
       <Route element={<RequireRole allowed={[ROLES.HEADQUARTERS]} />}>
         <Route element={<DashboardLayout />}>
-          <Route
-            path="/hq"
-            element={
-              <ScaffoldPage
-                title="HQ Executive Dashboard"
-                roleLabel="Headquarters"
-                tables={['CHI_NHANH', 'mv_doanh_thu_thang_chinhanh', 'mv_thong_ke_checkin_thang']}
-                description="Cross-branch revenue and check-in performance."
-              />
-            }
-          />
+          <Route path="/hq" element={<HqOverviewPage />} />
           <Route
             path="/hq/catalog"
             element={
@@ -259,17 +233,7 @@ export function AppRouter() {
       {/* Kiosk */}
       <Route element={<RequireRole allowed={[ROLES.KIOSK]} />}>
         <Route element={<KioskLayout />}>
-          <Route
-            path="/kiosk"
-            element={
-              <ScaffoldPage
-                title="Self-Service Check-in Terminal"
-                roleLabel="Kiosk"
-                tables={['CHECK_IN', 'HOI_VIEN', 'DANG_KY_GOI', 'CHI_NHANH']}
-                description="Fast member check-in / check-out terminal (< 50 ms target)."
-              />
-            }
-          />
+          <Route path="/kiosk" element={<KioskCheckinPage />} />
         </Route>
       </Route>
 
