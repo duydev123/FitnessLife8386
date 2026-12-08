@@ -1,6 +1,12 @@
 # Data Requirements — Kho hàng & chuyển kho — FitnessLife
 
-- **Expected APIs:** `GET /api/v1/inventory/stock/:branchId, GET /api/v1/inventory/transfers, POST /api/v1/inventory/transfers, PATCH /api/v1/inventory/transfers/:id/*`
+- **Implemented APIs:**
+  - `GET /api/v1/inventory/stock` — current-branch stock and warning thresholds.
+  - `GET /api/v1/inventory/branches` — active destinations for transfer requests.
+  - `GET /api/v1/inventory/transfers` — latest 100 transfers involving the current branch.
+  - `POST /api/v1/inventory/transfers` — create a request with one or more `{ productId, quantity }` items.
+  - `POST /api/v1/inventory/transfers/:id/review` — approve or reject a pending request.
+- **Database migrations:** The stock status UI requires `step10_final_business_rules.sql` (`TON_KHO.NguongCanhBao`). The screen does not run migrations automatically.
 - **Related DB Tables / Functions:** `TON_KHO, SAN_PHAM, PHIEU_CHUYEN_KHO, CHI_TIET_PHIEU_CHUYEN_KHO, CHI_NHANH`
 
 ## Form Labels Observed

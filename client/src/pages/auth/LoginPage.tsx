@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Card } from '../../components/ui';
 import { ROLE_HOME_ROUTES, ROLE_LABELS } from '../../config/roles';
@@ -16,10 +17,20 @@ const ROLE_DESCRIPTIONS: Record<UserRole, string> = {
 export function LoginPage() {
   const { signInDemo } = useAuth();
   const navigate = useNavigate();
+  const [activeRole, setActiveRole] = useState<UserRole | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSelectRole = (role: UserRole) => {
-    signInDemo(role, 'CN01');
-    navigate(ROLE_HOME_ROUTES[role]);
+  const handleSelectRole = async (role: UserRole) => {
+    setActiveRole(role);
+    setError(null);
+    try {
+      await signInDemo(role, 'CN01');
+      navigate(ROLE_HOME_ROUTES[role]);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Unable to start preview');
+    } finally {
+      setActiveRole(null);
+    }
   };
 
   return (
@@ -55,12 +66,22 @@ export function LoginPage() {
               <p style={{ margin: '0 0 16px', fontSize: '0.875rem', color: 'var(--fl-text-secondary)' }}>
                 {ROLE_DESCRIPTIONS[role]}
               </p>
-              <Button variant="primary" style={{ width: '100%' }} onClick={() => handleSelectRole(role)}>
-                Enter {ROLE_LABELS[role]}
+              <Button
+                variant="primary"
+                style={{ width: '100%' }}
+                disabled={activeRole !== null}
+                onClick={() => void handleSelectRole(role)}
+              >
+                {activeRole === role ? 'Starting preview...' : `Enter ${ROLE_LABELS[role]}`}
               </Button>
             </Card>
           ))}
         </div>
+        {error && (
+          <p role="alert" style={{ marginTop: '16px', color: 'var(--fl-danger)', textAlign: 'center' }}>
+            {error}
+          </p>
+        )}
       </div>
     </div>
   );

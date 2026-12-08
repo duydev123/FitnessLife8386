@@ -6,9 +6,10 @@ export interface ChartDatum {
 interface ChartProps {
   data: readonly ChartDatum[];
   unit?: string;
+  formatValue?: (value: number) => string;
 }
 
-export function Chart({ data, unit = '' }: ChartProps) {
+export function Chart({ data, unit = '', formatValue }: ChartProps) {
   const max = Math.max(1, ...data.map((d) => d.value));
 
   return (
@@ -29,8 +30,7 @@ export function Chart({ data, unit = '' }: ChartProps) {
             }}
           >
             <span className="tabular-nums" style={{ fontSize: '0.75rem', color: 'var(--fl-text-muted)' }}>
-              {item.value}
-              {unit}
+              {formatValue ? formatValue(item.value) : `${item.value}${unit}`}
             </span>
             <div
               style={{

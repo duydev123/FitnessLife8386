@@ -14,6 +14,8 @@ export interface NavItem {
     | 'dumbbell'
     | 'package'
     | 'file-text'
+    | 'receipt'
+    | 'heart-pulse'
     | 'building-2'
     | 'shield-check';
 }
@@ -37,10 +39,10 @@ export const ROLE_NAVIGATION: Record<UserRole, readonly NavItem[]> = {
     { label: 'Sessions & Ratings', path: '/trainer/sessions', iconName: 'dumbbell' },
   ],
   [ROLES.BRANCH_MANAGER]: [
-    { label: 'Branch KPIs', path: '/branch-manager', iconName: 'layout-dashboard' },
-    { label: 'Staff & History', path: '/branch-manager/staff', iconName: 'users' },
-    { label: 'Inventory & Transfers', path: '/branch-manager/inventory', iconName: 'package' },
-    { label: 'Invoices', path: '/branch-manager/invoices', iconName: 'file-text' },
+    { label: 'Tổng quan chi nhánh', path: '/branch-manager', iconName: 'layout-dashboard' },
+    { label: 'Quản lý hóa đơn', path: '/branch-manager/invoices', iconName: 'receipt' },
+    { label: 'Kho hàng & chuyển kho', path: '/branch-manager/inventory', iconName: 'package' },
+    { label: 'Vận hành & hội viên', path: '/branch-manager/member-care', iconName: 'users' },
   ],
   [ROLES.HEADQUARTERS]: [
     { label: 'HQ Executive', path: '/hq', iconName: 'layout-dashboard' },

@@ -5,8 +5,10 @@ import {
   Dumbbell,
   FileText,
   History,
+  HeartPulse,
   LayoutDashboard,
   Package,
+  Receipt,
   ScanLine,
   ShieldCheck,
   ShoppingBag,
@@ -39,6 +41,10 @@ function renderIcon(name: NavItem['iconName']) {
       return <Package {...props} />;
     case 'file-text':
       return <FileText {...props} />;
+    case 'receipt':
+      return <Receipt {...props} />;
+    case 'heart-pulse':
+      return <HeartPulse {...props} />;
     case 'building-2':
       return <Building2 {...props} />;
     case 'shield-check':
@@ -46,26 +52,34 @@ function renderIcon(name: NavItem['iconName']) {
   }
 }
 
-export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
+interface SidebarProps {
+  collapsed?: boolean;
+  mobileOpen?: boolean;
+  onNavigate?: () => void;
+}
+
+export function Sidebar({ collapsed = false, mobileOpen = false, onNavigate }: SidebarProps) {
   const { user } = useAuth();
   const items = user ? ROLE_NAVIGATION[user.role] : [];
 
   return (
     <aside
       aria-label="Primary navigation"
+      className={`fl-sidebar${mobileOpen ? ' is-mobile-open' : ''}`}
+      data-collapsed={collapsed}
       style={{
         width: collapsed ? 'var(--fl-sidebar-collapsed-width)' : 'var(--fl-sidebar-width)',
         flexShrink: 0,
-        backgroundColor: 'var(--fl-bg-dark)',
-        color: 'var(--fl-text-inverse)',
+        backgroundColor: 'var(--fl-sidebar-surface)',
+        color: 'var(--fl-sidebar-ink)',
         display: 'flex',
         flexDirection: 'column',
         padding: '20px 14px',
-        minHeight: '100vh',
+        minHeight: '100dvh',
         transition: 'width 150ms ease',
       }}
     >
-      <div style={{ padding: '4px 10px 24px', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+      <div style={{ padding: '4px 10px 24px', borderBottom: '1px solid rgba(36,36,36,0.1)' }}>
         <div style={{ fontWeight: 700, fontSize: '1.125rem', letterSpacing: '-0.02em', whiteSpace: 'nowrap', overflow: 'hidden' }}>
           {collapsed ? 'FL' : (
             <>
@@ -74,7 +88,7 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
           )}
         </div>
         {!collapsed && (
-          <div style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '4px' }}>
+          <div style={{ fontSize: '0.75rem', color: 'var(--fl-text-muted)', marginTop: '4px' }}>
             Gym Management Platform
           </div>
         )}
@@ -87,6 +101,7 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
             to={item.path}
             end
             title={collapsed ? item.label : undefined}
+            onClick={onNavigate}
             style={({ isActive }) => ({
               display: 'flex',
               alignItems: 'center',
@@ -96,8 +111,9 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
               borderRadius: 'var(--fl-radius-md)',
               fontSize: '0.875rem',
               fontWeight: isActive ? 600 : 500,
-              backgroundColor: isActive ? 'var(--fl-primary)' : 'transparent',
-              color: isActive ? '#ffffff' : '#cbd5e1',
+              backgroundColor: isActive ? 'var(--fl-bg-surface)' : 'transparent',
+              color: isActive ? 'var(--fl-sidebar-ink)' : 'var(--fl-text-secondary)',
+              border: isActive ? '1px solid var(--fl-border)' : '1px solid transparent',
             })}
           >
             {renderIcon(item.iconName)}

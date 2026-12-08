@@ -19,3 +19,14 @@ Canonical tokens are defined in [design-tokens.json](./design-tokens.json) and m
 ## 3. Core Component Primitives (`client/src/components/ui/`)
 `Button`, `Card`, `Badge`, `FormField`, `TextInput`, `DataTable`, `Calendar`, `Chart`, `Modal`, `Drawer`, `LoadingState`, `EmptyState`, `ErrorState`.
 
+## 4. Stitch Branch-Manager Screens
+The invoices, inventory/transfers, and member-care routes use a route-scoped monochrome palette matching the Stitch mockups. The shared brand tokens above remain unchanged for other roles.
+
+- **Primary / text**: `#242424`
+- **Canvas / cards**: `#FFFFFF`
+- **Subtle surface**: `#F3F4F6`
+- **Borders**: `#E5E7EB`
+- **Secondary text**: `#676B75`
+- **Typography / geometry**: Inter and JetBrains Mono; 6px, 8px, and 12px radii; 4px-based spacing.
+- Palette overrides are scoped by `data-palette="stitch"` in `client/src/index.css`; do not copy them into the global token file unless applying the palette app-wide.
+

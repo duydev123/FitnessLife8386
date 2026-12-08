@@ -7,4 +7,5 @@ export { DataTable, type TableColumn } from './DataTable';
 export { Drawer } from './Drawer';
 export { FormField, TextInput } from './FormField';
 export { Modal } from './Modal';
+export { Pagination } from './Pagination';
 export { EmptyState, ErrorState, LoadingState } from './StateFeedback';

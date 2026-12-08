@@ -1,5 +1,9 @@
 @import './styles/tokens.css';
 
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 *,
 *::before,
 *::after {
@@ -36,4 +40,108 @@ textarea {
 
 .mono {
   font-family: var(--fl-font-mono);
+}
+
+.fl-dashboard-shell {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--fl-bg-canvas);
+  color: var(--fl-text-primary);
+}
+
+.fl-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.fl-dashboard-main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.fl-dashboard-content {
+  flex: 1;
+  min-width: 0;
+  padding: 24px;
+  background-color: var(--fl-bg-canvas);
+}
+
+.fl-sidebar-backdrop {
+  display: none;
+}
+
+.fl-dashboard-shell[data-palette='stitch'] {
+  --fl-primary: #242424;
+  --fl-primary-hover: #171717;
+  --fl-primary-active: #171717;
+  --fl-primary-soft: #f3f4f6;
+  --fl-secondary: #676b75;
+  --fl-secondary-hover: #4b5563;
+  --fl-secondary-soft: #f3f4f6;
+  --fl-bg-canvas: #ffffff;
+  --fl-bg-surface: #ffffff;
+  --fl-bg-subtle: #f3f4f6;
+  --fl-bg-dark: #242424;
+  --fl-border: #e5e7eb;
+  --fl-border-strong: #e5e7eb;
+  --fl-text-primary: #242424;
+  --fl-text-secondary: #676b75;
+  --fl-text-muted: #676b75;
+  --fl-text-inverse: #ffffff;
+  --fl-success: #15803d;
+  --fl-success-soft: #f0fdf4;
+  --fl-warning: #b45309;
+  --fl-warning-soft: #fffbeb;
+  --fl-danger: #e40014;
+  --fl-danger-soft: #fef2f2;
+  --fl-info: #676b75;
+  --fl-info-soft: #f3f4f6;
+  --fl-shadow-sm: 0 1px 2px 0 rgba(36, 36, 36, 0.05);
+  --fl-shadow-md: 0 4px 6px -1px rgba(36, 36, 36, 0.08), 0 2px 4px -2px rgba(36, 36, 36, 0.04);
+  --fl-shadow-lg: 0 10px 15px -3px rgba(36, 36, 36, 0.1), 0 4px 6px -4px rgba(36, 36, 36, 0.05);
+  --fl-sidebar-surface: #fafafa;
+  --fl-sidebar-ink: #171717;
+}
+
+@media (max-width: 767px) {
+  .fl-dashboard-shell {
+    display: block;
+  }
+
+  .fl-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 60;
+    height: 100dvh;
+    max-width: min(288px, calc(100vw - 48px));
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform 150ms ease, visibility 150ms ease;
+  }
+
+  .fl-sidebar.is-mobile-open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .fl-sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    display: block;
+    border: 0;
+    background: rgba(36, 36, 36, 0.35);
+  }
+
+  .fl-dashboard-content {
+    padding: 16px;
+  }
+
+  .fl-header {
+    padding-inline: 12px !important;
+  }
 }

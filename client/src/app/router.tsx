@@ -5,6 +5,10 @@ import { ROLE_HOME_ROUTES } from '../config/roles';
 import { useAuth } from '../hooks/useAuth';
 import { LoginPage } from '../pages/auth/LoginPage';
 import { NotFoundPage, UnauthorizedPage } from '../pages/errors/ErrorPages';
+import { BranchDashboardPage } from '../pages/branch-manager/BranchDashboardPage';
+import { BranchInvoicesPage } from '../pages/branch-manager/BranchInvoicesPage';
+import { BranchInventoryPage } from '../pages/branch-manager/BranchInventoryPage';
+import { MemberCarePage } from '../pages/branch-manager/MemberCarePage';
 import { ScaffoldPage } from '../pages/shared/ScaffoldPage';
 import { ROLES, type UserRole } from '../types/auth.types';
 
@@ -172,14 +176,7 @@ export function AppRouter() {
         <Route element={<DashboardLayout />}>
           <Route
             path="/branch-manager"
-            element={
-              <ScaffoldPage
-                title="Branch KPIs & Revenue"
-                roleLabel="Branch Manager"
-                tables={['HOA_DON', 'CHECK_IN', 'mv_doanh_thu_thang_chinhanh']}
-                description="Branch monthly revenue, check-in traffic, and occupancy."
-              />
-            }
+            element={<BranchDashboardPage />}
           />
           <Route
             path="/branch-manager/staff"
@@ -194,25 +191,15 @@ export function AppRouter() {
           />
           <Route
             path="/branch-manager/inventory"
-            element={
-              <ScaffoldPage
-                title="Branch Inventory & Transfers"
-                roleLabel="Branch Manager"
-                tables={['TON_KHO', 'PHIEU_CHUYEN_KHO', 'CHI_TIET_PHIEU_CHUYEN_KHO']}
-                description="Monitor branch stock levels and inter-branch transfer slips."
-              />
-            }
+            element={<BranchInventoryPage />}
           />
           <Route
             path="/branch-manager/invoices"
-            element={
-              <ScaffoldPage
-                title="Branch Invoices"
-                roleLabel="Branch Manager"
-                tables={['HOA_DON']}
-                description="Audit branch invoices and handle cancellations with reason."
-              />
-            }
+            element={<BranchInvoicesPage />}
+          />
+          <Route
+            path="/branch-manager/member-care"
+            element={<MemberCarePage />}
           />
         </Route>
       </Route>

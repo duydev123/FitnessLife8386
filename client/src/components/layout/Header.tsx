@@ -20,6 +20,7 @@ export function Header({ sidebarCollapsed = false, onToggleSidebar }: HeaderProp
 
   return (
     <header
+      className="fl-header"
       style={{
         height: 'var(--fl-header-height)',
         backgroundColor: 'var(--fl-bg-surface)',

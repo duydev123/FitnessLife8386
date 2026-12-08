@@ -13,7 +13,7 @@ const envSchema = z
     DATABASE_URL: z.string().optional(),
     PGHOST: z.string().default('localhost'),
     PGPORT: z.coerce.number().int().positive().default(5432),
-    PGDATABASE: z.string().default('fitnesslife'),
+    PGDATABASE: z.string().default('fitlife_hub'),
     PGUSER: z.string().default('postgres'),
     PGPASSWORD: z.string().default(''),
     JWT_SECRET: z.string().min(8).default(DEV_JWT_FALLBACK),
