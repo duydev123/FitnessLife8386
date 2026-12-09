@@ -1,5 +1,6 @@
 import { dbPool } from '../../config/database.js';
 import type {
+  BranchDto,
   BranchOperationsSummaryDto,
   BranchServiceItemDto,
   BranchServiceStatus,
@@ -463,5 +464,42 @@ export const branchesRepository = {
       startDate: r.startDate.toISOString(),
       endDate: r.endDate ? r.endDate.toISOString() : null,
     }));
+  },
+
+  async listBranches(): Promise<BranchDto[]> {
+    const res = await dbPool.query<BranchDto>(
+      `
+      SELECT
+        MaChiNhanh AS "branchId",
+        TenChiNhanh AS "branchName",
+        TrangThai AS "status",
+        DiaChi AS "address",
+        SoDienThoai AS "phone",
+        TO_CHAR(GioMoCua, 'HH24:MI') AS "openTime",
+        TO_CHAR(GioDongCua, 'HH24:MI') AS "closeTime"
+      FROM public.CHI_NHANH
+      ORDER BY MaChiNhanh ASC
+      `,
+    );
+    return res.rows;
+  },
+
+  async getBranchById(branchId: string): Promise<BranchDto | null> {
+    const res = await dbPool.query<BranchDto>(
+      `
+      SELECT
+        MaChiNhanh AS "branchId",
+        TenChiNhanh AS "branchName",
+        TrangThai AS "status",
+        DiaChi AS "address",
+        SoDienThoai AS "phone",
+        TO_CHAR(GioMoCua, 'HH24:MI') AS "openTime",
+        TO_CHAR(GioDongCua, 'HH24:MI') AS "closeTime"
+      FROM public.CHI_NHANH
+      WHERE MaChiNhanh = $1
+      `,
+      [branchId],
+    );
+    return res.rows[0] ?? null;
   },
 };

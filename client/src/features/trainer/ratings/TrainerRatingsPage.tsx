@@ -1,3 +1,4 @@
+import '../../../styles/cal-portal.css';
 import {
   CheckCircle2,
   ChevronLeft,
@@ -16,23 +17,12 @@ import {
   LoadingState,
   type ChartDatum,
 } from '../../../components/ui';
+import { formatIsoDateVn, getInitials } from '../../../utils/formatters';
 import { TrainerRatingsProvider } from './TrainerRatingsContext';
 import {
   useTrainerRatings,
   type ReviewSortOption,
 } from './trainerRatingsContextInstance';
-
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return (parts[0] ?? '').slice(0, 2).toUpperCase();
-  return `${parts[parts.length - 2]?.[0] ?? ''}${parts[parts.length - 1]?.[0] ?? ''}`.toUpperCase();
-}
-
-function formatVnDate(iso: string): string {
-  const [y, m, d] = iso.split('-');
-  if (!y || !m || !d) return iso;
-  return `${d}/${m}/${y}`;
-}
 
 function renderStars(count: number, size = 14) {
   return (
@@ -92,102 +82,108 @@ function TrainerRatingsContent() {
   const endRec = Math.min(reviewsTotal, page * pageSize);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div className="cal-portal flex flex-col gap-6 text-zinc-950">
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 700, letterSpacing: '-0.02em' }}>
-            Đánh giá & thống kê
-          </h1>
-          <p style={{ margin: '4px 0 0', fontSize: '0.875rem', color: 'var(--fl-text-muted)' }}>
+          <h1 className="m-0 text-3xl font-bold tracking-tight text-zinc-950">Đánh giá & thống kê</h1>
+          <p className="mt-1.5 mb-0 text-base text-zinc-600">
             Theo dõi hiệu suất huấn luyện và phản hồi từ hội viên.
           </p>
         </div>
 
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-          <Button variant="outline" size="sm" onClick={goToPrevMonth} aria-label="Tháng trước">
-            <ChevronLeft size={15} />
-          </Button>
-          <span
-            className="tabular-nums"
-            style={{
-              padding: '6px 14px',
-              borderRadius: 'var(--fl-radius-md)',
-              border: '1px solid var(--fl-border)',
-              backgroundColor: 'var(--fl-bg-surface)',
-              fontSize: '0.875rem',
-              fontWeight: 600,
-            }}
+        <div className="inline-flex items-center gap-2">
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-300 bg-white text-zinc-950 hover:bg-zinc-100 hover:border-zinc-950 cal-shadow-btn-outline"
+            onClick={goToPrevMonth}
+            aria-label="Tháng trước"
           >
+            <ChevronLeft size={17} />
+          </button>
+          <span className="inline-flex h-10 items-center px-4 rounded-xl border border-zinc-300 bg-white text-[15px] font-bold text-zinc-950 tabular-nums cal-shadow-btn-outline">
             {monthLabel}
           </span>
-          <Button variant="outline" size="sm" onClick={goToNextMonth} aria-label="Tháng sau">
-            <ChevronRight size={15} />
-          </Button>
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-300 bg-white text-zinc-950 hover:bg-zinc-100 hover:border-zinc-950 cal-shadow-btn-outline"
+            onClick={goToNextMonth}
+            aria-label="Tháng sau"
+          >
+            <ChevronRight size={17} />
+          </button>
         </div>
       </div>
 
       {error && <ErrorState message={error} onRetry={refresh} />}
 
       {/* 4 KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '16px' }}>
-        <Card style={{ padding: '16px 20px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8125rem', color: 'var(--fl-text-secondary)' }}>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="rounded-2xl border border-zinc-300 bg-white p-5 transition hover:-translate-y-0.5 hover:border-zinc-950 cal-shadow-card">
+          <div className="flex items-center justify-between text-[15px] font-semibold text-zinc-700">
             <span>Buổi tập đã hoàn thành</span>
-            <CheckCircle2 size={16} color="var(--fl-text-muted)" />
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-100 border border-zinc-300 text-zinc-900">
+              <CheckCircle2 size={17} />
+            </span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: '10px' }}>
-            <span className="tabular-nums" style={{ fontSize: '1.5rem', fontWeight: 700 }}>
+          <div className="mt-3 flex items-baseline justify-between">
+            <span className="text-4xl font-bold tracking-tight text-zinc-950 tabular-nums">
               {loading && !kpis ? '—' : (kpis?.completedSessions ?? 0)}
             </span>
-            <span style={{ fontSize: '0.75rem', color: 'var(--fl-text-muted)' }}>Trong tháng</span>
+            <span className="text-sm font-medium text-zinc-600">Trong tháng</span>
           </div>
-        </Card>
+        </div>
 
-        <Card style={{ padding: '16px 20px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8125rem', color: 'var(--fl-text-secondary)' }}>
+        <div className="rounded-2xl border border-zinc-300 bg-white p-5 transition hover:-translate-y-0.5 hover:border-zinc-950 cal-shadow-card">
+          <div className="flex items-center justify-between text-[15px] font-semibold text-zinc-700">
             <span>Tổng giờ huấn luyện</span>
-            <Clock size={16} color="var(--fl-text-muted)" />
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-100 border border-zinc-300 text-zinc-900">
+              <Clock size={17} />
+            </span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: '10px' }}>
-            <span className="tabular-nums" style={{ fontSize: '1.5rem', fontWeight: 700 }}>
+          <div className="mt-3 flex items-baseline justify-between">
+            <span className="text-4xl font-bold tracking-tight text-zinc-950 tabular-nums">
               {loading && !kpis
                 ? '—'
                 : `${String(kpis?.totalTrainingHours ?? 0).replace('.', ',')} giờ`}
             </span>
-            <span style={{ fontSize: '0.75rem', color: 'var(--fl-text-muted)' }}>Đã hoàn thành</span>
+            <span className="text-sm font-medium text-zinc-600">Đã hoàn thành</span>
           </div>
-        </Card>
+        </div>
 
-        <Card style={{ padding: '16px 20px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8125rem', color: 'var(--fl-text-secondary)' }}>
+        <div className="rounded-2xl border border-zinc-300 bg-white p-5 transition hover:-translate-y-0.5 hover:border-zinc-950 cal-shadow-card">
+          <div className="flex items-center justify-between text-[15px] font-semibold text-zinc-700">
             <span>Điểm đánh giá trung bình</span>
-            <Star size={16} fill="#18181b" color="#18181b" />
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-100 border border-zinc-300 text-zinc-900">
+              <Star size={17} fill="#0a0a0a" color="#0a0a0a" />
+            </span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: '10px' }}>
-            <span className="tabular-nums" style={{ fontSize: '1.5rem', fontWeight: 700 }}>
+          <div className="mt-3 flex items-baseline justify-between">
+            <span className="text-4xl font-bold tracking-tight text-zinc-950 tabular-nums">
               {loading && !kpis
                 ? '—'
                 : kpis?.avgRating !== null && kpis?.avgRating !== undefined
                   ? `${kpis.avgRating.toFixed(1).replace('.', ',')}/5`
                   : '—'}
             </span>
-            <span style={{ fontSize: '0.75rem', color: 'var(--fl-text-muted)' }}>Thang điểm 5</span>
+            <span className="text-sm font-medium text-zinc-600">Thang điểm 5</span>
           </div>
-        </Card>
+        </div>
 
-        <Card style={{ padding: '16px 20px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8125rem', color: 'var(--fl-text-secondary)' }}>
+        <div className="rounded-2xl border border-zinc-300 bg-white p-5 transition hover:-translate-y-0.5 hover:border-zinc-950 cal-shadow-card">
+          <div className="flex items-center justify-between text-[15px] font-semibold text-zinc-700">
             <span>Số lượt đánh giá</span>
-            <MessageSquare size={16} color="var(--fl-text-muted)" />
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-100 border border-zinc-300 text-zinc-900">
+              <MessageSquare size={17} />
+            </span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: '10px' }}>
-            <span className="tabular-nums" style={{ fontSize: '1.5rem', fontWeight: 700 }}>
+          <div className="mt-3 flex items-baseline justify-between">
+            <span className="text-4xl font-bold tracking-tight text-zinc-950 tabular-nums">
               {loading && !kpis ? '—' : totalReviews}
             </span>
-            <span style={{ fontSize: '0.75rem', color: 'var(--fl-text-muted)' }}>Từ hội viên</span>
+            <span className="text-sm font-medium text-zinc-600">Từ hội viên</span>
           </div>
-        </Card>
+        </div>
       </div>
 
       {/* Charts Row */}
@@ -278,20 +274,14 @@ function TrainerRatingsContent() {
             <Badge tone="neutral">{reviewsTotal}</Badge>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div className="flex items-center gap-2.5">
             <select
+              className="h-10 rounded-xl border border-zinc-300 bg-white px-3.5 text-[15px] font-medium text-zinc-950 focus:border-zinc-950 focus:outline-none"
               value={starsFilter === 'all' ? 'all' : String(starsFilter)}
               onChange={(e) =>
                 setStarsFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))
               }
               aria-label="Lọc theo số sao"
-              style={{
-                padding: '6px 10px',
-                borderRadius: 'var(--fl-radius-md)',
-                border: '1px solid var(--fl-border)',
-                backgroundColor: 'var(--fl-bg-surface)',
-                fontSize: '0.8125rem',
-              }}
             >
               <option value="all">Tất cả mức sao</option>
               <option value="5">5 sao</option>
@@ -302,16 +292,10 @@ function TrainerRatingsContent() {
             </select>
 
             <select
+              className="h-10 rounded-xl border border-zinc-300 bg-white px-3.5 text-[15px] font-medium text-zinc-950 focus:border-zinc-950 focus:outline-none"
               value={sort}
               onChange={(e) => setSort(e.target.value as ReviewSortOption)}
               aria-label="Sắp xếp đánh giá"
-              style={{
-                padding: '6px 10px',
-                borderRadius: 'var(--fl-radius-md)',
-                border: '1px solid var(--fl-border)',
-                backgroundColor: 'var(--fl-bg-surface)',
-                fontSize: '0.8125rem',
-              }}
             >
               <option value="newest">Mới nhất</option>
               <option value="oldest">Cũ nhất</option>
@@ -377,7 +361,7 @@ function TrainerRatingsContent() {
                 </div>
 
                 <div className="tabular-nums" style={{ fontSize: '0.75rem', color: 'var(--fl-text-muted)', textAlign: 'right' }}>
-                  <div>Buổi tập: {formatVnDate(rev.sessionDate)}</div>
+                  <div>Buổi tập: {formatIsoDateVn(rev.sessionDate)}</div>
                 </div>
               </div>
             ))}

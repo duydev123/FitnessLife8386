@@ -1,23 +1,19 @@
 export const FEATURE_MODULES = [
   'auth',
-  'dashboard',
   'members',
   'checkin',
   'pos',
   'pt',
   'inventory',
   'branches',
-  'branch-overview',
   'reports',
   'kiosk',
 ] as const;
 
 export type FeatureModule = (typeof FEATURE_MODULES)[number];
-export { BranchInventoryPage } from './branch-inventory/BranchInventoryPage';
-export { BranchInvoicesPage } from './branch-invoices/BranchInvoicesPage';
-export { BranchOperationsPage } from './branch-operations/BranchOperationsPage';
-export { BranchOverviewPage } from './branch-overview/BranchOverviewPage';
+export { FrontDeskMembersPage } from './front-desk/members/FrontDeskMembersPage';
+export { FrontDeskPosPage } from './front-desk/pos/FrontDeskPosPage';
+export { FrontDeskPtPage } from './front-desk/pt-appointments/FrontDeskPtPage';
 export { TrainerAppointmentsPage } from './trainer/appointments/TrainerAppointmentsPage';
 export { TrainerRatingsPage } from './trainer/ratings/TrainerRatingsPage';
 export { TrainerSchedulePage } from './trainer/schedule/TrainerSchedulePage';
-

@@ -2,6 +2,7 @@ import { dbPool } from '../../config/database.js';
 import type {
   AppointmentStatus,
   PtAppointmentItemDto,
+  PtBranchTrainerDto,
   PtRatingBreakdownItemDto,
   PtReviewItemDto,
   PtScheduleItemDto,
@@ -197,12 +198,71 @@ export const ptRepository = {
     await dbPool.query(`DELETE FROM public.LICH_LAM_VIEC_PT WHERE MaLichLamViec = $1`, [scheduleId]);
   },
 
+  async listBranchTrainers(branchId: string): Promise<PtBranchTrainerDto[]> {
+    const res = await dbPool.query<PtBranchTrainerDto>(
+      `
+      SELECT
+        MaNhanVien AS "staffId",
+        HoTen AS "fullName",
+        SDT AS "phone",
+        Email AS "email"
+      FROM public.NHAN_VIEN
+      WHERE MaChiNhanh = $1
+        AND LoaiNhanVien = 'HLV'
+      ORDER BY HoTen ASC
+      `,
+      [branchId],
+    );
+    return res.rows;
+  },
+
+  async listBranchActiveSchedules(branchId: string): Promise<PtScheduleItemDto[]> {
+    const res = await dbPool.query<{
+      scheduleId: string;
+      staffId: string;
+      branchId: string;
+      dayOfWeek: number;
+      startTime: string;
+      endTime: string;
+      durationHours: string;
+      status: ScheduleStatus;
+    }>(
+      `
+      SELECT
+        MaLichLamViec AS "scheduleId",
+        MaNhanVien AS "staffId",
+        MaChiNhanh AS "branchId",
+        ThuTrongTuan AS "dayOfWeek",
+        TO_CHAR(GioBatDau, 'HH24:MI') AS "startTime",
+        TO_CHAR(GioKetThuc, 'HH24:MI') AS "endTime",
+        ROUND(EXTRACT(EPOCH FROM (GioKetThuc - GioBatDau)) / 3600.0, 2)::text AS "durationHours",
+        TrangThai AS "status"
+      FROM public.LICH_LAM_VIEC_PT
+      WHERE MaChiNhanh = $1
+        AND TrangThai = 'Đang áp dụng'
+      ORDER BY MaNhanVien ASC, ThuTrongTuan ASC, GioBatDau ASC
+      `,
+      [branchId],
+    );
+    return res.rows.map((r) => ({
+      scheduleId: r.scheduleId,
+      staffId: r.staffId,
+      branchId: r.branchId,
+      dayOfWeek: r.dayOfWeek,
+      startTime: r.startTime,
+      endTime: r.endTime,
+      durationHours: Number(r.durationHours),
+      status: r.status,
+    }));
+  },
+
   async listAppointments(params: {
     branchId: string;
     staffId?: string | undefined;
     fromDate: string;
     toDate: string;
     status: string;
+    search?: string | undefined;
   }): Promise<PtAppointmentItemDto[]> {
     const conditions: string[] = [
       'lh.MaChiNhanh = $1',
@@ -218,6 +278,11 @@ export const ptRepository = {
     if (params.status !== 'all') {
       values.push(params.status);
       conditions.push(`lh.TrangThai = $${values.length}`);
+    }
+    if (params.search && params.search.trim().length > 0) {
+      values.push(`%${params.search.trim()}%`);
+      const idx = values.length;
+      conditions.push(`(hv.MaHoiVien ILIKE $${idx} OR hv.HoTen ILIKE $${idx} OR hv.SDT ILIKE $${idx})`);
     }
 
     const res = await dbPool.query<{

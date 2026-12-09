@@ -56,6 +56,7 @@ export const listAppointmentsQuerySchema = z.object({
   from: z.string().regex(isoDateRegex).optional(),
   to: z.string().regex(isoDateRegex).optional(),
   status: z.enum(['all', 'Đã đặt', 'Đã hoàn thành', 'Hủy']).default('all'),
+  search: z.string().trim().max(100).optional(),
 });
 
 export const createAppointmentBodySchema = z

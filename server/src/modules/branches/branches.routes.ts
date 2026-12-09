@@ -81,12 +81,12 @@ branchesRouter.get(
   asyncHandler(branchesController.listTrainerWorkHistory),
 );
 
-// Existing scaffold routes
-branchesRouter.get('/', notImplementedHandler('branches'));
+// Branch directory endpoints
+branchesRouter.get('/', asyncHandler(branchesController.listBranches));
 branchesRouter.get(
   '/:branchId',
   requireBranchScope('branchId'),
-  notImplementedHandler('branches'),
+  asyncHandler(branchesController.getBranchById),
 );
 branchesRouter.post(
   '/',

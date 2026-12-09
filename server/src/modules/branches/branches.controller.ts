@@ -68,4 +68,15 @@ export const branchesController = {
     const data = await branchesService.listTrainerWorkHistory(staffId);
     res.status(200).json({ success: true, data });
   },
+
+  async listBranches(_req: Request, res: Response): Promise<void> {
+    const data = await branchesService.listBranches();
+    res.status(200).json({ success: true, data });
+  },
+
+  async getBranchById(req: Request, res: Response): Promise<void> {
+    const { branchId } = req.params as { branchId: string };
+    const data = await branchesService.getBranchById(branchId);
+    res.status(200).json({ success: true, data });
+  },
 };

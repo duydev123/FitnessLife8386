@@ -3,10 +3,9 @@ import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { KioskLayout } from '../components/layout/KioskLayout';
 import { ROLE_HOME_ROUTES } from '../config/roles';
 import { useAuth } from '../hooks/useAuth';
-import { BranchInventoryPage } from '../features/branch-inventory/BranchInventoryPage';
-import { BranchInvoicesPage } from '../features/branch-invoices/BranchInvoicesPage';
-import { BranchOperationsPage } from '../features/branch-operations/BranchOperationsPage';
-import { BranchOverviewPage } from '../features/branch-overview/BranchOverviewPage';
+import { FrontDeskMembersPage } from '../features/front-desk/members/FrontDeskMembersPage';
+import { FrontDeskPosPage } from '../features/front-desk/pos/FrontDeskPosPage';
+import { FrontDeskPtPage } from '../features/front-desk/pt-appointments/FrontDeskPtPage';
 import { TrainerAppointmentsPage } from '../features/trainer/appointments/TrainerAppointmentsPage';
 import { TrainerRatingsPage } from '../features/trainer/ratings/TrainerRatingsPage';
 import { TrainerSchedulePage } from '../features/trainer/schedule/TrainerSchedulePage';
@@ -92,39 +91,10 @@ export function AppRouter() {
       {/* Front Desk / Sales */}
       <Route element={<RequireRole allowed={[ROLES.FRONT_DESK]} />}>
         <Route element={<DashboardLayout />}>
-          <Route
-            path="/front-desk"
-            element={
-              <ScaffoldPage
-                title="Reception Overview"
-                roleLabel="Front Desk / Sales"
-                tables={['CHECK_IN', 'CHI_NHANH', 'DANG_KY_GOI']}
-                description="Live branch occupancy and daily reception queue."
-              />
-            }
-          />
-          <Route
-            path="/front-desk/members"
-            element={
-              <ScaffoldPage
-                title="Member Registration & Lookup"
-                roleLabel="Front Desk / Sales"
-                tables={['HOI_VIEN', 'HANG_HOI_VIEN']}
-                description="Register new members and look up tier/contact details."
-              />
-            }
-          />
-          <Route
-            path="/front-desk/pos"
-            element={
-              <ScaffoldPage
-                title="POS Checkout"
-                roleLabel="Front Desk / Sales"
-                tables={['HOA_DON', 'CHI_TIET_DICH_VU', 'CHI_TIET_SAN_PHAM', 'TON_KHO']}
-                description="Create offline invoices for service packages and retail products."
-              />
-            }
-          />
+          <Route path="/front-desk" element={<FrontDeskMembersPage />} />
+          <Route path="/front-desk/members" element={<FrontDeskMembersPage />} />
+          <Route path="/front-desk/pos" element={<FrontDeskPosPage />} />
+          <Route path="/front-desk/pt-appointments" element={<FrontDeskPtPage />} />
           <Route
             path="/front-desk/checkin"
             element={

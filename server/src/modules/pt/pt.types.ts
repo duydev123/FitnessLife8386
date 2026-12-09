@@ -56,6 +56,31 @@ export interface PtAppointmentsResponseDto {
   items: PtAppointmentItemDto[];
 }
 
+export interface PtBranchTrainerDto {
+  staffId: string;
+  fullName: string;
+  phone: string;
+  email: string | null;
+}
+
+export interface PtBranchBoardResponseDto {
+  branchId: string;
+  branchName: string;
+  openTime: string;
+  closeTime: string;
+  from: string;
+  to: string;
+  summary: {
+    total: number;
+    upcoming: number;
+    completed: number;
+    cancelled: number;
+  };
+  trainers: PtBranchTrainerDto[];
+  schedules: PtScheduleItemDto[];
+  items: PtAppointmentItemDto[];
+}
+
 export interface PtWeeklySessionsPointDto {
   weekLabel: string; // Tuần 1 .. Tuần 5
   sessions: number;

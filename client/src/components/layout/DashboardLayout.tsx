@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
+import { useAuth } from '../../hooks/useAuth';
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
 
 export function DashboardLayout() {
+  const { user } = useAuth();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -21,7 +23,7 @@ export function DashboardLayout() {
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
         />
         <main style={{ padding: '24px', maxWidth: '1440px', width: '100%', margin: '0 auto' }}>
-          <Outlet />
+          <Outlet key={`${user?.role ?? 'anon'}-${user?.branchId ?? 'global'}`} />
         </main>
       </div>
     </div>
