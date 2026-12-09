@@ -1,4 +1,7 @@
 export const env = {
-  apiBaseUrl: import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:4000/api/v1',
+  apiBaseUrl:
+    import.meta.env.VITE_API_URL ??
+    import.meta.env.VITE_API_BASE_URL ??
+    'http://localhost:4000/api/v1',
 } as const;
 

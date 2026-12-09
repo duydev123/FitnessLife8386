@@ -14,6 +14,8 @@ export interface NavItem {
     | 'dumbbell'
     | 'package'
     | 'file-text'
+    | 'receipt'
+    | 'heart-pulse'
     | 'building-2'
     | 'shield-check';
 }
@@ -26,21 +28,20 @@ export const ROLE_NAVIGATION: Record<UserRole, readonly NavItem[]> = {
     { label: 'Check-in & Invoices', path: '/member/history', iconName: 'history' },
   ],
   [ROLES.FRONT_DESK]: [
-    { label: 'Reception Desk', path: '/front-desk', iconName: 'layout-dashboard' },
-    { label: 'Members', path: '/front-desk/members', iconName: 'users' },
-    { label: 'POS Checkout', path: '/front-desk/pos', iconName: 'shopping-bag' },
-    { label: 'Check-in / Out', path: '/front-desk/checkin', iconName: 'scan-line' },
+    { label: 'Quản lý hội viên', path: '/front-desk/members', iconName: 'users' },
+    { label: 'Quầy thanh toán', path: '/front-desk/pos', iconName: 'shopping-bag' },
+    { label: 'Quản lý lịch hẹn PT', path: '/front-desk/pt-appointments', iconName: 'calendar' },
   ],
   [ROLES.PERSONAL_TRAINER]: [
-    { label: 'PT Overview', path: '/trainer', iconName: 'layout-dashboard' },
-    { label: 'Weekly Schedule', path: '/trainer/schedule', iconName: 'calendar' },
-    { label: 'Sessions & Ratings', path: '/trainer/sessions', iconName: 'dumbbell' },
+    { label: 'Đăng ký ca làm việc', path: '/trainer/schedule', iconName: 'calendar' },
+    { label: 'Lịch dạy cá nhân', path: '/trainer', iconName: 'dumbbell' },
+    { label: 'Đánh giá & thống kê', path: '/trainer/sessions', iconName: 'layout-dashboard' },
   ],
   [ROLES.BRANCH_MANAGER]: [
-    { label: 'Branch KPIs', path: '/branch-manager', iconName: 'layout-dashboard' },
-    { label: 'Staff & History', path: '/branch-manager/staff', iconName: 'users' },
-    { label: 'Inventory & Transfers', path: '/branch-manager/inventory', iconName: 'package' },
-    { label: 'Invoices', path: '/branch-manager/invoices', iconName: 'file-text' },
+    { label: 'Tổng quan chi nhánh', path: '/branch-manager', iconName: 'layout-dashboard' },
+    { label: 'Quản lý hóa đơn', path: '/branch-manager/invoices', iconName: 'receipt' },
+    { label: 'Kho hàng & chuyển kho', path: '/branch-manager/inventory', iconName: 'package' },
+    { label: 'Vận hành & hội viên', path: '/branch-manager/member-care', iconName: 'users' },
   ],
   [ROLES.HEADQUARTERS]: [
     { label: 'HQ Executive', path: '/hq', iconName: 'layout-dashboard' },

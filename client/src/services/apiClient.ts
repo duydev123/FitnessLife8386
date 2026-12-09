@@ -4,7 +4,7 @@ import {
   type ApiErrorResponse,
   type ApiSuccessResponse,
 } from '../types/api.types';
-import { authStorage } from './authStorage';
+import { AUTH_UNAUTHORIZED_EVENT, authStorage } from './authStorage';
 
 interface RequestOptions extends Omit<RequestInit, 'body'> {
   body?: unknown;
@@ -44,6 +44,9 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<A
 
   if (response.status === 401) {
     authStorage.clearSession();
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event(AUTH_UNAUTHORIZED_EVENT));
+    }
   }
 
   if (!response.ok || !payload || !payload.success) {

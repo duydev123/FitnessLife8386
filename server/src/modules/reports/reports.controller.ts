@@ -1,46 +1,54 @@
 import type { Request, Response } from 'express';
+import { AppError } from '../../utils/appError.js';
+import type {
+  BranchOverviewCheckinsQuery,
+  BranchOverviewQuery,
+  MonthlyReportQuery,
+} from './reports.schema.js';
 import { reportsService } from './reports.service.js';
 
 export const reportsController = {
-  async getMonthlyCheckins(req: Request, res: Response): Promise<void> {
-    const data = await reportsService.getMonthlyCheckins(req.user!, req.query as never);
+  async getBranchOverview(req: Request, res: Response): Promise<void> {
+    if (!req.user) {
+      throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
+    }
+    const query = req.query as unknown as BranchOverviewQuery;
+    const data = await reportsService.getBranchOverview(req.user, query);
+    res.status(200).json({ success: true, data });
+  },
+
+  async getTodayCheckins(req: Request, res: Response): Promise<void> {
+    if (!req.user) {
+      throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
+    }
+    const query = req.query as unknown as BranchOverviewCheckinsQuery;
+    const data = await reportsService.getTodayCheckins(req.user, query);
     res.status(200).json({
       success: true,
       data,
+      meta: {
+        page: data.page,
+        pageSize: data.pageSize,
+        total: data.total,
+      },
     });
   },
 
   async getMonthlyRevenue(req: Request, res: Response): Promise<void> {
-    const data = await reportsService.getMonthlyRevenue(req.user!, req.query as never);
-    res.status(200).json({
-      success: true,
-      data,
-    });
+    if (!req.user) {
+      throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
+    }
+    const query = req.query as unknown as MonthlyReportQuery;
+    const data = await reportsService.getMonthlyRevenue(req.user, query);
+    res.status(200).json({ success: true, data });
   },
 
-  async getBranchOverview(req: Request, res: Response): Promise<void> {
-    const branchId = req.params['branchId'] as string;
-    const data = await reportsService.getBranchOverview(branchId);
-    res.status(200).json({
-      success: true,
-      data,
-    });
-  },
-
-  async getHqOverview(_req: Request, res: Response): Promise<void> {
-    const data = await reportsService.getHqOverview();
-    res.status(200).json({
-      success: true,
-      data,
-    });
-  },
-
-  async refreshMaterializedViews(_req: Request, res: Response): Promise<void> {
-    const data = await reportsService.refreshMaterializedViews();
-    res.status(200).json({
-      success: true,
-      data,
-    });
+  async getMonthlyCheckins(req: Request, res: Response): Promise<void> {
+    if (!req.user) {
+      throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
+    }
+    const query = req.query as unknown as MonthlyReportQuery;
+    const data = await reportsService.getMonthlyCheckins(req.user, query);
+    res.status(200).json({ success: true, data });
   },
 };
-

@@ -7,9 +7,9 @@ import { ROLES } from '../../types/roles.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
 import { reportsController } from './reports.controller.js';
 import {
-  branchOverviewParamSchema,
-  monthlyCheckinsQuerySchema,
-  monthlyRevenueQuerySchema,
+  branchOverviewCheckinsQuerySchema,
+  branchOverviewQuerySchema,
+  monthlyReportQuerySchema,
 } from './reports.schema.js';
 
 export const reportsRouter = Router();
@@ -21,32 +21,25 @@ reportsRouter.use(
 );
 
 reportsRouter.get(
+  '/branch-overview',
+  validateRequest({ query: branchOverviewQuerySchema }),
+  asyncHandler(reportsController.getBranchOverview),
+);
+
+reportsRouter.get(
+  '/branch-overview/checkins',
+  validateRequest({ query: branchOverviewCheckinsQuerySchema }),
+  asyncHandler(reportsController.getTodayCheckins),
+);
+
+reportsRouter.get(
   '/checkins/monthly',
-  validateRequest(monthlyCheckinsQuerySchema),
+  validateRequest({ query: monthlyReportQuerySchema }),
   asyncHandler(reportsController.getMonthlyCheckins),
 );
 
 reportsRouter.get(
   '/revenue/monthly',
-  validateRequest(monthlyRevenueQuerySchema),
+  validateRequest({ query: monthlyReportQuerySchema }),
   asyncHandler(reportsController.getMonthlyRevenue),
-);
-
-reportsRouter.get(
-  '/branches/:branchId/overview',
-  validateRequest(branchOverviewParamSchema),
-  requireBranchScope('branchId'),
-  asyncHandler(reportsController.getBranchOverview),
-);
-
-reportsRouter.get(
-  '/hq/overview',
-  requireRole(ROLES.HEADQUARTERS),
-  asyncHandler(reportsController.getHqOverview),
-);
-
-reportsRouter.post(
-  '/refresh',
-  requireRole(ROLES.HEADQUARTERS),
-  asyncHandler(reportsController.refreshMaterializedViews),
 );

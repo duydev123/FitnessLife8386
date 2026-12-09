@@ -1,5 +1,9 @@
 @import './styles/tokens.css';
 
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 *,
 *::before,
 *::after {
@@ -13,8 +17,8 @@ body,
   padding: 0;
   min-height: 100vh;
   font-family: var(--fl-font-sans);
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 16px;
+  line-height: 1.5;
   background-color: var(--fl-bg-canvas);
   color: var(--fl-text-primary);
   -webkit-font-smoothing: antialiased;

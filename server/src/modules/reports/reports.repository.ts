@@ -1,441 +1,395 @@
 import { dbPool } from '../../config/database.js';
 import type {
-  BranchOverviewReport,
-  HqOverviewReport,
-  MonthlyCheckinStat,
-  MonthlyRevenueStat,
+  BranchInfoDto,
+  CheckinStatusFilter,
+  DailyRevenuePointDto,
+  HourlyOccupancyPointDto,
+  MonthlyCheckinRowDto,
+  MonthlyRevenueRowDto,
+  TodayCheckinRowDto,
 } from './reports.types.js';
 
-function normalizeMonthParam(val?: string): string | undefined {
-  if (!val) return undefined;
-  return val.length === 7 ? `${val}-01` : val;
-}
-
-function formatMonth(val: Date | string): string {
-  if (val instanceof Date) {
-    return val.toISOString().slice(0, 7);
-  }
-  return String(val).slice(0, 7);
-}
-
 export const reportsRepository = {
-  async getMonthlyCheckins(filter: {
-    branchId?: string | undefined;
-    fromMonth?: string | undefined;
-    toMonth?: string | undefined;
-  }): Promise<MonthlyCheckinStat[]> {
-    const conditions: string[] = [];
-    const params: unknown[] = [];
-
-    if (filter.branchId) {
-      params.push(filter.branchId);
-      conditions.push(`MaChiNhanh = $${params.length}`);
-    }
-    const from = normalizeMonthParam(filter.fromMonth);
-    if (from) {
-      params.push(from);
-      conditions.push(`Thang >= $${params.length}::date`);
-    }
-    const to = normalizeMonthParam(filter.toMonth);
-    if (to) {
-      params.push(to);
-      conditions.push(`Thang <= $${params.length}::date`);
-    }
-
-    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-    const sql = `
-      SELECT
-        Thang AS thang,
-        MaChiNhanh AS machinhanh,
-        TenChiNhanh AS tenchinhanh,
-        SoLuotCheckIn::int AS soluotcheckin,
-        SoHoiVienDuyNhat::int AS sohoivienduynhat
-      FROM public.mv_thong_ke_checkin_thang
-      ${whereClause}
-      ORDER BY Thang DESC, MaChiNhanh ASC
-    `;
-
-    const result = await dbPool.query<{
-      thang: Date | string;
-      machinhanh: string;
-      tenchinhanh: string;
-      soluotcheckin: number;
-      sohoivienduynhat: number;
-    }>(sql, params);
-
-    return result.rows.map((r) => ({
-      thang: formatMonth(r.thang),
-      maChiNhanh: r.machinhanh,
-      tenChiNhanh: r.tenchinhanh,
-      soLuotCheckIn: Number(r.soluotcheckin),
-      soHoiVienDuyNhat: Number(r.sohoivienduynhat),
-    }));
-  },
-
-  async getMonthlyRevenue(filter: {
-    branchId?: string | undefined;
-    fromMonth?: string | undefined;
-    toMonth?: string | undefined;
-    kenhLap?: string | undefined;
-  }): Promise<MonthlyRevenueStat[]> {
-    const conditions: string[] = [];
-    const params: unknown[] = [];
-
-    if (filter.branchId) {
-      params.push(filter.branchId);
-      conditions.push(`MaChiNhanh = $${params.length}`);
-    }
-    if (filter.kenhLap) {
-      params.push(filter.kenhLap);
-      conditions.push(`KenhLap = $${params.length}`);
-    }
-    const from = normalizeMonthParam(filter.fromMonth);
-    if (from) {
-      params.push(from);
-      conditions.push(`Thang >= $${params.length}::date`);
-    }
-    const to = normalizeMonthParam(filter.toMonth);
-    if (to) {
-      params.push(to);
-      conditions.push(`Thang <= $${params.length}::date`);
-    }
-
-    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
-    const sql = `
-      SELECT
-        Thang AS thang,
-        MaChiNhanh AS machinhanh,
-        TenChiNhanh AS tenchinhanh,
-        KenhLap AS kenhlap,
-        SoHoaDon::int AS sohoadon,
-        TongTienHang::float8 AS tongtienhang,
-        TongGiamGia::float8 AS tonggiamgia,
-        DoanhThuThucThu::float8 AS doanhthuthucthu
-      FROM public.mv_doanh_thu_thang_chinhanh
-      ${whereClause}
-      ORDER BY Thang DESC, MaChiNhanh ASC, KenhLap ASC
-    `;
-
-    const result = await dbPool.query<{
-      thang: Date | string;
-      machinhanh: string;
-      tenchinhanh: string;
-      kenhlap: 'Quầy' | 'Online';
-      sohoadon: number;
-      tongtienhang: number;
-      tonggiamgia: number;
-      doanhthuthucthu: number;
-    }>(sql, params);
-
-    return result.rows.map((r) => ({
-      thang: formatMonth(r.thang),
-      maChiNhanh: r.machinhanh,
-      tenChiNhanh: r.tenchinhanh,
-      kenhLap: r.kenhlap,
-      soHoaDon: Number(r.sohoadon),
-      tongTienHang: Number(r.tongtienhang),
-      tongGiamGia: Number(r.tonggiamgia),
-      doanhThuThucThu: Number(r.doanhthuthucthu),
-    }));
-  },
-
-  async getBranchOverview(branchId: string): Promise<BranchOverviewReport | null> {
-    const branchRes = await dbPool.query<{
-      machinhanh: string;
-      tenchinhanh: string;
-      trangthai: string;
-      giomocua: string;
-      giodongcua: string;
-      succhua: number;
-      active_count: number;
-    }>(
+  async findBranchById(branchId: string): Promise<BranchInfoDto | null> {
+    const result = await dbPool.query<BranchInfoDto>(
       `
       SELECT
-        cn.MaChiNhanh AS machinhanh,
-        cn.TenChiNhanh AS tenchinhanh,
-        cn.TrangThai AS trangthai,
-        cn.GioMoCua::text AS giomocua,
-        cn.GioDongCua::text AS giodongcua,
-        cn.SucChua AS succhua,
-        (SELECT COUNT(*)::int FROM public.CHECK_IN_ACTIVE cia WHERE cia.MaChiNhanh = cn.MaChiNhanh) AS active_count
-      FROM public.CHI_NHANH cn
-      WHERE cn.MaChiNhanh = $1
+        MaChiNhanh AS "branchId",
+        TenChiNhanh AS "branchName",
+        DiaChi AS "address",
+        TrangThai AS "status",
+        TO_CHAR(GioMoCua, 'HH24:MI') AS "openTime",
+        TO_CHAR(GioDongCua, 'HH24:MI') AS "closeTime",
+        SucChua AS "capacity"
+      FROM CHI_NHANH
+      WHERE MaChiNhanh = $1
       `,
       [branchId],
     );
-
-    const branchRow = branchRes.rows[0];
-    if (!branchRow) return null;
-
-    const [activeRes, checkinTrendRes, revenueTrendRes, channelRes, kpiRes] = await Promise.all([
-      dbPool.query<{
-        macheckin: string;
-        mahoivien: string;
-        hoten: string;
-        mahang: string;
-        thoigianvao: Date | string;
-      }>(
-        `
-        SELECT
-          cia.MaCheckIn AS macheckin,
-          cia.MaHoiVien AS mahoivien,
-          hv.HoTen AS hoten,
-          hv.MaHang AS mahang,
-          cia.ThoiGianVao AS thoigianvao
-        FROM public.CHECK_IN_ACTIVE cia
-        JOIN public.HOI_VIEN hv ON hv.MaHoiVien = cia.MaHoiVien
-        WHERE cia.MaChiNhanh = $1
-        ORDER BY cia.ThoiGianVao DESC
-        LIMIT 10
-        `,
-        [branchId],
-      ),
-      dbPool.query<{
-        thang: Date | string;
-        soluotcheckin: number;
-        sohoivienduynhat: number;
-      }>(
-        `
-        SELECT
-          Thang AS thang,
-          SoLuotCheckIn::int AS soluotcheckin,
-          SoHoiVienDuyNhat::int AS sohoivienduynhat
-        FROM public.mv_thong_ke_checkin_thang
-        WHERE MaChiNhanh = $1
-        ORDER BY Thang DESC
-        LIMIT 6
-        `,
-        [branchId],
-      ),
-      dbPool.query<{
-        thang: Date | string;
-        doanhthuthucthu: number;
-        sohoadon: number;
-      }>(
-        `
-        SELECT
-          Thang AS thang,
-          SUM(DoanhThuThucThu)::float8 AS doanhthuthucthu,
-          SUM(SoHoaDon)::int AS sohoadon
-        FROM public.mv_doanh_thu_thang_chinhanh
-        WHERE MaChiNhanh = $1
-        GROUP BY Thang
-        ORDER BY Thang DESC
-        LIMIT 6
-        `,
-        [branchId],
-      ),
-      dbPool.query<{
-        kenhlap: string;
-        doanhthuthucthu: number;
-        sohoadon: number;
-      }>(
-        `
-        SELECT
-          KenhLap AS kenhlap,
-          SUM(DoanhThuThucThu)::float8 AS doanhthuthucthu,
-          SUM(SoHoaDon)::int AS sohoadon
-        FROM public.mv_doanh_thu_thang_chinhanh
-        WHERE MaChiNhanh = $1
-          AND Thang = (SELECT MAX(Thang) FROM public.mv_doanh_thu_thang_chinhanh WHERE MaChiNhanh = $1)
-        GROUP BY KenhLap
-        ORDER BY KenhLap ASC
-        `,
-        [branchId],
-      ),
-      dbPool.query<{
-        active_memberships: number;
-        low_stock_count: number;
-      }>(
-        `
-        SELECT
-          (SELECT COUNT(DISTINCT d.MaHoiVien)::int
-           FROM public.DANG_KY_GOI d
-           WHERE d.TrangThai = 'Đang hiệu lực'
-             AND CURRENT_DATE BETWEEN d.NgayBatDau AND d.NgayKetThuc) AS active_memberships,
-          (SELECT COUNT(*)::int
-           FROM public.TON_KHO tk
-           WHERE tk.MaChiNhanh = $1
-             AND tk.SoLuongTon <= tk.NguongCanhBao) AS low_stock_count
-        `,
-        [branchId],
-      ),
-    ]);
-
-    const latestCheckinMonth = checkinTrendRes.rows[0];
-    const latestRevenueMonth = revenueTrendRes.rows[0];
-    const sucChua = Number(branchRow.succhua);
-    const activeCheckins = Number(branchRow.active_count);
-
-    return {
-      branch: {
-        maChiNhanh: branchRow.machinhanh,
-        tenChiNhanh: branchRow.tenchinhanh,
-        trangThai: branchRow.trangthai,
-        gioMoCua: branchRow.giomocua,
-        gioDongCua: branchRow.giodongcua,
-        sucChua,
-        activeCheckins,
-        occupancyRate: sucChua > 0 ? Math.round((activeCheckins / sucChua) * 1000) / 10 : 0,
-      },
-      kpis: {
-        monthlyCheckins: Number(latestCheckinMonth?.soluotcheckin ?? 0),
-        uniqueMembersThisMonth: Number(latestCheckinMonth?.sohoivienduynhat ?? 0),
-        monthlyRevenue: Number(latestRevenueMonth?.doanhthuthucthu ?? 0),
-        activeMemberships: Number(kpiRes.rows[0]?.active_memberships ?? 0),
-        lowStockCount: Number(kpiRes.rows[0]?.low_stock_count ?? 0),
-      },
-      activeCheckins: activeRes.rows.map((r) => ({
-        maCheckIn: r.macheckin,
-        maHoiVien: r.mahoivien,
-        hoTen: r.hoten,
-        maHang: r.mahang,
-        thoiGianVao: r.thoigianvao instanceof Date ? r.thoigianvao.toISOString() : String(r.thoigianvao),
-      })),
-      checkinTrend: [...checkinTrendRes.rows].reverse().map((r) => ({
-        thang: formatMonth(r.thang),
-        soLuotCheckIn: Number(r.soluotcheckin),
-        soHoiVienDuyNhat: Number(r.sohoivienduynhat),
-      })),
-      revenueTrend: [...revenueTrendRes.rows].reverse().map((r) => ({
-        thang: formatMonth(r.thang),
-        doanhThuThucThu: Number(r.doanhthuthucthu),
-        soHoaDon: Number(r.sohoadon),
-      })),
-      channelSplit: channelRes.rows.map((r) => ({
-        kenhLap: r.kenhlap,
-        doanhThuThucThu: Number(r.doanhthuthucthu),
-        soHoaDon: Number(r.sohoadon),
-      })),
-    };
+    return result.rows[0] ?? null;
   },
 
-  async getHqOverview(): Promise<HqOverviewReport> {
-    const [branchesRes, checkinMonthlyRes, revenueMonthlyRes, channelRes, totalMembersRes] =
-      await Promise.all([
-        dbPool.query<{
-          machinhanh: string;
-          tenchinhanh: string;
-          trangthai: string;
-          succhua: number;
-          active_count: number;
-          monthly_checkins: number;
-          monthly_revenue: number;
-        }>(`
-          WITH latest_ci AS (
-            SELECT MaChiNhanh, SoLuotCheckIn
-            FROM public.mv_thong_ke_checkin_thang
-            WHERE Thang = (SELECT MAX(Thang) FROM public.mv_thong_ke_checkin_thang)
-          ),
-          latest_rev AS (
-            SELECT MaChiNhanh, SUM(DoanhThuThucThu)::float8 AS revenue
-            FROM public.mv_doanh_thu_thang_chinhanh
-            WHERE Thang = (SELECT MAX(Thang) FROM public.mv_doanh_thu_thang_chinhanh)
-            GROUP BY MaChiNhanh
-          ),
-          active_occ AS (
-            SELECT MaChiNhanh, COUNT(*)::int AS cnt
-            FROM public.CHECK_IN_ACTIVE
-            GROUP BY MaChiNhanh
-          )
-          SELECT
-            cn.MaChiNhanh AS machinhanh,
-            cn.TenChiNhanh AS tenchinhanh,
-            cn.TrangThai AS trangthai,
-            cn.SucChua AS succhua,
-            COALESCE(ao.cnt, 0)::int AS active_count,
-            COALESCE(lci.SoLuotCheckIn, 0)::int AS monthly_checkins,
-            COALESCE(lrv.revenue, 0)::float8 AS monthly_revenue
-          FROM public.CHI_NHANH cn
-          LEFT JOIN active_occ ao ON ao.MaChiNhanh = cn.MaChiNhanh
-          LEFT JOIN latest_ci lci ON lci.MaChiNhanh = cn.MaChiNhanh
-          LEFT JOIN latest_rev lrv ON lrv.MaChiNhanh = cn.MaChiNhanh
-          ORDER BY monthly_revenue DESC, cn.MaChiNhanh ASC
-        `),
-        dbPool.query<{ thang: Date | string; total_checkins: number }>(`
-          SELECT Thang AS thang, SUM(SoLuotCheckIn)::int AS total_checkins
-          FROM public.mv_thong_ke_checkin_thang
-          GROUP BY Thang
-          ORDER BY Thang DESC
-          LIMIT 6
-        `),
-        dbPool.query<{ thang: Date | string; total_revenue: number }>(`
-          SELECT Thang AS thang, SUM(DoanhThuThucThu)::float8 AS total_revenue
-          FROM public.mv_doanh_thu_thang_chinhanh
-          GROUP BY Thang
-          ORDER BY Thang DESC
-          LIMIT 6
-        `),
-        dbPool.query<{ kenhlap: string; doanh_thu: number; so_hoa_don: number }>(`
-          SELECT
-            KenhLap AS kenhlap,
-            SUM(DoanhThuThucThu)::float8 AS doanh_thu,
-            SUM(SoHoaDon)::int AS so_hoa_don
-          FROM public.mv_doanh_thu_thang_chinhanh
-          WHERE Thang = (SELECT MAX(Thang) FROM public.mv_doanh_thu_thang_chinhanh)
-          GROUP BY KenhLap
-          ORDER BY KenhLap ASC
-        `),
-        dbPool.query<{ total_members: number }>('SELECT COUNT(*)::int AS total_members FROM public.HOI_VIEN'),
-      ]);
-
-    const branchLeaderboard = branchesRes.rows.map((r) => {
-      const sucChua = Number(r.succhua);
-      const activeCheckins = Number(r.active_count);
-      return {
-        maChiNhanh: r.machinhanh,
-        tenChiNhanh: r.tenchinhanh,
-        trangThai: r.trangthai,
-        sucChua,
-        activeCheckins,
-        occupancyRate: sucChua > 0 ? Math.round((activeCheckins / sucChua) * 1000) / 10 : 0,
-        monthlyCheckins: Number(r.monthly_checkins),
-        monthlyRevenue: Number(r.monthly_revenue),
-      };
-    });
-
-    const totalCapacity = branchLeaderboard.reduce((acc, b) => acc + b.sucChua, 0);
-    const totalActiveOccupancy = branchLeaderboard.reduce((acc, b) => acc + b.activeCheckins, 0);
-    const monthlyCheckins = branchLeaderboard.reduce((acc, b) => acc + b.monthlyCheckins, 0);
-    const monthlyRevenue = branchLeaderboard.reduce((acc, b) => acc + b.monthlyRevenue, 0);
-
-    const revByMonth = new Map(
-      revenueMonthlyRes.rows.map((r) => [formatMonth(r.thang), Number(r.total_revenue)]),
+  async getRevenueTotal(branchId: string, fromDate: string, toDate: string): Promise<number> {
+    const result = await dbPool.query<{ total: string }>(
+      `
+      SELECT COALESCE(SUM(ThanhTien), 0)::text AS total
+      FROM HOA_DON
+      WHERE MaChiNhanh = $1
+        AND TrangThai = 'Đã thanh toán'
+        AND NgayLap >= $2::date
+        AND NgayLap < ($3::date + INTERVAL '1 day')
+      `,
+      [branchId, fromDate, toDate],
     );
-    const monthlyTrend = [...checkinMonthlyRes.rows].reverse().map((r) => {
-      const thang = formatMonth(r.thang);
+    return Number(result.rows[0]?.total ?? 0);
+  },
+
+  async getDailyRevenue(
+    branchId: string,
+    fromDate: string,
+    toDate: string,
+  ): Promise<DailyRevenuePointDto[]> {
+    const result = await dbPool.query<{ date: string; label: string; revenue: string }>(
+      `
+      WITH days AS (
+        SELECT generate_series($2::date, $3::date, INTERVAL '1 day')::date AS d
+      ),
+      daily AS (
+        SELECT
+          NgayLap::date AS d,
+          COALESCE(SUM(ThanhTien), 0) AS revenue
+        FROM HOA_DON
+        WHERE MaChiNhanh = $1
+          AND TrangThai = 'Đã thanh toán'
+          AND NgayLap >= $2::date
+          AND NgayLap < ($3::date + INTERVAL '1 day')
+        GROUP BY NgayLap::date
+      )
+      SELECT
+        TO_CHAR(days.d, 'YYYY-MM-DD') AS "date",
+        TO_CHAR(days.d, 'DD/MM') AS "label",
+        COALESCE(daily.revenue, 0)::text AS "revenue"
+      FROM days
+      LEFT JOIN daily ON daily.d = days.d
+      ORDER BY days.d ASC
+      `,
+      [branchId, fromDate, toDate],
+    );
+
+    return result.rows.map((row) => ({
+      date: row.date,
+      label: row.label,
+      revenue: Number(row.revenue),
+    }));
+  },
+
+  async getTodayCheckinCount(branchId: string): Promise<number> {
+    const result = await dbPool.query<{ count: string }>(
+      `
+      SELECT COUNT(*)::text AS count
+      FROM CHECK_IN
+      WHERE MaChiNhanh = $1
+        AND ThoiGianVao >= CURRENT_DATE
+        AND ThoiGianVao < CURRENT_DATE + INTERVAL '1 day'
+      `,
+      [branchId],
+    );
+    return Number(result.rows[0]?.count ?? 0);
+  },
+
+  async getCurrentlyTrainingCount(branchId: string): Promise<number> {
+    const result = await dbPool.query<{ count: string }>(
+      `
+      SELECT COUNT(*)::text AS count
+      FROM CHECK_IN_ACTIVE
+      WHERE MaChiNhanh = $1
+      `,
+      [branchId],
+    );
+    return Number(result.rows[0]?.count ?? 0);
+  },
+
+  async getHourlyOccupancyToday(
+    branchId: string,
+    openHour: number,
+    closeHour: number,
+    capacity: number,
+  ): Promise<{
+    date: string;
+    dateLabel: string;
+    asOfTime: string;
+    points: HourlyOccupancyPointDto[];
+  }> {
+    const result = await dbPool.query<{
+      today_date: string;
+      today_label: string;
+      as_of_time: string;
+      hour_label: string;
+      active_count: string;
+    }>(
+      `
+      WITH meta AS (
+        SELECT
+          CURRENT_DATE AS d,
+          CURRENT_TIMESTAMP AS now_ts,
+          LEAST(EXTRACT(HOUR FROM CURRENT_TIMESTAMP)::int, $3::int) AS max_hour
+      ),
+      slots AS (
+        SELECT
+          m.d,
+          m.now_ts,
+          gs.h,
+          (m.d + make_interval(hours => gs.h)) AS slot_ts
+        FROM meta m
+        CROSS JOIN LATERAL generate_series($2::int, GREATEST($2::int, m.max_hour)) AS gs(h)
+        WHERE gs.h <= m.max_hour
+      ),
+      today_ci AS (
+        SELECT ThoiGianVao, ThoiGianRa
+        FROM CHECK_IN
+        WHERE MaChiNhanh = $1
+          AND ThoiGianVao >= CURRENT_DATE
+          AND ThoiGianVao < CURRENT_DATE + INTERVAL '1 day'
+      )
+      SELECT
+        TO_CHAR(s.d, 'YYYY-MM-DD') AS today_date,
+        TO_CHAR(s.d, 'DD/MM') AS today_label,
+        TO_CHAR(s.now_ts, 'HH24:MI') AS as_of_time,
+        LPAD(s.h::text, 2, '0') || ':00' AS hour_label,
+        (
+          SELECT COUNT(*)
+          FROM today_ci ci
+          WHERE ci.ThoiGianVao <= s.slot_ts
+            AND (ci.ThoiGianRa IS NULL OR ci.ThoiGianRa > s.slot_ts)
+        )::text AS active_count
+      FROM slots s
+      ORDER BY s.h ASC
+      `,
+      [branchId, openHour, closeHour],
+    );
+
+    const first = result.rows[0];
+    if (!first) {
+      const nowMeta = await dbPool.query<{ d: string; lbl: string; tm: string }>(
+        `SELECT TO_CHAR(CURRENT_DATE, 'YYYY-MM-DD') AS d, TO_CHAR(CURRENT_DATE, 'DD/MM') AS lbl, TO_CHAR(CURRENT_TIMESTAMP, 'HH24:MI') AS tm`,
+      );
+      const row = nowMeta.rows[0];
       return {
-        thang,
-        soLuotCheckIn: Number(r.total_checkins),
-        doanhThuThucThu: revByMonth.get(thang) ?? 0,
+        date: row?.d ?? new Date().toISOString().slice(0, 10),
+        dateLabel: row?.lbl ?? '',
+        asOfTime: row?.tm ?? '00:00',
+        points: [],
       };
-    });
+    }
+
+    const safeCapacity = Math.max(1, capacity);
+    return {
+      date: first.today_date,
+      dateLabel: first.today_label,
+      asOfTime: first.as_of_time,
+      points: result.rows.map((r) => {
+        const activeCount = Number(r.active_count);
+        return {
+          hour: r.hour_label,
+          activeCount,
+          occupancyPct: Math.min(100, Math.round((activeCount / safeCapacity) * 100)),
+        };
+      }),
+    };
+  },
+
+  async listTodayCheckins(params: {
+    branchId: string;
+    search?: string | undefined;
+    status: CheckinStatusFilter;
+    page: number;
+    pageSize: number;
+  }): Promise<{ items: TodayCheckinRowDto[]; total: number }> {
+    const conditions: string[] = [
+      'ci.MaChiNhanh = $1',
+      'ci.ThoiGianVao >= CURRENT_DATE',
+      "ci.ThoiGianVao < CURRENT_DATE + INTERVAL '1 day'",
+    ];
+    const values: unknown[] = [params.branchId];
+
+    if (params.status === 'active') {
+      conditions.push('ci.ThoiGianRa IS NULL');
+    } else if (params.status === 'completed') {
+      conditions.push('ci.ThoiGianRa IS NOT NULL');
+    }
+
+    if (params.search && params.search.trim().length > 0) {
+      values.push(`%${params.search.trim()}%`);
+      const idx = values.length;
+      conditions.push(`(ci.MaHoiVien ILIKE $${idx} OR hv.HoTen ILIKE $${idx})`);
+    }
+
+    const whereClause = conditions.join(' AND ');
+
+    const countResult = await dbPool.query<{ total: string }>(
+      `
+      SELECT COUNT(*)::text AS total
+      FROM CHECK_IN ci
+      JOIN HOI_VIEN hv ON hv.MaHoiVien = ci.MaHoiVien
+      WHERE ${whereClause}
+      `,
+      values,
+    );
+    const total = Number(countResult.rows[0]?.total ?? 0);
+
+    const offset = (params.page - 1) * params.pageSize;
+    const dataValues = [...values, params.pageSize, offset];
+    const limitIdx = dataValues.length - 1;
+    const offsetIdx = dataValues.length;
+
+    const dataResult = await dbPool.query<{
+      checkInId: string;
+      memberId: string;
+      fullName: string;
+      tierName: string;
+      checkInTime: Date;
+      checkOutTime: Date | null;
+      durationMinutes: string;
+      status: 'active' | 'completed';
+    }>(
+      `
+      SELECT
+        ci.MaCheckIn AS "checkInId",
+        ci.MaHoiVien AS "memberId",
+        hv.HoTen AS "fullName",
+        hhv.TenHang AS "tierName",
+        ci.ThoiGianVao AS "checkInTime",
+        ci.ThoiGianRa AS "checkOutTime",
+        GREATEST(
+          0,
+          FLOOR(EXTRACT(EPOCH FROM (COALESCE(ci.ThoiGianRa, CURRENT_TIMESTAMP) - ci.ThoiGianVao)) / 60)
+        )::text AS "durationMinutes",
+        CASE WHEN ci.ThoiGianRa IS NULL THEN 'active' ELSE 'completed' END AS "status"
+      FROM CHECK_IN ci
+      JOIN HOI_VIEN hv ON hv.MaHoiVien = ci.MaHoiVien
+      JOIN HANG_HOI_VIEN hhv ON hhv.MaHang = hv.MaHang
+      WHERE ${whereClause}
+      ORDER BY ci.ThoiGianVao DESC, ci.MaCheckIn DESC
+      LIMIT $${limitIdx} OFFSET $${offsetIdx}
+      `,
+      dataValues,
+    );
 
     return {
-      kpis: {
-        totalBranches: branchLeaderboard.length,
-        activeBranches: branchLeaderboard.filter((b) => b.trangThai === 'Đang hoạt động').length,
-        totalActiveOccupancy,
-        totalCapacity,
-        systemOccupancyRate:
-          totalCapacity > 0 ? Math.round((totalActiveOccupancy / totalCapacity) * 1000) / 10 : 0,
-        monthlyCheckins,
-        monthlyRevenue,
-        totalMembers: Number(totalMembersRes.rows[0]?.total_members ?? 0),
-      },
-      branchLeaderboard,
-      monthlyTrend,
-      channelSplit: channelRes.rows.map((r) => ({
-        kenhLap: r.kenhlap,
-        doanhThuThucThu: Number(r.doanh_thu),
-        soHoaDon: Number(r.so_hoa_don),
+      total,
+      items: dataResult.rows.map((row) => ({
+        checkInId: row.checkInId,
+        memberId: row.memberId,
+        fullName: row.fullName,
+        tierName: row.tierName,
+        checkInTime: row.checkInTime.toISOString(),
+        checkOutTime: row.checkOutTime ? row.checkOutTime.toISOString() : null,
+        durationMinutes: Number(row.durationMinutes),
+        status: row.status,
       })),
     };
   },
 
-  async refreshMaterializedViews(): Promise<void> {
-    await dbPool.query('REFRESH MATERIALIZED VIEW CONCURRENTLY public.mv_thong_ke_checkin_thang');
-    await dbPool.query('REFRESH MATERIALIZED VIEW CONCURRENTLY public.mv_doanh_thu_thang_chinhanh');
+  async listMonthlyRevenue(params: {
+    branchId?: string | undefined;
+    year?: number | undefined;
+  }): Promise<MonthlyRevenueRowDto[]> {
+    const conditions: string[] = [];
+    const values: unknown[] = [];
+
+    if (params.branchId) {
+      values.push(params.branchId);
+      conditions.push(`MaChiNhanh = $${values.length}`);
+    }
+    if (params.year) {
+      values.push(params.year);
+      conditions.push(`EXTRACT(YEAR FROM Thang) = $${values.length}`);
+    }
+
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const result = await dbPool.query<{
+      month: string;
+      branchId: string;
+      branchName: string;
+      channel: string;
+      invoiceCount: string;
+      grossAmount: string;
+      discountAmount: string;
+      netRevenue: string;
+    }>(
+      `
+      SELECT
+        TO_CHAR(Thang, 'YYYY-MM-DD') AS "month",
+        MaChiNhanh AS "branchId",
+        TenChiNhanh AS "branchName",
+        KenhLap AS "channel",
+        SoHoaDon::text AS "invoiceCount",
+        TongTienHang::text AS "grossAmount",
+        TongGiamGia::text AS "discountAmount",
+        DoanhThuThucThu::text AS "netRevenue"
+      FROM mv_doanh_thu_thang_chinhanh
+      ${whereClause}
+      ORDER BY Thang DESC, MaChiNhanh ASC, KenhLap ASC
+      `,
+      values,
+    );
+
+    return result.rows.map((r) => ({
+      month: r.month,
+      branchId: r.branchId,
+      branchName: r.branchName,
+      channel: r.channel,
+      invoiceCount: Number(r.invoiceCount),
+      grossAmount: Number(r.grossAmount),
+      discountAmount: Number(r.discountAmount),
+      netRevenue: Number(r.netRevenue),
+    }));
+  },
+
+  async listMonthlyCheckins(params: {
+    branchId?: string | undefined;
+    year?: number | undefined;
+  }): Promise<MonthlyCheckinRowDto[]> {
+    const conditions: string[] = [];
+    const values: unknown[] = [];
+
+    if (params.branchId) {
+      values.push(params.branchId);
+      conditions.push(`MaChiNhanh = $${values.length}`);
+    }
+    if (params.year) {
+      values.push(params.year);
+      conditions.push(`EXTRACT(YEAR FROM Thang) = $${values.length}`);
+    }
+
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const result = await dbPool.query<{
+      month: string;
+      branchId: string;
+      branchName: string;
+      checkinCount: string;
+      uniqueMemberCount: string;
+    }>(
+      `
+      SELECT
+        TO_CHAR(Thang, 'YYYY-MM-DD') AS "month",
+        MaChiNhanh AS "branchId",
+        TenChiNhanh AS "branchName",
+        SoLuotCheckIn::text AS "checkinCount",
+        SoHoiVienDuyNhat::text AS "uniqueMemberCount"
+      FROM mv_thong_ke_checkin_thang
+      ${whereClause}
+      ORDER BY Thang DESC, MaChiNhanh ASC
+      `,
+      values,
+    );
+
+    return result.rows.map((r) => ({
+      month: r.month,
+      branchId: r.branchId,
+      branchName: r.branchName,
+      checkinCount: Number(r.checkinCount),
+      uniqueMemberCount: Number(r.uniqueMemberCount),
+    }));
   },
 };
-

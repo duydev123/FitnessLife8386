@@ -23,4 +23,4 @@ Synchronized directly with Stitch Project `6787140678792170054` (*FitnessLife â€
 - **Elevation**: Flat border-first (`1px solid #E5E7EB`, no heavy shadows; subtle `0 4px 12px rgba(0,0,0,0.06)` only on modals/popovers).
 
 ## 4. Core Component Primitives (`client/src/components/ui/`)
-`Button`, `Card`, `Badge`, `FormField`, `TextInput`, `Select`, `DataTable`, `Calendar`, `Chart`, `Modal`, `Drawer`, `LoadingState`, `EmptyState`, `ErrorState`.
+`Button`, `Card`, `Badge`, `FormField`, `TextInput`, `Select`, `DataTable`, `Pagination`, `Calendar`, `Chart`, `Modal`, `Drawer`, `LoadingState`, `EmptyState`, `ErrorState`.

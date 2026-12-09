@@ -1,100 +1,93 @@
-export interface MonthlyCheckinStat {
-  thang: string;
-  maChiNhanh: string;
-  tenChiNhanh: string;
-  soLuotCheckIn: number;
-  soHoiVienDuyNhat: number;
+export type OverviewPeriod = 'this_month' | 'last_month' | 'custom';
+export type CheckinStatusFilter = 'all' | 'active' | 'completed';
+
+export interface BranchInfoDto {
+  branchId: string;
+  branchName: string;
+  address: string;
+  status: string;
+  openTime: string;
+  closeTime: string;
+  capacity: number;
 }
 
-export interface MonthlyRevenueStat {
-  thang: string;
-  maChiNhanh: string;
-  tenChiNhanh: string;
-  kenhLap: 'Quầy' | 'Online';
-  soHoaDon: number;
-  tongTienHang: number;
-  tongGiamGia: number;
-  doanhThuThucThu: number;
+export interface BranchOverviewKpisDto {
+  monthlyRevenue: number;
+  revenuePeriodLabel: string;
+  todayCheckins: number;
+  currentlyTraining: number;
+  capacity: number;
+  currentOccupancyPct: number;
 }
 
-export interface BranchOverviewReport {
-  branch: {
-    maChiNhanh: string;
-    tenChiNhanh: string;
-    trangThai: string;
-    gioMoCua: string;
-    gioDongCua: string;
-    sucChua: number;
-    activeCheckins: number;
-    occupancyRate: number;
+export interface DailyRevenuePointDto {
+  date: string; // YYYY-MM-DD
+  label: string; // DD/MM
+  revenue: number; // VND
+}
+
+export interface HourlyOccupancyPointDto {
+  hour: string; // HH:00
+  activeCount: number;
+  occupancyPct: number;
+}
+
+export interface BranchOverviewDto {
+  branch: BranchInfoDto;
+  period: {
+    type: OverviewPeriod;
+    from: string; // YYYY-MM-DD
+    to: string; // YYYY-MM-DD
+    rangeLabel: string; // e.g. 01/12 - 07/12/2026
   };
-  kpis: {
-    monthlyCheckins: number;
-    uniqueMembersThisMonth: number;
-    monthlyRevenue: number;
-    activeMemberships: number;
-    lowStockCount: number;
+  kpis: BranchOverviewKpisDto;
+  dailyRevenue: DailyRevenuePointDto[];
+  hourlyOccupancy: {
+    date: string; // YYYY-MM-DD
+    dateLabel: string; // DD/MM
+    asOfTime: string; // HH:mm
+    peakOccupancyPct: number;
+    peakHour: string | null;
+    points: HourlyOccupancyPointDto[];
   };
-  activeCheckins: Array<{
-    maCheckIn: string;
-    maHoiVien: string;
-    hoTen: string;
-    maHang: string;
-    thoiGianVao: string;
-  }>;
-  checkinTrend: Array<{
-    thang: string;
-    soLuotCheckIn: number;
-    soHoiVienDuyNhat: number;
-  }>;
-  revenueTrend: Array<{
-    thang: string;
-    doanhThuThucThu: number;
-    soHoaDon: number;
-  }>;
-  channelSplit: Array<{
-    kenhLap: string;
-    doanhThuThucThu: number;
-    soHoaDon: number;
-  }>;
+  generatedAt: string; // ISO string
 }
 
-export interface HqOverviewReport {
-  kpis: {
-    totalBranches: number;
-    activeBranches: number;
-    totalActiveOccupancy: number;
-    totalCapacity: number;
-    systemOccupancyRate: number;
-    monthlyCheckins: number;
-    monthlyRevenue: number;
-    totalMembers: number;
-  };
-  branchLeaderboard: Array<{
-    maChiNhanh: string;
-    tenChiNhanh: string;
-    trangThai: string;
-    sucChua: number;
-    activeCheckins: number;
-    occupancyRate: number;
-    monthlyCheckins: number;
-    monthlyRevenue: number;
-  }>;
-  monthlyTrend: Array<{
-    thang: string;
-    soLuotCheckIn: number;
-    doanhThuThucThu: number;
-  }>;
-  channelSplit: Array<{
-    kenhLap: string;
-    doanhThuThucThu: number;
-    soHoaDon: number;
-  }>;
+export interface TodayCheckinRowDto {
+  checkInId: string;
+  memberId: string;
+  fullName: string;
+  tierName: 'Silver' | 'Gold' | 'Platinum' | string;
+  checkInTime: string; // ISO string
+  checkOutTime: string | null; // ISO string | null
+  durationMinutes: number;
+  status: 'active' | 'completed';
 }
 
-export interface RefreshMvResult {
-  refreshedViews: string[];
-  refreshedAt: string;
-  durationMs: number;
+export interface TodayCheckinsPageDto {
+  items: TodayCheckinRowDto[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  generatedAt: string;
 }
 
+export interface MonthlyRevenueRowDto {
+  month: string;
+  branchId: string;
+  branchName: string;
+  channel: string;
+  invoiceCount: number;
+  grossAmount: number;
+  discountAmount: number;
+  netRevenue: number;
+}
+
+export interface MonthlyCheckinRowDto {
+  month: string;
+  branchId: string;
+  branchName: string;
+  checkinCount: number;
+  uniqueMemberCount: number;
+}

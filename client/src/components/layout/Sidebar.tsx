@@ -1,13 +1,16 @@
+import type { ReactNode } from 'react';
 import {
   Building2,
   Calendar,
   CreditCard,
   Dumbbell,
   FileText,
+  HeartPulse,
   History,
   LayoutDashboard,
   LogOut,
   Package,
+  Receipt,
   ScanLine,
   ShieldCheck,
   ShoppingBag,
@@ -20,7 +23,7 @@ import { ROLE_LABELS } from '../../config/roles';
 import { useAuth } from '../../hooks/useAuth';
 
 function renderIcon(name: NavItem['iconName']) {
-  const props = { size: 16, 'aria-hidden': true as const };
+  const props = { size: 19 };
   switch (name) {
     case 'layout-dashboard':
       return <LayoutDashboard {...props} />;
@@ -42,6 +45,10 @@ function renderIcon(name: NavItem['iconName']) {
       return <Package {...props} />;
     case 'file-text':
       return <FileText {...props} />;
+    case 'receipt':
+      return <Receipt {...props} />;
+    case 'heart-pulse':
+      return <HeartPulse {...props} />;
     case 'building-2':
       return <Building2 {...props} />;
     case 'shield-check':
@@ -49,11 +56,10 @@ function renderIcon(name: NavItem['iconName']) {
   }
 }
 
-function getInitials(name?: string): string {
-  if (!name) return 'FL';
+function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0] ?? ''}${parts[parts.length - 1][0] ?? ''}`.toUpperCase();
+  if (parts.length <= 1) return (parts[0] ?? 'U').slice(0, 2).toUpperCase();
+  return `${parts[parts.length - 2]?.[0] ?? ''}${parts[parts.length - 1]?.[0] ?? ''}`.toUpperCase();
 }
 
 interface SidebarProps {
@@ -62,15 +68,13 @@ interface SidebarProps {
   onCloseMobile?: () => void;
 }
 
-function SidebarContent({
-  collapsed = false,
-  onNavigate,
-  mobileHeaderAction,
-}: {
+interface SidebarContentProps {
   collapsed?: boolean;
   onNavigate?: () => void;
-  mobileHeaderAction?: React.ReactNode;
-}) {
+  mobileHeaderAction?: ReactNode;
+}
+
+function SidebarContent({ collapsed = false, onNavigate, mobileHeaderAction }: SidebarContentProps) {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const items = user ? ROLE_NAVIGATION[user.role] : [];
@@ -82,45 +86,49 @@ function SidebarContent({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%' }}>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        padding: '16px 12px',
+        height: '100%',
+        minHeight: '100vh',
+      }}
+    >
       <div>
-        {/* Brand Logo (Stitch: 36x36 primary #242424 square + Dumbbell + FitnessLife) */}
         <div
           style={{
-            height: 'var(--fl-header-height)',
-            padding: collapsed ? '0 14px' : '0 16px',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: mobileHeaderAction ? 'space-between' : collapsed ? 'center' : 'flex-start',
+            justifyContent: collapsed ? 'center' : 'space-between',
             gap: '10px',
-            borderBottom: '1px solid var(--fl-border)',
+            padding: '4px 8px 18px',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <div
               style={{
-                width: '36px',
-                height: '36px',
+                width: '38px',
+                height: '38px',
                 borderRadius: 'var(--fl-radius-md)',
                 backgroundColor: 'var(--fl-primary)',
-                color: 'var(--fl-on-primary)',
+                color: '#ffffff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 flexShrink: 0,
               }}
             >
-              <Dumbbell size={18} aria-hidden="true" />
+              <Dumbbell size={20} />
             </div>
             {!collapsed && (
               <span
                 style={{
-                  fontWeight: 600,
-                  fontSize: '16px',
-                  lineHeight: '24px',
-                  letterSpacing: '-0.2px',
-                  color: 'var(--fl-sidebar-ink)',
-                  whiteSpace: 'nowrap',
+                  fontWeight: 700,
+                  fontSize: '1.2rem',
+                  letterSpacing: '-0.025em',
+                  color: 'var(--fl-text-primary)',
                 }}
               >
                 FitnessLife
@@ -130,7 +138,6 @@ function SidebarContent({
           {mobileHeaderAction}
         </div>
 
-        {/* Navigation Links */}
         <nav
           aria-label="Primary navigation"
           style={{
@@ -147,11 +154,18 @@ function SidebarContent({
               end
               onClick={onNavigate}
               title={collapsed ? item.label : undefined}
-              className={({ isActive }) => `fl-nav-item ${isActive ? 'fl-nav-item-active' : ''}`}
               style={({ isActive }) => ({
+                display: 'flex',
+                alignItems: 'center',
                 justifyContent: collapsed ? 'center' : 'flex-start',
-                color: isActive ? 'var(--fl-sidebar-ink)' : 'var(--fl-text-secondary)',
+                gap: '12px',
+                padding: '11px 14px',
+                borderRadius: 'var(--fl-radius-md)',
+                fontSize: '0.9375rem',
                 fontWeight: isActive ? 600 : 500,
+                backgroundColor: isActive ? 'var(--fl-bg-subtle)' : 'transparent',
+                color: isActive ? 'var(--fl-text-primary)' : 'var(--fl-text-secondary)',
+                transition: 'background-color 120ms ease, color 120ms ease',
               })}
             >
               {renderIcon(item.iconName)}
@@ -161,43 +175,50 @@ function SidebarContent({
         </nav>
       </div>
 
-      {/* Bottom Account Section */}
       {user && (
         <div
           style={{
-            padding: '12px',
             borderTop: '1px solid var(--fl-border)',
+            paddingTop: '14px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '8px',
+            gap: '10px',
           }}
         >
-          {!collapsed && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '4px 8px' }}>
-              <div
-                style={{
-                  width: '36px',
-                  height: '36px',
-                  borderRadius: 'var(--fl-radius-full)',
-                  backgroundColor: 'var(--fl-bg-subtle)',
-                  border: '1px solid var(--fl-border)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  color: 'var(--fl-sidebar-ink)',
-                  flexShrink: 0,
-                }}
-              >
-                {getInitials(user.displayName)}
-              </div>
-              <div style={{ minWidth: 0, flex: 1 }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: collapsed ? 'center' : 'flex-start',
+              gap: '10px',
+              padding: '0 4px',
+            }}
+          >
+            <div
+              style={{
+                width: '34px',
+                height: '34px',
+                borderRadius: 'var(--fl-radius-full)',
+                backgroundColor: 'var(--fl-bg-subtle)',
+                border: '1px solid var(--fl-border)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '0.75rem',
+                fontWeight: 600,
+                color: 'var(--fl-text-primary)',
+                flexShrink: 0,
+              }}
+            >
+              {getInitials(user.displayName)}
+            </div>
+            {!collapsed && (
+              <div style={{ minWidth: 0 }}>
                 <div
                   style={{
-                    fontSize: '14px',
+                    fontSize: '0.8125rem',
                     fontWeight: 600,
-                    color: 'var(--fl-sidebar-ink)',
+                    color: 'var(--fl-text-primary)',
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
@@ -205,37 +226,32 @@ function SidebarContent({
                 >
                   {user.displayName}
                 </div>
-                <div
-                  style={{
-                    fontSize: '12px',
-                    color: 'var(--fl-text-muted)',
-                    whiteSpace: 'nowrap',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                  }}
-                >
+                <div style={{ fontSize: '0.75rem', color: 'var(--fl-text-muted)' }}>
                   {ROLE_LABELS[user.role]}
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
 
           <button
             type="button"
             onClick={handleSignOut}
-            title="Đăng xuất"
-            className="fl-nav-item"
             style={{
-              width: '100%',
-              background: 'transparent',
-              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
               justifyContent: collapsed ? 'center' : 'flex-start',
+              gap: '8px',
+              padding: '8px 10px',
+              borderRadius: 'var(--fl-radius-md)',
+              border: 'none',
+              backgroundColor: 'transparent',
               color: 'var(--fl-text-secondary)',
-              fontSize: '13px',
+              fontSize: '0.8125rem',
               fontWeight: 500,
+              cursor: 'pointer',
             }}
           >
-            <LogOut size={16} aria-hidden="true" />
+            <LogOut size={15} />
             {!collapsed && <span>Đăng xuất</span>}
           </button>
         </div>
@@ -248,6 +264,7 @@ export function Sidebar({ collapsed = false, mobileOpen = false, onCloseMobile }
   return (
     <>
       <aside
+        aria-label="Primary navigation"
         className="fl-sidebar-desktop"
         style={{
           width: collapsed ? 'var(--fl-sidebar-collapsed-width)' : 'var(--fl-sidebar-width)',

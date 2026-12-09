@@ -2,23 +2,25 @@ import { ChevronRight } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
 const SEGMENT_LABELS: Record<string, string> = {
-  member: 'Hội viên',
-  'front-desk': 'Lễ tân',
-  trainer: 'Huấn luyện viên PT',
+  member: 'Member',
+  'front-desk': 'Lễ tân & bán hàng',
+  trainer: 'Huấn luyện viên',
   'branch-manager': 'Quản lý chi nhánh',
-  hq: 'Trụ sở chính (HQ)',
-  kiosk: 'Kiosk tự động',
-  plans: 'Gói dịch vụ',
-  'pt-booking': 'Đặt lịch PT',
-  history: 'Lịch sử & đánh giá',
+  hq: 'Headquarters',
+  kiosk: 'Kiosk',
+  plans: 'Membership Plans',
+  'pt-booking': 'PT Booking',
+  history: 'History',
   members: 'Quản lý hội viên',
   pos: 'Quầy thanh toán',
-  checkin: 'Check-in / Check-out',
-  schedule: 'Lịch dạy cá nhân',
+  'pt-appointments': 'Quản lý lịch hẹn PT',
+  checkin: 'Check-in / Out',
+  schedule: 'Đăng ký ca làm việc',
   sessions: 'Đánh giá & thống kê',
-  staff: 'Nhân sự chi nhánh',
+  staff: 'Vận hành & hội viên',
   inventory: 'Kho hàng & chuyển kho',
   invoices: 'Quản lý hóa đơn',
+  'member-care': 'Vận hành & hội viên',
   catalog: 'Quản lý danh mục',
   operations: 'Nhân sự & điều chuyển',
 };
@@ -35,27 +37,29 @@ export function Breadcrumb() {
       style={{
         display: 'flex',
         alignItems: 'center',
-        gap: '6px',
-        fontSize: '13px',
-        lineHeight: '18px',
+        gap: '8px',
+        fontSize: '0.9375rem',
+        lineHeight: '22px',
         color: 'var(--fl-text-muted)',
-        minWidth: 0,
       }}
     >
       {segments.map((segment, index) => {
         const to = `/${segments.slice(0, index + 1).join('/')}`;
         const isLast = index === segments.length - 1;
-        const label = SEGMENT_LABELS[segment] ?? segment;
+        const label =
+          segment === 'branch-manager' && segments.length === 1
+            ? 'Tổng quan chi nhánh'
+            : (SEGMENT_LABELS[segment] ?? segment);
 
         return (
-          <span key={to} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
-            {index > 0 && <ChevronRight size={14} aria-hidden="true" />}
+          <span key={to} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+            {index > 0 && <ChevronRight size={16} aria-hidden="true" />}
             {isLast ? (
               <span
                 style={{
                   color: 'var(--fl-text-primary)',
-                  fontWeight: 600,
-                  fontSize: '14px',
+                  fontWeight: 700,
+                  fontSize: '1rem',
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -64,7 +68,7 @@ export function Breadcrumb() {
                 {label}
               </span>
             ) : (
-              <Link to={to} style={{ color: 'var(--fl-text-muted)', whiteSpace: 'nowrap' }}>
+              <Link to={to} style={{ color: 'var(--fl-text-secondary)', fontWeight: 500, whiteSpace: 'nowrap' }}>
                 {label}
               </Link>
             )}

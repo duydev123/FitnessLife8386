@@ -1,33 +1,31 @@
-import { useMemo, useState, type ReactNode } from 'react';
-import { authStorage } from '../services/authStorage';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { AUTH_UNAUTHORIZED_EVENT, authStorage } from '../services/authStorage';
+import { apiClient } from '../services/apiClient';
 import type { AuthSession, UserRole } from '../types/auth.types';
 import { AuthContext, type AuthContextValue } from './authContextInstance';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSessionState] = useState<AuthSession | null>(() => authStorage.getSession());
 
+  useEffect(() => {
+    const handleUnauthorized = () => setSessionState(null);
+    window.addEventListener(AUTH_UNAUTHORIZED_EVENT, handleUnauthorized);
+    return () => window.removeEventListener(AUTH_UNAUTHORIZED_EVENT, handleUnauthorized);
+  }, []);
+
   const setSession = (next: AuthSession) => {
     authStorage.setSession(next);
     setSessionState(next);
   };
 
-  const signInDemo = (role: UserRole, branchId = 'CN01') => {
-    const demoSession: AuthSession = {
-      accessToken: 'demo-scaffold-token',
-      user: {
-        userId: `DEMO_${role.toUpperCase()}`,
-        role,
-        branchId: role === 'headquarters' || role === 'member' ? undefined : branchId,
-        branchName:
-          role === 'headquarters'
-            ? 'All Branches'
-            : role === 'member'
-              ? undefined
-              : `Branch ${branchId}`,
-        displayName: `Preview (${role})`,
-      },
-    };
-    setSession(demoSession);
+  const signInDemo = async (role: UserRole, branchId = 'CN01') => {
+    const response = await apiClient.post<AuthSession>('/auth/login', {
+      identifier: 'demo',
+      password: 'demo',
+      role,
+      branchId,
+    });
+    setSession(response.data);
   };
 
   const signOut = () => {

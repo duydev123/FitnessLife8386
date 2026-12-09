@@ -40,6 +40,17 @@ export function errorHandler(
   res: Response<ApiErrorResponse>,
   _next: NextFunction,
 ): void {
+  if (err instanceof AggregateError) {
+    res.status(503).json({
+      success: false,
+      error: {
+        code: 'DATABASE_UNAVAILABLE',
+        message: 'Database is unavailable',
+      },
+    });
+    return;
+  }
+
   if (err instanceof AppError) {
     res.status(err.statusCode).json({
       success: false,

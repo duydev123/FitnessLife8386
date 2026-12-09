@@ -1,60 +1,39 @@
 :root {
-  /* Stitch Cal.com Minimalist SaaS — Brand & Primary */
-  --fl-primary: #242424;
-  --fl-primary-hover: #373737;
-  --fl-primary-active: #171717;
-  --fl-primary-soft: #f3f4f6;
-  --fl-on-primary: #ffffff;
+  /* Monochrome Minimalist Palette (matching FitnessLife UI) */
+  --fl-primary: #18181b;
+  --fl-primary-hover: #27272a;
+  --fl-primary-active: #09090b;
+  --fl-primary-soft: #f4f4f5;
 
-  --fl-secondary: #242424;
-  --fl-secondary-hover: #373737;
-  --fl-secondary-soft: #f3f4f6;
+  --fl-secondary: #52525b;
+  --fl-secondary-hover: #3f3f46;
+  --fl-secondary-soft: #f4f4f5;
 
-  /* Background & Surface */
-  --fl-bg-canvas: #ffffff;
+  --fl-bg-canvas: #f4f4f5;
   --fl-bg-surface: #ffffff;
-  --fl-bg-subtle: #f3f4f6;
-  --fl-bg-dark: #171717;
+  --fl-bg-subtle: #f4f4f5;
+  --fl-bg-dark: #0a0a0a;
 
-  /* Sidebar */
-  --fl-sidebar-surface: #fafafa;
-  --fl-sidebar-ink: #171717;
+  --fl-border: #dcdce0;
+  --fl-border-strong: #c4c4ca;
 
-  /* Borders & Focus */
-  --fl-border: #e5e7eb;
-  --fl-border-strong: #d1d5db;
-  --fl-focus-ring: #9ca3af;
-
-  /* Text */
-  --fl-text-primary: #242424;
-  --fl-text-secondary: #676b75;
-  --fl-text-muted: #676b75;
+  --fl-text-primary: #0a0a0a;
+  --fl-text-secondary: #3f3f46;
+  --fl-text-muted: #52525b;
   --fl-text-inverse: #ffffff;
 
-  /* Charts */
-  --fl-chart-gray: #777778;
-
-  /* Semantic Status */
   --fl-success: #15803d;
-  --fl-success-soft: #f0fdf4;
-  --fl-on-success-soft: #166534;
-
+  --fl-success-soft: #dcfce7;
   --fl-warning: #b45309;
-  --fl-warning-soft: #fffbeb;
-  --fl-on-warning-soft: #92400e;
+  --fl-warning-soft: #fef3c7;
+  --fl-danger: #b91c1c;
+  --fl-danger-soft: #fee2e2;
+  --fl-info: #0369a1;
+  --fl-info-soft: #e0f2fe;
 
-  --fl-danger: #e40014;
-  --fl-danger-soft: #fef2f2;
-  --fl-on-danger-soft: #991b1b;
-
-  --fl-info: #242424;
-  --fl-info-soft: #f3f4f6;
-  --fl-on-info-soft: #242424;
-
-  /* Layout Dimensions */
-  --fl-sidebar-width: 240px;
-  --fl-sidebar-collapsed-width: 72px;
-  --fl-header-height: 64px;
+  --fl-sidebar-width: 268px;
+  --fl-sidebar-collapsed-width: 76px;
+  --fl-header-height: 68px;
 
   /* Spacing Scale (4px / 8px base) */
   --fl-space-xs: 4px;
@@ -72,17 +51,11 @@
   --fl-radius-xl: 12px;
   --fl-radius-full: 9999px;
 
-  /* Flat Border-First Elevation */
-  --fl-shadow-sm: none;
-  --fl-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.06);
-  --fl-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --fl-shadow-sm: 0 1px 2px 0 rgba(24, 24, 27, 0.04);
+  --fl-shadow-md: 0 4px 6px -1px rgba(24, 24, 27, 0.07), 0 2px 4px -2px rgba(24, 24, 27, 0.04);
+  --fl-shadow-lg: 0 10px 15px -3px rgba(24, 24, 27, 0.09), 0 4px 6px -4px rgba(24, 24, 27, 0.05);
 
   /* Typography */
-  --fl-font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --fl-font-sans: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --fl-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-
-  /* Motion */
-  --fl-duration-fast: 100ms;
-  --fl-duration-enter: 200ms;
-  --fl-duration-exit: 150ms;
 }

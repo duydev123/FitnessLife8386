@@ -38,9 +38,11 @@ export function EmptyState({
 export function ErrorState({
   message = 'Đã xảy ra lỗi khi tải dữ liệu.',
   onRetry,
+  retryLabel = 'Retry',
 }: {
   message?: string;
   onRetry?: () => void;
+  retryLabel?: string;
 }) {
   return (
     <div
@@ -60,7 +62,7 @@ export function ErrorState({
       <span style={{ fontSize: '14px', fontWeight: 500 }}>{message}</span>
       {onRetry && (
         <Button variant="outline" size="sm" onClick={onRetry}>
-          Thử lại
+          {retryLabel}
         </Button>
       )}
     </div>
