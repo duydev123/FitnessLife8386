@@ -9,6 +9,7 @@ interface PgDatabaseError {
   code?: string;
   constraint?: string;
   detail?: string;
+  message?: string;
 }
 
 function mapPostgresError(err: PgDatabaseError): AppError | null {
@@ -25,6 +26,12 @@ function mapPostgresError(err: PgDatabaseError): AppError | null {
       return new AppError(400, 'CHECK_CONSTRAINT_VIOLATION', 'Input violates database business rule', {
         constraint: err.constraint,
       });
+    case 'P0002':
+      return new AppError(404, 'NOT_FOUND', err.message ?? 'Record not found');
+    case 'P0001':
+    case '22023':
+    case '22004':
+      return new AppError(400, 'BUSINESS_RULE_VIOLATION', err.message ?? 'Input violates database business rule');
     default:
       return null;
   }
