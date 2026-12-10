@@ -64,6 +64,14 @@ export function MemberPtBookingPage() {
 
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [detailApt, setDetailApt] = useState<MemberHistoryPtDto | null>(null);
+  const [rescheduleMode, setRescheduleMode] = useState(false);
+  const [rescheduleBranch, setRescheduleBranch] = useState('');
+  const [rescheduleTrainer, setRescheduleTrainer] = useState('');
+  const [rescheduleDate, setRescheduleDate] = useState(TODAY_ISO);
+  const [rescheduleSlots, setRescheduleSlots] = useState<MemberPtSlotDto[]>([]);
+  const [rescheduleLoadingSlots, setRescheduleLoadingSlots] = useState(false);
+  const [rescheduleSelectedSlot, setRescheduleSelectedSlot] = useState<MemberPtSlotDto | null>(null);
+  const [rescheduleError, setRescheduleError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
 
@@ -140,6 +148,33 @@ export function MemberPtBookingPage() {
     };
   }, [selectedBranch, selectedTrainer, date]);
 
+  useEffect(() => {
+    if (!rescheduleMode || !rescheduleBranch || !rescheduleTrainer || !rescheduleDate) {
+      return;
+    }
+    let active = true;
+    void (async () => {
+      try {
+        const res = await memberPortalApi.getPtSlots({
+          branchId: rescheduleBranch,
+          staffId: rescheduleTrainer,
+          date: rescheduleDate,
+        });
+        if (active) {
+          setRescheduleSlots(res.data);
+          setRescheduleSelectedSlot(null);
+        }
+      } catch {
+        if (active) setRescheduleSlots([]);
+      } finally {
+        if (active) setRescheduleLoadingSlots(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [rescheduleMode, rescheduleBranch, rescheduleTrainer, rescheduleDate]);
+
   const calendarCells = useMemo(() => {
     const firstDay = new Date(calCursor.year, calCursor.month, 1);
     const daysInMonth = new Date(calCursor.year, calCursor.month + 1, 0).getDate();
@@ -189,6 +224,7 @@ export function MemberPtBookingPage() {
     try {
       await memberPortalApi.cancelPt(maLichHen);
       setDetailApt(null);
+      setRescheduleMode(false);
       setFeedback({ tone: 'success', text: `Đã hủy lịch hẹn ${maLichHen}` });
       await reloadData();
     } catch (err) {
@@ -196,6 +232,51 @@ export function MemberPtBookingPage() {
         tone: 'danger',
         text: err instanceof ApiClientError ? err.message : 'Không thể hủy lịch hẹn',
       });
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function openDetailModal(apt: MemberHistoryPtDto) {
+    setDetailApt(apt);
+    setRescheduleMode(false);
+    setRescheduleError(null);
+    setRescheduleSelectedSlot(null);
+  }
+
+  function startReschedule(apt: MemberHistoryPtDto) {
+    setRescheduleBranch(apt.maChiNhanh);
+    setRescheduleTrainer(apt.maNhanVien);
+    setRescheduleDate(apt.ngayTap >= TODAY_ISO ? apt.ngayTap : TODAY_ISO);
+    setRescheduleSelectedSlot(null);
+    setRescheduleError(null);
+    setRescheduleLoadingSlots(true);
+    setRescheduleMode(true);
+  }
+
+  async function handleReschedule() {
+    if (!detailApt || !rescheduleBranch || !rescheduleTrainer || !rescheduleSelectedSlot) return;
+    setSubmitting(true);
+    setRescheduleError(null);
+    setFeedback(null);
+    try {
+      await memberPortalApi.reschedulePt(detailApt.maLichHen, {
+        maChiNhanh: rescheduleBranch,
+        maNhanVien: rescheduleTrainer,
+        ngayTap: rescheduleDate,
+        batDau: rescheduleSelectedSlot.batDau,
+        ketThuc: rescheduleSelectedSlot.ketThuc,
+      });
+      const updatedLabel = `${formatVnDate(rescheduleDate)} (${rescheduleSelectedSlot.batDau} – ${rescheduleSelectedSlot.ketThuc})`;
+      const aptId = detailApt.maLichHen;
+      setDetailApt(null);
+      setRescheduleMode(false);
+      setFeedback({ tone: 'success', text: `Đã đổi lịch hẹn ${aptId} sang ${updatedLabel}` });
+      await reloadData();
+    } catch (err) {
+      setRescheduleError(
+        err instanceof ApiClientError ? err.message : 'Không thể đổi lịch hẹn PT',
+      );
     } finally {
       setSubmitting(false);
     }
@@ -252,7 +333,7 @@ export function MemberPtBookingPage() {
       header: 'Thao tác',
       align: 'right',
       render: (r) => (
-        <Button size="sm" variant="outline" onClick={() => setDetailApt(r)}>
+        <Button size="sm" variant="outline" onClick={() => openDetailModal(r)}>
           Chi tiết
         </Button>
       ),
@@ -282,11 +363,10 @@ export function MemberPtBookingPage() {
             role="tab"
             aria-selected={activeTab === 'book'}
             onClick={() => setActiveTab('book')}
-            className={`pb-2.5 border-b-2 text-[14px] leading-5 font-medium transition-colors ${
-              activeTab === 'book'
+            className={`pb-2.5 border-b-2 text-[14px] leading-5 font-medium transition-colors ${activeTab === 'book'
                 ? 'border-[#242424] text-[#242424]'
                 : 'border-transparent text-[#676B75] hover:text-[#242424]'
-            }`}
+              }`}
           >
             Đặt lịch mới
           </button>
@@ -295,11 +375,10 @@ export function MemberPtBookingPage() {
             role="tab"
             aria-selected={activeTab === 'my-appointments'}
             onClick={() => setActiveTab('my-appointments')}
-            className={`pb-2.5 border-b-2 text-[14px] leading-5 font-medium transition-colors ${
-              activeTab === 'my-appointments'
+            className={`pb-2.5 border-b-2 text-[14px] leading-5 font-medium transition-colors ${activeTab === 'my-appointments'
                 ? 'border-[#242424] text-[#242424]'
                 : 'border-transparent text-[#676B75] hover:text-[#242424]'
-            }`}
+              }`}
           >
             Lịch hẹn của tôi
           </button>
@@ -309,11 +388,10 @@ export function MemberPtBookingPage() {
       {feedback && (
         <div
           role="status"
-          className={`p-3.5 rounded-lg border text-[14px] ${
-            feedback.tone === 'success'
+          className={`p-3.5 rounded-lg border text-[14px] ${feedback.tone === 'success'
               ? 'border-[#15803D] bg-[#F0FDF4] text-[#166534]'
               : 'border-[#E40014] bg-[#FEF2F2] text-[#991B1B]'
-          }`}
+            }`}
         >
           {feedback.text}
         </div>
@@ -398,11 +476,10 @@ export function MemberPtBookingPage() {
                     return (
                       <div
                         key={t.maNhanVien}
-                        className={`rounded-xl border p-3.5 flex flex-col gap-3 transition-colors ${
-                          active
+                        className={`rounded-xl border p-3.5 flex flex-col gap-3 transition-colors ${active
                             ? 'border-[#242424] bg-[#FFFFFF]'
                             : 'border-[#E5E7EB] bg-[#FFFFFF]'
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center gap-2.5">
                           <div className="w-10 h-10 rounded-full bg-[#F3F4F6] text-[#242424] flex items-center justify-center text-[13px] font-semibold shrink-0">
@@ -501,13 +578,12 @@ export function MemberPtBookingPage() {
                           type="button"
                           disabled={isPast}
                           onClick={() => setDate(cell.iso!)}
-                          className={`h-8 rounded-lg text-[13px] font-medium tabular-nums transition-colors ${
-                            isSelected
+                          className={`h-8 rounded-lg text-[13px] font-medium tabular-nums transition-colors ${isSelected
                               ? 'bg-[#242424] text-[#FFFFFF]'
                               : isPast
                                 ? 'text-[#D1D5DB] bg-[#F9FAFB] cursor-not-allowed'
                                 : 'text-[#242424] hover:bg-[#F3F4F6]'
-                          }`}
+                            }`}
                         >
                           {cell.day}
                         </button>
@@ -552,13 +628,12 @@ export function MemberPtBookingPage() {
                             type="button"
                             disabled={!s.available}
                             onClick={() => setSelectedSlot(s)}
-                            className={`h-10 px-2.5 rounded-lg border text-[13px] font-mono tabular-nums transition-colors ${
-                              active
+                            className={`h-10 px-2.5 rounded-lg border text-[13px] font-mono tabular-nums transition-colors ${active
                                 ? 'border-[#242424] bg-[#242424] text-[#FFFFFF] font-semibold'
                                 : !s.available
                                   ? 'border-[#E5E7EB] bg-[#F3F4F6] text-[#9CA3AF] line-through cursor-not-allowed'
                                   : 'border-[#E5E7EB] bg-[#FFFFFF] text-[#242424] hover:border-[#242424]'
-                            }`}
+                              }`}
                           >
                             {s.batDau} – {s.ketThuc}
                           </button>
@@ -729,13 +804,16 @@ export function MemberPtBookingPage() {
         </div>
       </Modal>
 
-      {/* Appointment Detail Modal */}
+      {/* Appointment Detail & Reschedule Modal */}
       <Modal
         open={detailApt !== null}
-        title="Chi tiết lịch hẹn PT"
-        onClose={() => setDetailApt(null)}
+        title={rescheduleMode ? 'Đổi lịch hẹn PT' : 'Chi tiết lịch hẹn PT'}
+        onClose={() => {
+          setDetailApt(null);
+          setRescheduleMode(false);
+        }}
       >
-        {detailApt && (
+        {detailApt && !rescheduleMode && (
           <div className="flex flex-col gap-4">
             <div className="rounded-lg bg-[#F3F4F6] p-3.5 flex flex-col gap-2 text-[13px]">
               <div className="flex items-center justify-between">
@@ -770,19 +848,177 @@ export function MemberPtBookingPage() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-2.5">
-              <Button variant="outline" onClick={() => setDetailApt(null)}>
+            <div className="flex flex-wrap justify-end gap-2.5">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setDetailApt(null);
+                  setRescheduleMode(false);
+                }}
+              >
                 Đóng
               </Button>
               {detailApt.trangThai === 'Đã đặt' && (
-                <Button
-                  variant="danger"
-                  loading={submitting}
-                  onClick={() => void handleCancel(detailApt.maLichHen)}
-                >
-                  Hủy lịch hẹn
-                </Button>
+                <>
+                  <Button
+                    variant="outline"
+                    disabled={submitting}
+                    onClick={() => startReschedule(detailApt)}
+                  >
+                    Đổi lịch
+                  </Button>
+                  <Button
+                    variant="danger"
+                    loading={submitting}
+                    onClick={() => void handleCancel(detailApt.maLichHen)}
+                  >
+                    Hủy lịch hẹn
+                  </Button>
+                </>
               )}
+            </div>
+          </div>
+        )}
+
+        {detailApt && rescheduleMode && (
+          <div className="flex flex-col gap-4">
+            <div className="rounded-lg bg-[#F3F4F6] px-3.5 py-2.5 text-[12px] text-[#676B75] flex items-center justify-between">
+              <span>Lịch hiện tại</span>
+              <span className="font-mono font-medium text-[#242424]">
+                {formatVnDate(detailApt.ngayTap)} · {detailApt.batDau} – {detailApt.ketThuc}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="reschedule-branch" className="text-[12px] font-medium text-[#676B75]">
+                  Chi nhánh
+                </label>
+                <select
+                  id="reschedule-branch"
+                  value={rescheduleBranch}
+                  onChange={(e) => {
+                    const nextBranch = e.target.value;
+                    setRescheduleLoadingSlots(true);
+                    setRescheduleBranch(nextBranch);
+                    const nextTrainers = options.trainers.filter((t) => t.maChiNhanh === nextBranch);
+                    if (!nextTrainers.some((t) => t.maNhanVien === rescheduleTrainer)) {
+                      setRescheduleTrainer(nextTrainers[0]?.maNhanVien ?? '');
+                    }
+                  }}
+                  className="h-10 px-2.5 rounded-lg border border-[#E5E7EB] bg-white text-[13px] font-medium text-[#242424]"
+                >
+                  {options.branches.map((b) => (
+                    <option key={b.maChiNhanh} value={b.maChiNhanh}>
+                      {b.tenChiNhanh}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="reschedule-trainer" className="text-[12px] font-medium text-[#676B75]">
+                  Huấn luyện viên
+                </label>
+                <select
+                  id="reschedule-trainer"
+                  value={rescheduleTrainer}
+                  onChange={(e) => {
+                    setRescheduleLoadingSlots(true);
+                    setRescheduleTrainer(e.target.value);
+                  }}
+                  className="h-10 px-2.5 rounded-lg border border-[#E5E7EB] bg-white text-[13px] font-medium text-[#242424]"
+                >
+                  {options.trainers
+                    .filter((t) => t.maChiNhanh === rescheduleBranch)
+                    .map((t) => (
+                      <option key={t.maNhanVien} value={t.maNhanVien}>
+                        {t.hoTen}
+                      </option>
+                    ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="reschedule-date" className="text-[12px] font-medium text-[#676B75]">
+                Ngày tập mới
+              </label>
+              <input
+                id="reschedule-date"
+                type="date"
+                min={TODAY_ISO}
+                value={rescheduleDate}
+                onChange={(e) => {
+                  setRescheduleLoadingSlots(true);
+                  setRescheduleDate(e.target.value);
+                }}
+                className="h-10 px-3 rounded-lg border border-[#E5E7EB] bg-white text-[13px] font-mono text-[#242424]"
+              />
+            </div>
+
+            <div className="flex flex-col gap-2">
+              <div className="text-[12px] font-medium text-[#676B75]">
+                Khung giờ khả dụng ({formatVnDate(rescheduleDate)})
+              </div>
+              {rescheduleLoadingSlots ? (
+                <div className="text-[13px] text-[#676B75] py-3">Đang kiểm tra khung giờ...</div>
+              ) : rescheduleSlots.length === 0 ? (
+                <div className="rounded-lg bg-[#F3F4F6] p-3 text-[13px] text-[#676B75]">
+                  Không có khung giờ làm việc cho huấn luyện viên vào ngày này.
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto pr-1">
+                  {rescheduleSlots.map((slot) => {
+                    const isSelected =
+                      rescheduleSelectedSlot?.batDau === slot.batDau &&
+                      rescheduleSelectedSlot?.ketThuc === slot.ketThuc;
+                    return (
+                      <button
+                        key={`${slot.batDau}-${slot.ketThuc}`}
+                        type="button"
+                        disabled={!slot.available}
+                        onClick={() => setRescheduleSelectedSlot(slot)}
+                        className={`px-2.5 py-2 rounded-lg border text-[12px] font-mono font-medium transition-colors tabular-nums ${!slot.available
+                            ? 'border-[#E5E7EB] bg-[#F3F4F6] text-[#9CA3AF] line-through cursor-not-allowed'
+                            : isSelected
+                              ? 'border-[#242424] bg-[#242424] text-white'
+                              : 'border-[#E5E7EB] bg-white text-[#242424] hover:border-[#242424]'
+                          }`}
+                      >
+                        {slot.batDau} – {slot.ketThuc}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {rescheduleError && (
+              <div className="rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-3 py-2 text-[13px] text-[#991B1B]">
+                {rescheduleError}
+              </div>
+            )}
+
+            <div className="flex justify-end gap-2.5">
+              <Button
+                variant="outline"
+                disabled={submitting}
+                onClick={() => {
+                  setRescheduleMode(false);
+                  setRescheduleError(null);
+                }}
+              >
+                Quay lại
+              </Button>
+              <Button
+                variant="primary"
+                loading={submitting}
+                disabled={!rescheduleSelectedSlot || !rescheduleBranch || !rescheduleTrainer}
+                onClick={() => void handleReschedule()}
+              >
+                Lưu thay đổi
+              </Button>
             </div>
           </div>
         )}

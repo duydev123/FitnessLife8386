@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '../src/contexts/AuthContext';
 import { MemberMembershipsPage } from '../src/pages/member/MemberMembershipsPage';
 import { MemberOverviewPage } from '../src/pages/member/MemberOverviewPage';
+import { MemberPtBookingPage } from '../src/pages/member/MemberPtBookingPage';
 import { authStorage } from '../src/services/authStorage';
 import { memberPortalApi, type MemberOverviewDto } from '../src/services/memberPortalApi';
 import { ROLES } from '../src/types/auth.types';
@@ -190,6 +191,98 @@ describe('Member Overview & My Memberships (0, 1, 3, 4, 10, 20 packages)', () =>
       expect(spy).toHaveBeenCalledWith(expect.objectContaining({ page: 2, limit: 6 }));
     });
     expect(screen.getByText('Trang 2 / 4')).toBeTruthy();
+  });
+});
+
+describe('MemberPtBookingPage — Reschedule flow', () => {
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+    vi.restoreAllMocks();
+  });
+
+  it('opens reschedule mode from appointment detail and submits sp_doi_lich_hen_pt payload', async () => {
+    authStorage.setSession({
+      accessToken: 'tok',
+      user: { userId: 'TK1', role: ROLES.MEMBER, displayName: 'Nguyễn Minh Anh' },
+    });
+
+    const futureDate = addDaysIso(3);
+    vi.spyOn(memberPortalApi, 'getPtOptions').mockResolvedValue({
+      success: true,
+      data: {
+        branches: [{ maChiNhanh: 'CN01', tenChiNhanh: 'Quận 1 — Lê Lợi', diaChi: '68 Lê Lợi' }],
+        trainers: [{ maNhanVien: 'NV01', hoTen: 'Trần Đức Huy', maChiNhanh: 'CN01' }],
+        packages: [{ maDangKy: 'DK_PT_1', tenGoi: 'Gói PT 1-1', ngayKetThuc: addDaysIso(30), soBuoiPTConLai: 6 }],
+      },
+    });
+    vi.spyOn(memberPortalApi, 'getPtHistory').mockResolvedValue({
+      success: true,
+      data: [
+        {
+          maLichHen: 'LH_TEST_01',
+          maDangKy: 'DK_PT_1',
+          maChiNhanh: 'CN01',
+          tenChiNhanh: 'Quận 1 — Lê Lợi',
+          maNhanVien: 'NV01',
+          tenHlv: 'Trần Đức Huy',
+          ngayTap: futureDate,
+          batDau: '09:00',
+          ketThuc: '10:00',
+          trangThai: 'Đã đặt',
+          diemDanhGia: null,
+          nhanXet: null,
+          canReview: false,
+        },
+      ],
+    });
+    vi.spyOn(memberPortalApi, 'getPtSlots').mockResolvedValue({
+      success: true,
+      data: [
+        { batDau: '09:00', ketThuc: '10:00', available: false },
+        { batDau: '14:00', ketThuc: '15:00', available: true },
+      ],
+    });
+    const rescheduleSpy = vi.spyOn(memberPortalApi, 'reschedulePt').mockResolvedValue({
+      success: true,
+      data: { updated: true },
+    });
+
+    render(
+      <AuthProvider>
+        <MemoryRouter initialEntries={['/member/pt-booking']}>
+          <MemberPtBookingPage />
+        </MemoryRouter>
+      </AuthProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('tab', { name: 'Lịch hẹn của tôi' })).toBeTruthy();
+    });
+    fireEvent.click(screen.getByRole('tab', { name: 'Lịch hẹn của tôi' }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Chi tiết' })).toBeTruthy();
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Chi tiết' }));
+
+    const rescheduleBtn = await screen.findByRole('button', { name: 'Đổi lịch' });
+    fireEvent.click(rescheduleBtn);
+
+    const newSlotBtn = await screen.findByRole('button', { name: '14:00 – 15:00' });
+    fireEvent.click(newSlotBtn);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
+
+    await waitFor(() => {
+      expect(rescheduleSpy).toHaveBeenCalledWith('LH_TEST_01', {
+        maChiNhanh: 'CN01',
+        maNhanVien: 'NV01',
+        ngayTap: futureDate,
+        batDau: '14:00',
+        ketThuc: '15:00',
+      });
+    });
   });
 });
 
