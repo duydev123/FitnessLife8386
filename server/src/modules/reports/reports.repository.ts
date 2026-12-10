@@ -257,7 +257,7 @@ export const reportsRepository = {
         ci.MaCheckIn AS "checkInId",
         ci.MaHoiVien AS "memberId",
         hv.HoTen AS "fullName",
-        hhv.TenHang AS "tierName",
+        COALESCE(hhv.TenHang, 'Chưa xếp hạng') AS "tierName",
         ci.ThoiGianVao AS "checkInTime",
         ci.ThoiGianRa AS "checkOutTime",
         GREATEST(
@@ -267,7 +267,7 @@ export const reportsRepository = {
         CASE WHEN ci.ThoiGianRa IS NULL THEN 'active' ELSE 'completed' END AS "status"
       FROM CHECK_IN ci
       JOIN HOI_VIEN hv ON hv.MaHoiVien = ci.MaHoiVien
-      JOIN HANG_HOI_VIEN hhv ON hhv.MaHang = hv.MaHang
+      LEFT JOIN HANG_HOI_VIEN hhv ON hhv.MaHang = hv.MaHang
       WHERE ${whereClause}
       ORDER BY ci.ThoiGianVao DESC, ci.MaCheckIn DESC
       LIMIT $${limitIdx} OFFSET $${offsetIdx}

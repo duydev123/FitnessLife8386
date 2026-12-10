@@ -220,7 +220,7 @@ export const membershipsRepository = {
           hd.MaHoiVien AS "memberId",
           hv.HoTen AS "memberName",
           hv.SDT AS "memberPhone",
-          hhv.TenHang AS "memberTier",
+          COALESCE(hhv.TenHang, 'Chưa xếp hạng') AS "memberTier",
           hv.DiemTichLuy AS "memberLoyaltyPoints",
           hd.NgayLap AS "createdAt",
           hd.TongTien::text AS "grossAmount",
@@ -231,7 +231,7 @@ export const membershipsRepository = {
         FROM public.HOA_DON hd
         JOIN public.CHI_NHANH cn ON cn.MaChiNhanh = hd.MaChiNhanh
         JOIN public.HOI_VIEN hv ON hv.MaHoiVien = hd.MaHoiVien
-        JOIN public.HANG_HOI_VIEN hhv ON hhv.MaHang = hv.MaHang
+        LEFT JOIN public.HANG_HOI_VIEN hhv ON hhv.MaHang = hv.MaHang
         LEFT JOIN public.NHAN_VIEN nv ON nv.MaNhanVien = hd.MaNhanVien
         WHERE hd.MaHoaDon = $1
         `,

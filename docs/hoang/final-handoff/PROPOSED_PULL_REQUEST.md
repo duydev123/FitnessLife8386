@@ -19,6 +19,9 @@
   - **Cửa hàng, Giỏ hàng, Checkout & Hóa đơn**: Luồng trọn vẹn `/member/plans` → Giỏ hàng → Checkout (`VNPay`/`Thẻ`) → Cổng thanh toán giả lập (`TEST MODE`) → Kết quả → Chi tiết hóa đơn → Danh sách hóa đơn (`/member/invoices`). Bảo vệ external webhook bằng HMAC-SHA256.
   - **Đặt lịch, Đổi lịch & Hủy lịch PT (`/member/pt-booking`)**: Đặt lịch (`sp_dat_lich_hen_pt`), Đổi lịch trong modal chi tiết (`sp_doi_lich_hen_pt`), Hủy lịch (`sp_huy_lich_hen_pt`).
   - **Lịch sử & Đánh giá (`/member/history`)**: 4 tabs dữ liệu thật từ PostgreSQL.
+- **Chính sách xếp hạng hội viên mới (`step11_membership_ranking_policy.sql`)**:
+  - Hội viên mới mặc định `UNRANKED` (`HOI_VIEN.MaHang = NULL`, chiết khấu `0%`), không fallback `SILVER`.
+  - Cập nhật `HANG_HOI_VIEN` (`SILVER`: `5.000.000đ` / `5%`, `GOLD`: `15.000.000đ` / `10%`, `PLATINUM`: `30.000.000đ` / `15%`), `fn_xet_hang_hoivien`, `fn_tinh_giamgia_theo_hang`, chuyển **15/15** truy vấn backend sang `LEFT JOIN HANG_HOI_VIEN`, cập nhật Front Desk/POS/Member/HQ UI & Stitch, bảo toàn nguyên vẹn hạng hội viên cũ trên `fitnesslife_dev`.
 - **Đồng bộ `origin/main` (`1556beb`)**:
   - Đã merge `origin/main` (PR #11) tại `e809b10` và giải quyết xung đột duy nhất ở `server/src/middleware/error.middleware.ts` (giữ nguyên mã lỗi HQ và Hoàng).
 

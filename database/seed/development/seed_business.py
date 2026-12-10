@@ -86,9 +86,9 @@ def seed_business_data(cur, rng: random.Random, today: date, now: datetime) -> N
     cur.execute(
         """
         INSERT INTO public.HANG_HOI_VIEN (MaHang, TenHang, DieuKienChiTieu, TyLeChietKhau) VALUES
-          ('SILVER', 'Silver', 0, 0.000),
-          ('GOLD', 'Gold', 10000000, 0.050),
-          ('PLATINUM', 'Platinum', 25000000, 0.100)
+          ('SILVER', 'Silver', 5000000, 0.050),
+          ('GOLD', 'Gold', 15000000, 0.100),
+          ('PLATINUM', 'Platinum', 30000000, 0.150)
         ON CONFLICT (MaHang) DO NOTHING
         """
     )

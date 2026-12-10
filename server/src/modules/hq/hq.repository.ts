@@ -381,14 +381,14 @@ export const hqRepository = {
   },
 
   async tierDistribution(): Promise<{ totalMembers: number; items: Array<Omit<HqTierDistributionItemDto, 'percentage'>> }> {
-    // "Chưa có hạng" = hội viên chưa phát sinh chi tiêu hợp lệ trong năm hiện tại (TongChiTieuNam = 0)
+    // "Chưa có hạng" = hội viên chưa được xếp hạng (MaHang IS NULL / UNRANKED)
     const { rows } = await dbPool.query<{ code: string; name: string; cnt: string; ord: number }>(
       `
       SELECT 'UNRANKED' AS code, 'Chưa có hạng' AS name,
-             (SELECT COUNT(*) FROM HOI_VIEN WHERE TongChiTieuNam <= 0)::text AS cnt, 0 AS ord
+             (SELECT COUNT(*) FROM HOI_VIEN WHERE MaHang IS NULL)::text AS cnt, 0 AS ord
       UNION ALL
       SELECT h.MaHang, h.TenHang,
-             (SELECT COUNT(*) FROM HOI_VIEN hv WHERE hv.MaHang = h.MaHang AND hv.TongChiTieuNam > 0)::text,
+             (SELECT COUNT(*) FROM HOI_VIEN hv WHERE hv.MaHang = h.MaHang)::text,
              1 + ROW_NUMBER() OVER (ORDER BY h.DieuKienChiTieu ASC)::int
       FROM HANG_HOI_VIEN h
       ORDER BY ord
