@@ -1,5 +1,5 @@
 import type { AuthUser } from '../../types/auth.types.js';
-import { BRANCH_SCOPED_ROLES } from '../../types/roles.js';
+import { BRANCH_SCOPED_ROLES, ROLES } from '../../types/roles.js';
 import { AppError } from '../../utils/appError.js';
 import { checkinRepository } from './checkin.repository.js';
 import type {
@@ -109,10 +109,16 @@ export const checkinService = {
     };
   },
 
-  async getOccupancy(branchId: string): Promise<BranchOccupancyDto> {
-    const occupancy = await checkinRepository.getBranchOccupancy(branchId, 25);
+  async getOccupancy(branchId: string, role?: AuthUser['role']): Promise<BranchOccupancyDto> {
+    const occupancy = await checkinRepository.getBranchOccupancy(branchId, role === ROLES.KIOSK ? 0 : 25);
     if (!occupancy) {
       throw new AppError(404, 'BRANCH_NOT_FOUND', `Chi nhánh ${branchId} không tồn tại`);
+    }
+    if (role === ROLES.KIOSK) {
+      return {
+        ...occupancy,
+        activeSessions: [],
+      };
     }
     return occupancy;
   },

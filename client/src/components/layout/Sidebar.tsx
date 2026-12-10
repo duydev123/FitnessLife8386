@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Building2,
   Calendar,
@@ -70,11 +71,17 @@ interface SidebarProps {
 
 interface SidebarContentProps {
   collapsed?: boolean;
+  isMobile?: boolean;
   onNavigate?: () => void;
   mobileHeaderAction?: ReactNode;
 }
 
-function SidebarContent({ collapsed = false, onNavigate, mobileHeaderAction }: SidebarContentProps) {
+function SidebarContent({
+  collapsed = false,
+  isMobile = false,
+  onNavigate,
+  mobileHeaderAction,
+}: SidebarContentProps) {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const items = user ? ROLE_NAVIGATION[user.role] : [];
@@ -92,21 +99,23 @@ function SidebarContent({ collapsed = false, onNavigate, mobileHeaderAction }: S
         flexDirection: 'column',
         justifyContent: 'space-between',
         padding: '16px 12px',
-        height: '100%',
-        minHeight: '100vh',
+        height: isMobile ? '100%' : '100vh',
+        minHeight: isMobile ? '100%' : '100vh',
+        boxSizing: 'border-box',
       }}
     >
-      <div>
+      <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: collapsed ? 'center' : 'space-between',
             gap: '10px',
-            padding: '4px 8px 18px',
+            padding: '4px 8px 14px',
+            flexShrink: 0,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
             <div
               style={{
                 width: '38px',
@@ -128,7 +137,8 @@ function SidebarContent({ collapsed = false, onNavigate, mobileHeaderAction }: S
                   fontWeight: 700,
                   fontSize: '1.2rem',
                   letterSpacing: '-0.025em',
-                  color: 'var(--fl-text-primary)',
+                  color: 'var(--fl-sidebar-ink, #171717)',
+                  whiteSpace: 'nowrap',
                 }}
               >
                 FitnessLife
@@ -144,7 +154,10 @@ function SidebarContent({ collapsed = false, onNavigate, mobileHeaderAction }: S
             display: 'flex',
             flexDirection: 'column',
             gap: '4px',
-            padding: '12px',
+            padding: '8px 4px',
+            flex: 1,
+            overflowY: 'auto',
+            minHeight: 0,
           }}
         >
           {items.map((item) => (
@@ -179,10 +192,11 @@ function SidebarContent({ collapsed = false, onNavigate, mobileHeaderAction }: S
         <div
           style={{
             borderTop: '1px solid var(--fl-border)',
-            paddingTop: '14px',
+            paddingTop: '12px',
             display: 'flex',
             flexDirection: 'column',
-            gap: '10px',
+            gap: '8px',
+            flexShrink: 0,
           }}
         >
           <div
@@ -261,6 +275,103 @@ function SidebarContent({ collapsed = false, onNavigate, mobileHeaderAction }: S
 }
 
 export function Sidebar({ collapsed = false, mobileOpen = false, onCloseMobile }: SidebarProps) {
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!mobileOpen) {
+      if (previousFocusRef.current) {
+        previousFocusRef.current.focus();
+        previousFocusRef.current = null;
+      }
+      return;
+    }
+
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeBtnRef.current?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onCloseMobile?.();
+      }
+    };
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) {
+        onCloseMobile?.();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', handleResize);
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [mobileOpen, onCloseMobile]);
+
+  const mobileDrawer =
+    mobileOpen && typeof document !== 'undefined'
+      ? createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu điều hướng"
+            onClick={onCloseMobile}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              backgroundColor: 'rgba(23, 23, 23, 0.45)',
+              zIndex: 50,
+              display: 'flex',
+            }}
+          >
+            <aside
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                position: 'relative',
+                zIndex: 51,
+                width: '280px',
+                maxWidth: '85vw',
+                height: '100dvh',
+                backgroundColor: 'var(--fl-sidebar-surface, #fafafa)',
+                color: 'var(--fl-sidebar-ink, #171717)',
+                borderRight: '1px solid var(--fl-border)',
+                boxShadow: 'var(--fl-shadow-lg)',
+                display: 'flex',
+                flexDirection: 'column',
+              }}
+            >
+              <SidebarContent
+                isMobile
+                onNavigate={onCloseMobile}
+                mobileHeaderAction={
+                  <button
+                    ref={closeBtnRef}
+                    type="button"
+                    onClick={onCloseMobile}
+                    aria-label="Đóng menu"
+                    style={{
+                      padding: '8px',
+                      borderRadius: 'var(--fl-radius-sm)',
+                      border: '1px solid transparent',
+                      background: 'transparent',
+                      color: 'var(--fl-text-muted)',
+                      cursor: 'pointer',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <X size={18} aria-hidden="true" />
+                  </button>
+                }
+              />
+            </aside>
+          </div>,
+          document.body,
+        )
+      : null;
+
   return (
     <>
       <aside
@@ -269,10 +380,13 @@ export function Sidebar({ collapsed = false, mobileOpen = false, onCloseMobile }
         style={{
           width: collapsed ? 'var(--fl-sidebar-collapsed-width)' : 'var(--fl-sidebar-width)',
           flexShrink: 0,
-          backgroundColor: 'var(--fl-sidebar-surface)',
-          color: 'var(--fl-sidebar-ink)',
+          backgroundColor: 'var(--fl-sidebar-surface, #fafafa)',
+          color: 'var(--fl-sidebar-ink, #171717)',
           borderRight: '1px solid var(--fl-border)',
           minHeight: '100vh',
+          position: 'sticky',
+          top: 0,
+          height: '100vh',
           transition: 'width var(--fl-duration-exit) ease-out',
         }}
       >
@@ -281,53 +395,7 @@ export function Sidebar({ collapsed = false, mobileOpen = false, onCloseMobile }
         </div>
       </aside>
 
-      {mobileOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menu điều hướng"
-          onClick={onCloseMobile}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(23, 23, 23, 0.35)',
-            zIndex: 60,
-            display: 'flex',
-          }}
-        >
-          <aside
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              width: '280px',
-              maxWidth: '85vw',
-              height: '100%',
-              backgroundColor: 'var(--fl-sidebar-surface)',
-              borderRight: '1px solid var(--fl-border)',
-            }}
-          >
-            <SidebarContent
-              onNavigate={onCloseMobile}
-              mobileHeaderAction={
-                <button
-                  type="button"
-                  onClick={onCloseMobile}
-                  aria-label="Đóng menu"
-                  style={{
-                    padding: '6px',
-                    borderRadius: 'var(--fl-radius-sm)',
-                    border: '1px solid transparent',
-                    background: 'transparent',
-                    color: 'var(--fl-text-muted)',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <X size={16} aria-hidden="true" />
-                </button>
-              }
-            />
-          </aside>
-        </div>
-      )}
+      {mobileDrawer}
     </>
   );
 }

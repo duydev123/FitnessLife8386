@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { requireAuth } from '../../middleware/auth.middleware.js';
 import { requireBranchScope } from '../../middleware/branchScope.middleware.js';
+import { kioskRateLimit } from '../../middleware/kioskRateLimit.middleware.js';
 import { requireRole } from '../../middleware/rbac.middleware.js';
 import { validateRequest } from '../../middleware/validate.middleware.js';
 import { ROLES } from '../../types/roles.js';
@@ -20,6 +21,7 @@ checkinRouter.use(requireAuth, requireBranchScope('branchId'));
 checkinRouter.post(
   '/',
   requireRole(ROLES.KIOSK, ROLES.FRONT_DESK, ROLES.BRANCH_MANAGER),
+  kioskRateLimit,
   validateRequest(checkinBodySchema),
   asyncHandler(checkinController.checkIn),
 );
@@ -27,6 +29,7 @@ checkinRouter.post(
 checkinRouter.post(
   '/checkout',
   requireRole(ROLES.KIOSK, ROLES.FRONT_DESK, ROLES.BRANCH_MANAGER),
+  kioskRateLimit,
   validateRequest(checkoutBodySchema),
   asyncHandler(checkinController.checkOut),
 );

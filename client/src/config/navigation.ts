@@ -22,10 +22,12 @@ export interface NavItem {
 
 export const ROLE_NAVIGATION: Record<UserRole, readonly NavItem[]> = {
   [ROLES.MEMBER]: [
-    { label: 'Overview', path: '/member', iconName: 'layout-dashboard' },
-    { label: 'Membership Plans', path: '/member/plans', iconName: 'credit-card' },
-    { label: 'PT Booking', path: '/member/pt-booking', iconName: 'calendar' },
-    { label: 'Check-in & Invoices', path: '/member/history', iconName: 'history' },
+    { label: 'Tổng quan', path: '/member', iconName: 'layout-dashboard' },
+    { label: 'Gói tập của tôi', path: '/member/memberships', iconName: 'credit-card' },
+    { label: 'Cửa hàng', path: '/member/plans', iconName: 'shopping-bag' },
+    { label: 'Đặt lịch PT', path: '/member/pt-booking', iconName: 'calendar' },
+    { label: 'Hóa đơn', path: '/member/invoices', iconName: 'receipt' },
+    { label: 'Lịch sử & đánh giá', path: '/member/history', iconName: 'history' },
   ],
   [ROLES.FRONT_DESK]: [
     { label: 'Quản lý hội viên', path: '/front-desk/members', iconName: 'users' },
@@ -44,9 +46,9 @@ export const ROLE_NAVIGATION: Record<UserRole, readonly NavItem[]> = {
     { label: 'Vận hành & hội viên', path: '/branch-manager/member-care', iconName: 'users' },
   ],
   [ROLES.HEADQUARTERS]: [
-    { label: 'HQ Executive', path: '/hq', iconName: 'layout-dashboard' },
-    { label: 'Branches & Catalog', path: '/hq/catalog', iconName: 'building-2' },
-    { label: 'Operations Audit', path: '/hq/operations', iconName: 'shield-check' },
+    { label: 'Tổng quan hệ thống', path: '/hq', iconName: 'layout-dashboard' },
+    { label: 'Quản lý danh mục', path: '/hq/catalog', iconName: 'building-2' },
+    { label: 'Nhân sự & điều chuyển', path: '/hq/operations', iconName: 'shield-check' },
   ],
   [ROLES.KIOSK]: [{ label: 'Kiosk Check-in', path: '/kiosk', iconName: 'scan-line' }],
 };

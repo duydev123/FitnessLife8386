@@ -20,7 +20,7 @@ export const checkinController = {
 
   async getOccupancy(req: Request, res: Response): Promise<void> {
     const branchId = req.params['branchId'] as string;
-    const data = await checkinService.getOccupancy(branchId);
+    const data = await checkinService.getOccupancy(branchId, req.user?.role);
     res.status(200).json({
       success: true,
       data,

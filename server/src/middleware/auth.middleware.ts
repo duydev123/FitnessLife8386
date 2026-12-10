@@ -7,6 +7,9 @@ import { AppError } from '../utils/appError.js';
 
 interface JwtPayload {
   sub?: string;
+  accountId?: string;
+  memberId?: string;
+  staffId?: string;
   role?: string;
   branchId?: string;
   displayName?: string;
@@ -34,6 +37,9 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction): v
 
     const user: AuthUser = {
       userId: decoded.sub,
+      accountId: decoded.accountId,
+      memberId: decoded.memberId,
+      staffId: decoded.staffId,
       role: decoded.role as UserRole,
       branchId: decoded.branchId,
       displayName: decoded.displayName,
@@ -45,4 +51,3 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction): v
     next(new AppError(401, 'INVALID_TOKEN', 'Authorization token is invalid or expired'));
   }
 }
-

@@ -1,0 +1,21 @@
+# 02 — Findings Closure Matrix (`F-REV-01` .. `F-REV-16`)
+
+| Finding ID | Previous Severity | Root Cause | Fix | Files | Test Evidence | Current Status |
+|---|---|---|---|---|---|---|
+| `F-REV-01` | HIGH | `signature` tùy chọn trên `/store/payment-callback` | Bổ sung `POST /store/webhook` bắt buộc `VNPAY_WEBHOOK_SECRET`, HMAC-SHA256 `timingSafeEqual`, kiểm tra `amount`/`paymentMethod`/`transactionRef` | `member-portal.routes.ts`, `member-portal.service.ts`, `member-portal.repository.ts`, `member-portal.schema.ts` | `hoang_remediation_security.test.ts` PASS (401/200) | **RESOLVED** |
+| `F-REV-02` | HIGH | `authRouter` chưa có rate limiting | Tạo `authRateLimit.middleware.ts` giới hạn theo IP (`req.ip`) + tài khoản, trả HTTP 429 tiếng Việt + `Retry-After` | `authRateLimit.middleware.ts`, `auth.routes.ts` | `hoang_remediation_security.test.ts` PASS (429) | **RESOLVED** |
+| `F-REV-03` | MEDIUM | CORS luôn cho phép `localhost:5173` | `resolveAllowedCorsOrigins()` chỉ cho phép `localhost` khi `NODE_ENV !== 'production'` | `server/src/app.ts` | Code verified + build PASS | **RESOLVED** |
+| `F-REV-04` | MEDIUM | Dev Switcher trong `Header.tsx` lộ ở prod | Bọc bằng `import.meta.env.DEV` | `client/src/components/layout/Header.tsx` | `client/dist/assets/*.js` có 0 kết quả `"Chuyển nhanh vai trò"` | **RESOLVED** |
+| `F-REV-05` | MEDIUM | Thiếu UI cho `/auth/complete-profile` | Tạo `CompleteProfilePage.tsx`, route `/complete-profile`, redirect từ `LoginPage.tsx` khi `profileCompleted === false` | `CompleteProfilePage.tsx`, `LoginPage.tsx`, `router.tsx`, `auth.types.ts` | `hoang_remediation.test.tsx` PASS | **RESOLVED** |
+| `F-REV-06` | MEDIUM | `reschedulePtAppointment` dùng `UPDATE` trực tiếp | Chuyển sang `CALL public.sp_doi_lich_hen_pt(...)` | `member-portal.repository.ts` | `has_function_privilege = t`, build PASS | **RESOLVED** |
+| `F-REV-07` | MEDIUM | Callback & checkout dùng cache in-memory | Callback/webhook dùng `withTransaction` + `SELECT ... FOR UPDATE`; `checkoutIdempotencyCache` giữ in-memory (single-instance) | `member-portal.repository.ts`, `member-portal.service.ts` | Transactional lock verified | **PARTIALLY RESOLVED** |
+| `F-REV-08` | MEDIUM | Lệch timezone `TIMESTAMP` vs `Date.now()` | Tính `ngaylap`, `expires_at`, `is_expired` theo `LOCALTIMESTAMP` & `AT TIME ZONE current_setting('TimeZone')` | `member-portal.repository.ts` | Browser checkout `HD_HCUIJS1EC2` không còn cảnh báo quá 15p | **RESOLVED** |
+| `F-REV-09` | MEDIUM | Lỗi console `TypeError (...toLowerCase)` | Kiểm tra null-safety trên logout; ghi nhận lỗi không stack ứng dụng đến từ extension trình duyệt trên `/login` | `Header.tsx`, `KioskLayout.tsx`, `AuthContext.tsx` | Browser: 0 lỗi React/app trên mọi trang | **RESOLVED** |
+| `F-REV-10` | LOW | Chưa map `P0001` & lộ `err.constraint` | Map `P0001` sang 409/422/400 trong `error.middleware.ts`, ẩn `constraint` | `server/src/middleware/error.middleware.ts` | `hoang_remediation_security.test.ts` PASS | **RESOLVED** |
+| `F-REV-11` | LOW | Kiosk QR chưa decode frame | Tích hợp `jsqr`, `qrPayload.ts`, debounce 4s, dừng stream khi đóng/unmount | `qrPayload.ts`, `KioskCheckinPage.tsx` | `hoang_remediation.test.tsx` PASS (decoder test; physical camera chưa test phần cứng) | **RESOLVED** |
+| `F-REV-12` | LOW | `ErrorPages.tsx` còn tiếng Anh | Việt hóa 403/404 và nút quay lại đăng nhập | `client/src/pages/errors/ErrorPages.tsx` | `foundation.test.tsx` + Browser `/unauthorized` PASS | **RESOLVED** |
+| `F-REV-13` | LOW | Hardcode `05:30 – 22:30` ở `KioskLayout` | Lấy `gioMoCua`–`gioDongCua` từ `checkinApi.getOccupancy` | `client/src/components/layout/KioskLayout.tsx` | Browser `/kiosk` hiển thị `00:00 – 23:59` từ DB | **RESOLVED** |
+| `F-REV-14` | LOW | `createOnlineInvoice` hardcode `SIMULATED_SANDBOX` | Tập trung qua `getPaymentMode()` | `member-portal.service.ts`, `member-portal.repository.ts` | Build & code verified | **RESOLVED** |
+| `F-REV-15` | INFO | Fallback `PGUSER='postgres'` trong `env.ts:18` | Giữ nguyên fallback; `.env` dùng `app_runtime_user` | `server/src/config/env.ts` | `.env` verified | **OPEN** |
+| `F-REV-16` | INFO | Lời chào `"Chào buổi sáng"` cố định | Cosmetic | `MemberOverviewPage.tsx` | — | **OPEN** |
+
