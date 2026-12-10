@@ -8,6 +8,7 @@ export interface BranchDto {
   phone: string;
   openTime: string;
   closeTime: string;
+  capacity: number;
 }
 
 export interface BranchOperationsSummaryDto {

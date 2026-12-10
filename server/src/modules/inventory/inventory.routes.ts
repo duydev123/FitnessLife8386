@@ -4,7 +4,14 @@ import { requireBranchScope } from '../../middleware/branchScope.middleware.js';
 import { requireRole } from '../../middleware/rbac.middleware.js';
 import { validateRequest } from '../../middleware/validate.middleware.js';
 import { ROLES } from '../../types/roles.js';
-import { notImplementedHandler } from '../../utils/notImplemented.js';
+import { asyncHandler } from '../../utils/asyncHandler.js';
+import { hqController } from '../hq/hq.controller.js';
+import {
+  createProductBodySchema,
+  hqProductsListQuerySchema,
+  productIdParamSchema,
+  updateProductBodySchema,
+} from '../hq/hq.schema.js';
 import { inventoryController } from './inventory.controller.js';
 import {
   reviewTransferBodySchema,
@@ -18,7 +25,34 @@ export const inventoryRouter = Router();
 
 inventoryRouter.use(requireAuth, requireBranchScope('branchId'));
 
-inventoryRouter.get('/products', notImplementedHandler('inventory'));
+inventoryRouter.get(
+  '/products',
+  validateRequest({ query: hqProductsListQuerySchema }),
+  asyncHandler(hqController.listProducts),
+);
+inventoryRouter.get(
+  '/products/:productId',
+  validateRequest({ params: productIdParamSchema }),
+  asyncHandler(hqController.getProduct),
+);
+inventoryRouter.post(
+  '/products',
+  requireRole(ROLES.HEADQUARTERS),
+  validateRequest({ body: createProductBodySchema }),
+  asyncHandler(hqController.createProduct),
+);
+inventoryRouter.patch(
+  '/products/:productId',
+  requireRole(ROLES.HEADQUARTERS),
+  validateRequest({ params: productIdParamSchema, body: updateProductBodySchema }),
+  asyncHandler(hqController.updateProduct),
+);
+inventoryRouter.delete(
+  '/products/:productId',
+  requireRole(ROLES.HEADQUARTERS),
+  validateRequest({ params: productIdParamSchema }),
+  asyncHandler(hqController.deleteProduct),
+);
 
 inventoryRouter.get(
   '/branches',

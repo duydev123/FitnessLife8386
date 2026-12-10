@@ -5,7 +5,12 @@ import { requireRole } from '../../middleware/rbac.middleware.js';
 import { validateRequest } from '../../middleware/validate.middleware.js';
 import { ROLES } from '../../types/roles.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
-import { notImplementedHandler } from '../../utils/notImplemented.js';
+import { hqController } from '../hq/hq.controller.js';
+import {
+  branchIdParamSchema,
+  createBranchBodySchema,
+  updateBranchBodySchema,
+} from '../hq/hq.schema.js';
 import { branchesController } from './branches.controller.js';
 import {
   branchServicesQuerySchema,
@@ -91,5 +96,18 @@ branchesRouter.get(
 branchesRouter.post(
   '/',
   requireRole(ROLES.HEADQUARTERS),
-  notImplementedHandler('branches'),
+  validateRequest({ body: createBranchBodySchema }),
+  asyncHandler(hqController.createBranch),
+);
+branchesRouter.patch(
+  '/:branchId',
+  requireRole(ROLES.HEADQUARTERS),
+  validateRequest({ params: branchIdParamSchema, body: updateBranchBodySchema }),
+  asyncHandler(hqController.updateBranch),
+);
+branchesRouter.delete(
+  '/:branchId',
+  requireRole(ROLES.HEADQUARTERS),
+  validateRequest({ params: branchIdParamSchema }),
+  asyncHandler(hqController.deleteBranch),
 );
