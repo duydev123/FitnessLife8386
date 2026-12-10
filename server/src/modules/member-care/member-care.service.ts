@@ -47,13 +47,13 @@ export const memberCareService = {
               hv.HoTen AS "HoTen",
               hv.SDT AS "SDT",
               hv.Email AS "Email",
-              hh.TenHang AS "TenHang",
+              COALESCE(hh.TenHang, 'Chưa xếp hạng') AS "TenHang",
               gdv.TenGoi AS "TenGoi",
               dk.NgayKetThuc AS "NgayKetThuc"
        FROM DANG_KY_GOI dk
        JOIN HOA_DON hd ON hd.MaHoaDon = dk.MaHoaDon
        JOIN HOI_VIEN hv ON hv.MaHoiVien = dk.MaHoiVien
-       JOIN HANG_HOI_VIEN hh ON hh.MaHang = hv.MaHang
+       LEFT JOIN HANG_HOI_VIEN hh ON hh.MaHang = hv.MaHang
        JOIN GOI_DICH_VU gdv ON gdv.MaGoi = dk.MaGoi
        WHERE hd.MaChiNhanh = $1
          AND dk.TrangThai = 'Đang hiệu lực'
@@ -68,12 +68,12 @@ export const memberCareService = {
               hv.HoTen AS "HoTen",
               hv.SDT AS "SDT",
               hv.Email AS "Email",
-              hh.TenHang AS "TenHang",
+              COALESCE(hh.TenHang, 'Chưa xếp hạng') AS "TenHang",
               active_package."TenGoi" AS "TenGoi",
               active_package."NgayKetThuc" AS "NgayKetThuc",
               MAX(ci.ThoiGianVao) AS "LanCuoiCheckIn"
        FROM HOI_VIEN hv
-       JOIN HANG_HOI_VIEN hh ON hh.MaHang = hv.MaHang
+       LEFT JOIN HANG_HOI_VIEN hh ON hh.MaHang = hv.MaHang
        LEFT JOIN CHECK_IN ci
          ON ci.MaHoiVien = hv.MaHoiVien AND ci.MaChiNhanh = $1
        LEFT JOIN LATERAL (

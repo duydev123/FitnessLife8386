@@ -4,9 +4,9 @@ TRUNCATE LICH_HEN_PT, LICH_SU_CONG_TAC, DANG_KY_GOI, GOI_DICH_VU,
 
 -- Bước 1: Seed bảng danh mục HANG_HOI_VIEN
 INSERT INTO HANG_HOI_VIEN (MaHang, TenHang, DieuKienChiTieu, TyLeChietKhau)
-VALUES ('SILVER',   'Silver',   0,          0.000),
-       ('GOLD',     'Gold',     10000000,   0.050),
-       ('PLATINUM', 'Platinum', 30000000,   0.100)
+VALUES ('SILVER',   'Silver',   5000000,    0.050),
+       ('GOLD',     'Gold',     15000000,   0.100),
+       ('PLATINUM', 'Platinum', 30000000,   0.150)
 ON CONFLICT (MaHang) DO NOTHING;
 
 -- Bước 2: Chi nhánh

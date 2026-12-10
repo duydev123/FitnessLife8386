@@ -151,7 +151,7 @@ export const branchesRepository = {
         hv.HoTen AS "fullName",
         hv.SDT AS "phone",
         hv.Email AS "email",
-        hhv.TenHang AS "tierName",
+        COALESCE(hhv.TenHang, 'Chưa xếp hạng') AS "tierName",
         g.TenGoi AS "packageName",
         TO_CHAR(d.NgayKetThuc, 'YYYY-MM-DD') AS "expiryDate",
         (d.NgayKetThuc - CURRENT_DATE)::int AS "daysRemaining",
@@ -163,7 +163,7 @@ export const branchesRepository = {
       FROM public.DANG_KY_GOI d
       JOIN public.HOA_DON hd ON hd.MaHoaDon = d.MaHoaDon
       JOIN public.HOI_VIEN hv ON hv.MaHoiVien = d.MaHoiVien
-      JOIN public.HANG_HOI_VIEN hhv ON hhv.MaHang = hv.MaHang
+      LEFT JOIN public.HANG_HOI_VIEN hhv ON hhv.MaHang = hv.MaHang
       JOIN public.GOI_DICH_VU g ON g.MaGoi = d.MaGoi
       LEFT JOIN LATERAL (
         SELECT MAX(ci.ThoiGianVao) AS last_in
@@ -247,7 +247,7 @@ export const branchesRepository = {
           END AS "daysSinceLastCheckIn"
         FROM latest_active_sub las
         JOIN public.HOI_VIEN hv ON hv.MaHoiVien = las.MaHoiVien
-        JOIN public.HANG_HOI_VIEN hhv ON hhv.MaHang = hv.MaHang
+        LEFT JOIN public.HANG_HOI_VIEN hhv ON hhv.MaHang = hv.MaHang
         JOIN public.GOI_DICH_VU g ON g.MaGoi = las.MaGoi
         LEFT JOIN LATERAL (
           SELECT MAX(ci.ThoiGianVao) AS last_in

@@ -38,7 +38,7 @@ describe('Frontend Foundation Tests', () => {
       </AuthProvider>,
     );
 
-    expect(screen.getByText(/Phase 1 Architecture Scaffold/i)).toBeTruthy();
+    expect(screen.getByText(/Chào mừng trở lại FitnessLife/i)).toBeTruthy();
   });
 
   it('redirects users without required role to /unauthorized', () => {
@@ -59,29 +59,28 @@ describe('Frontend Foundation Tests', () => {
       </AuthProvider>,
     );
 
-    expect(screen.getByText(/403 — Access Denied/i)).toBeTruthy();
+    expect(screen.getByText(/403 — Không có quyền truy cập/i)).toBeTruthy();
   });
 
-  it('allows authorized role to access its placeholder route', () => {
+  it('allows authorized role to access its protected home route', () => {
     authStorage.setSession({
       accessToken: 'token-456',
       user: {
-        userId: 'HV001',
-        role: ROLES.MEMBER,
-        displayName: 'Test Member',
+        userId: 'HQ001',
+        role: ROLES.HEADQUARTERS,
+        displayName: 'Test HQ',
       },
     });
 
     render(
       <AuthProvider>
-        <MemoryRouter initialEntries={['/member']}>
+        <MemoryRouter initialEntries={['/hq']}>
           <AppRouter />
         </MemoryRouter>
       </AuthProvider>,
     );
 
-    expect(screen.getByText('Member Dashboard')).toBeTruthy();
-    expect(screen.getByText('PLACEHOLDER — NOT IMPLEMENTED')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Tổng quan toàn hệ thống' })).toBeTruthy();
   });
 });
 

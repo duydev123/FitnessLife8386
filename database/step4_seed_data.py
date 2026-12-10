@@ -110,7 +110,7 @@ def generate_all_data(conn):
 
     # 1. HANG_HOI_VIEN (3 rows, TyLeChietKhau trong [0, 1])
     hang_rows = [
-        ('SILVER', 'Silver', 0, 0.050),
+        ('SILVER', 'Silver', 5000000, 0.050),
         ('GOLD', 'Gold', 15000000, 0.100),
         ('PLATINUM', 'Platinum', 30000000, 0.150),
     ]
@@ -288,7 +288,7 @@ def generate_all_data(conn):
         cccd = f"079{i:09d}"
         email = f"hv{i}@fitlifehub.vn"
         hv_rows.append((
-            ma_hv, 'SILVER', ho_ten,
+            ma_hv, None, ho_ten,
             sdt, email, cccd,
             gioi_tinh,
             ngay_sinh.strftime('%Y-%m-%d'),
@@ -658,11 +658,7 @@ def generate_all_data(conn):
             SET
                 TongChiTieuNam = COALESCE(s.spent_year, 0),
                 DiemTichLuy = COALESCE(s.pts, 0),
-                MaHang = CASE
-                    WHEN COALESCE(s.spent_year, 0) >= 30000000 THEN 'PLATINUM'
-                    WHEN COALESCE(s.spent_year, 0) >= 15000000 THEN 'GOLD'
-                    ELSE 'SILVER'
-                END
+                MaHang = fn_xet_hang_hoivien(COALESCE(s.spent_year, 0))
             FROM stats s
             WHERE hv.MaHoiVien = s.MaHoiVien;
         """)

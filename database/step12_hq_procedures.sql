@@ -1,6 +1,6 @@
 -- ============================================================================
--- FitnessLife8386 — Step 11: HQ Catalog Safe-Delete & Reporting MV Refresh SPs
--- File: database/step11_hq_procedures.sql
+-- FitnessLife8386 — Step 12: HQ Catalog Safe-Delete & Reporting MV Refresh SPs
+-- File: database/step12_hq_procedures.sql
 -- Target: PostgreSQL 16 (Additive & idempotent least-privilege migration)
 -- Security: Preserves SEC-01 & UIDEC-06 — fitnesslife_hq keeps SELECT-only on
 --           all tables/MVs; mutations execute strictly via SECURITY DEFINER SPs.

@@ -16,7 +16,7 @@ export function Pagination({ page, pageCount, onPageChange, labels }: Pagination
   if (pageCount <= 1) return null;
 
   return (
-    <nav aria-label={labels.navigation} className="mt-4 flex items-center justify-between gap-3 border-t border-border pt-4">
+    <nav aria-label={labels.navigation} className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
       <button
         type="button"
         aria-label={labels.previous}

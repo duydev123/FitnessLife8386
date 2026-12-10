@@ -22,10 +22,12 @@ export interface NavItem {
 
 export const ROLE_NAVIGATION: Record<UserRole, readonly NavItem[]> = {
   [ROLES.MEMBER]: [
-    { label: 'Overview', path: '/member', iconName: 'layout-dashboard' },
-    { label: 'Membership Plans', path: '/member/plans', iconName: 'credit-card' },
-    { label: 'PT Booking', path: '/member/pt-booking', iconName: 'calendar' },
-    { label: 'Check-in & Invoices', path: '/member/history', iconName: 'history' },
+    { label: 'Tổng quan', path: '/member', iconName: 'layout-dashboard' },
+    { label: 'Gói tập của tôi', path: '/member/memberships', iconName: 'credit-card' },
+    { label: 'Cửa hàng', path: '/member/plans', iconName: 'shopping-bag' },
+    { label: 'Đặt lịch PT', path: '/member/pt-booking', iconName: 'calendar' },
+    { label: 'Hóa đơn', path: '/member/invoices', iconName: 'receipt' },
+    { label: 'Lịch sử & đánh giá', path: '/member/history', iconName: 'history' },
   ],
   [ROLES.FRONT_DESK]: [
     { label: 'Quản lý hội viên', path: '/front-desk/members', iconName: 'users' },
@@ -51,4 +53,3 @@ export const ROLE_NAVIGATION: Record<UserRole, readonly NavItem[]> = {
   ],
   [ROLES.KIOSK]: [{ label: 'Kiosk Check-in', path: '/kiosk', iconName: 'scan-line' }],
 };
-

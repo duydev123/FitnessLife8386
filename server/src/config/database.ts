@@ -11,6 +11,22 @@ const poolConfig: PoolConfig = env.DATABASE_URL?.trim()
       password: env.PGPASSWORD,
     };
 
+export const dbPool = new Pool({
+  ...poolConfig,
+  max: 20,
+  idleTimeoutMillis: 30_000,
+  connectionTimeoutMillis: 5_000,
+});
+
+export const authPool = env.AUTH_DATABASE_URL?.trim()
+  ? new Pool({
+      connectionString: env.AUTH_DATABASE_URL.trim(),
+      max: 10,
+      idleTimeoutMillis: 30_000,
+      connectionTimeoutMillis: 5_000,
+    })
+  : dbPool;
+
 const hasDedicatedHqPg = Boolean(
   env.HQ_PGHOST?.trim() ||
     env.HQ_PGPORT !== undefined ||
@@ -19,36 +35,29 @@ const hasDedicatedHqPg = Boolean(
     env.HQ_PGPASSWORD !== undefined,
 );
 
-const hqPoolConfig: PoolConfig = env.HQ_DATABASE_URL?.trim()
-  ? { connectionString: env.HQ_DATABASE_URL.trim() }
+/**
+ * Dedicated Headquarters pool (`fitnesslife_hq` role, SEC-01 & UIDEC-06).
+ * Falls back to `dbPool` only when neither `HQ_DATABASE_URL` nor `HQ_PG*` is configured.
+ */
+export const hqPool: Pool = env.HQ_DATABASE_URL?.trim()
+  ? new Pool({
+      connectionString: env.HQ_DATABASE_URL.trim(),
+      max: 10,
+      idleTimeoutMillis: 30_000,
+      connectionTimeoutMillis: 5_000,
+    })
   : hasDedicatedHqPg
-    ? {
+    ? new Pool({
         host: env.HQ_PGHOST?.trim() || env.PGHOST,
         port: env.HQ_PGPORT ?? env.PGPORT,
         database: env.HQ_PGDATABASE?.trim() || env.PGDATABASE,
         user: env.HQ_PGUSER?.trim() || env.PGUSER,
         password: env.HQ_PGPASSWORD ?? env.PGPASSWORD,
-      }
-    : poolConfig;
-
-export const dbPool = new Pool({
-  ...poolConfig,
-  max: 20,
-  idleTimeoutMillis: 30_000,
-  connectionTimeoutMillis: 5_000,
-});
-
-/**
- * Dedicated Headquarters pool (`fitnesslife_hq` role, SEC-01 & UIDEC-06).
- * Strictly isolated from `dbPool` (`fitnesslife_app`) so HQ procedures `sp_hq_*`
- * execute with `fitnesslife_hq` privileges without widening `fitnesslife_app`.
- */
-export const hqPool = new Pool({
-  ...hqPoolConfig,
-  max: 10,
-  idleTimeoutMillis: 30_000,
-  connectionTimeoutMillis: 5_000,
-});
+        max: 10,
+        idleTimeoutMillis: 30_000,
+        connectionTimeoutMillis: 5_000,
+      })
+    : dbPool;
 
 async function runInTransaction<T>(
   pool: Pool,
@@ -72,6 +81,10 @@ export async function withTransaction<T>(fn: (client: PoolClient) => Promise<T>)
   return runInTransaction(dbPool, fn);
 }
 
+export async function withAuthTransaction<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
+  return runInTransaction(authPool, fn);
+}
+
 export async function withHqTransaction<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
   return runInTransaction(hqPool, fn);
 }
@@ -87,5 +100,11 @@ export async function checkDatabaseHealth(): Promise<{ connected: boolean; laten
 }
 
 export async function closeDatabasePool(): Promise<void> {
-  await Promise.all([dbPool.end(), hqPool.end()]);
+  if (authPool !== dbPool) {
+    await authPool.end();
+  }
+  if (hqPool !== dbPool && hqPool !== authPool) {
+    await hqPool.end();
+  }
+  await dbPool.end();
 }

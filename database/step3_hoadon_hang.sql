@@ -200,7 +200,8 @@ BEGIN
     ORDER BY DieuKienChiTieu DESC
     LIMIT 1;
 
-    RETURN COALESCE(v_ma_hang, 'SILVER');
+    -- Tra ve NULL (UNRANKED) neu chua dat nguong hang thap nhat
+    RETURN v_ma_hang;
 END;
 $$ LANGUAGE plpgsql;
 
