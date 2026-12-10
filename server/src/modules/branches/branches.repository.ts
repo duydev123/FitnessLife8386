@@ -476,7 +476,8 @@ export const branchesRepository = {
         DiaChi AS "address",
         SoDienThoai AS "phone",
         TO_CHAR(GioMoCua, 'HH24:MI') AS "openTime",
-        TO_CHAR(GioDongCua, 'HH24:MI') AS "closeTime"
+        TO_CHAR(GioDongCua, 'HH24:MI') AS "closeTime",
+        SucChua::int AS "capacity"
       FROM public.CHI_NHANH
       ORDER BY MaChiNhanh ASC
       `,
@@ -494,7 +495,8 @@ export const branchesRepository = {
         DiaChi AS "address",
         SoDienThoai AS "phone",
         TO_CHAR(GioMoCua, 'HH24:MI') AS "openTime",
-        TO_CHAR(GioDongCua, 'HH24:MI') AS "closeTime"
+        TO_CHAR(GioDongCua, 'HH24:MI') AS "closeTime",
+        SucChua::int AS "capacity"
       FROM public.CHI_NHANH
       WHERE MaChiNhanh = $1
       `,

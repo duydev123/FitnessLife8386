@@ -49,6 +49,11 @@ function mapPostgresError(err: PgDatabaseError): AppError | null {
       return new AppError(400, 'FOREIGN_KEY_VIOLATION', 'Dữ liệu tham chiếu không tồn tại.');
     case '23514':
       return new AppError(400, 'CHECK_CONSTRAINT_VIOLATION', 'Dữ liệu vi phạm ràng buộc nghiệp vụ.');
+    case 'P0002':
+      return new AppError(404, 'NOT_FOUND', err.message ?? 'Không tìm thấy bản ghi.');
+    case '22023':
+    case '22004':
+      return new AppError(400, 'BUSINESS_RULE_VIOLATION', err.message ?? 'Dữ liệu vi phạm ràng buộc nghiệp vụ.');
     case 'P0001':
       return mapBusinessException(
         err.message?.trim() || 'Thao tác vi phạm quy tắc nghiệp vụ hệ thống.',
