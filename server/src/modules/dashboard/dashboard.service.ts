@@ -75,11 +75,11 @@ export const dashboardService = {
     }));
 
     const { rows: checkInsToday } = await dbPool.query(
-      `SELECT c.MaCheckIn, c.MaHoiVien, hv.HoTen, hh.TenHang,
+      `SELECT c.MaCheckIn, c.MaHoiVien, hv.HoTen, COALESCE(hh.TenHang, 'Chưa xếp hạng') AS "TenHang",
               c.ThoiGianVao, c.ThoiGianRa
        FROM CHECK_IN c
        JOIN HOI_VIEN hv ON hv.MaHoiVien = c.MaHoiVien
-       JOIN HANG_HOI_VIEN hh ON hh.MaHang = hv.MaHang
+       LEFT JOIN HANG_HOI_VIEN hh ON hh.MaHang = hv.MaHang
        WHERE c.MaChiNhanh = $1 AND DATE(c.ThoiGianVao) = $2::date
        ORDER BY c.ThoiGianVao DESC`,
       [branchId, targetDate],

@@ -6,7 +6,7 @@ const isoDateRegex = /^\d{4}-\d{2}-\d{2}$/;
 
 export const listMembersQuerySchema = z.object({
   search: z.string().trim().max(100).optional(),
-  tier: z.enum(['all', 'Silver', 'Gold', 'Platinum']).default('all'),
+  tier: z.enum(['all', 'UNRANKED', 'Silver', 'Gold', 'Platinum']).default('all'),
   packageStatus: z.enum(['all', 'active', 'expiring', 'expired', 'none']).default('all'),
   registeredRange: z.enum(['all', 'this_month', 'last_30_days', 'this_year']).default('all'),
   page: z.coerce.number().int().min(1).default(1),

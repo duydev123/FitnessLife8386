@@ -24,3 +24,9 @@ All existing database artifacts are preserved untouched:
 2. **No schema modifications in `server/`**: Any future schema changes must be coordinated via `database/` SQL scripts after branch integration (`feat/huy-physical-db`, `feat/hoang-optimization-benchmark`).
 3. **Constraint alignment**: Backend Zod schemas mirror PostgreSQL `CHECK` constraints (phone regex, 12-digit `CCCD`, `GioKetThuc > GioBatDau`, `ThanhTien = TongTien - GiamGia`, cancellation requiring `NgayHuy` and `LyDoHuy`).
 
+## 4. Confirmed Membership Ranking Policy (`step11_membership_ranking_policy.sql`)
+- `HOI_VIEN.MaHang` is `NULL DEFAULT NULL` (`UNRANKED` / `Chưa xếp hạng`, `0%` discount).
+- `HANG_HOI_VIEN` stores only ranked tiers (`SILVER`: `5,000,000 VND` / `5%`, `GOLD`: `15,000,000 VND` / `10%`, `PLATINUM`: `30,000,000 VND` / `15%`).
+- `fn_xet_hang_hoivien(NUMERIC)` returns `NULL` when spending is below the lowest threshold (`< 5,000,000 VND`) with no fallback to `SILVER`.
+- `100,000 VND` paid = `1` loyalty point; tier upgrades apply to subsequent transactions; invoice cancellations revoke spending/points and re-evaluate tier; year rollover (`fn_dong_bo_tong_chi_tieu_nam`) preserves existing ranks without bulk-downgrading.
+

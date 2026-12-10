@@ -43,8 +43,11 @@
 \echo '==> [12/13] UI-Database Alignment & HQ Role (step9_ui_database_alignment.sql)...'
 \ir step9_ui_database_alignment.sql
 
-\echo '==> [13/13] Final Business Rules DEC-09, DEC-10 & F-03 (step10_final_business_rules.sql)...'
+\echo '==> [13/14] Final Business Rules DEC-09, DEC-10 & F-03 (step10_final_business_rules.sql)...'
 \ir step10_final_business_rules.sql
+
+\echo '==> [14/14] Confirmed Membership Ranking Policy (step11_membership_ranking_policy.sql)...'
+\ir step11_membership_ranking_policy.sql
 
 \echo '==> FitnessLife8386 database installation completed successfully.'
 

@@ -73,7 +73,7 @@ export function RegisterMemberModal({ open, onClose, onCreated }: RegisterMember
   };
 
   return (
-    <Modal open={open} title="Đăng ký hội viên mới (Mặc định hạng Silver)" onClose={handleClose}>
+    <Modal open={open} title="Đăng ký hội viên mới (Chưa xếp hạng)" onClose={handleClose}>
       <form onSubmit={(e) => void handleSubmit(e)} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
         {error && <ErrorState message={error} />}
 

@@ -96,8 +96,8 @@ export const checkinRepository = {
       SELECT
         hv.MaHoiVien AS mahoivien,
         hv.HoTen AS hoten,
-        hv.MaHang AS mahang,
-        hh.TenHang AS tenhang
+        COALESCE(hv.MaHang, 'UNRANKED') AS mahang,
+        COALESCE(hh.TenHang, 'Chưa xếp hạng') AS tenhang
       FROM public.HOI_VIEN hv
       LEFT JOIN public.HANG_HOI_VIEN hh ON hh.MaHang = hv.MaHang
       WHERE hv.MaHoiVien = $1
@@ -140,8 +140,8 @@ export const checkinRepository = {
         cia.MaCheckIn AS macheckin,
         cia.MaHoiVien AS mahoivien,
         hv.HoTen AS hoten,
-        hv.MaHang AS mahang,
-        hh.TenHang AS tenhang,
+        COALESCE(hv.MaHang, 'UNRANKED') AS mahang,
+        COALESCE(hh.TenHang, 'Chưa xếp hạng') AS tenhang,
         cia.MaChiNhanh AS machinhanh,
         cia.ThoiGianVao AS thoigianvao
       FROM public.CHECK_IN_ACTIVE cia

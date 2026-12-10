@@ -59,11 +59,11 @@ export const memberPortalRepository = {
         hv.NgayDangKy AS ngaydangky,
         hv.TongChiTieuNam::float8 AS tongchitieunam,
         hv.DiemTichLuy::int AS diemtichluy,
-        hv.MaHang AS mahang,
-        hh.TenHang AS tenhang,
-        hh.TyLeChietKhau::float8 AS tylechietkhau
+        COALESCE(hv.MaHang, 'UNRANKED') AS mahang,
+        COALESCE(hh.TenHang, 'Chưa xếp hạng') AS tenhang,
+        COALESCE(hh.TyLeChietKhau, 0)::float8 AS tylechietkhau
       FROM public.HOI_VIEN hv
-      JOIN public.HANG_HOI_VIEN hh ON hh.MaHang = hv.MaHang
+      LEFT JOIN public.HANG_HOI_VIEN hh ON hh.MaHang = hv.MaHang
       WHERE hv.MaHoiVien = $1
       `,
       [memberId],
@@ -541,9 +541,9 @@ export const memberPortalRepository = {
     return withTransaction(async (client) => {
       const memberRes = await client.query<{ tylechietkhau: number }>(
         `
-        SELECT hh.TyLeChietKhau::float8 AS tylechietkhau
+        SELECT COALESCE(hh.TyLeChietKhau, 0)::float8 AS tylechietkhau
         FROM public.HOI_VIEN hv
-        JOIN public.HANG_HOI_VIEN hh ON hh.MaHang = hv.MaHang
+        LEFT JOIN public.HANG_HOI_VIEN hh ON hh.MaHang = hv.MaHang
         WHERE hv.MaHoiVien = $1
         `,
         [params.memberId],
@@ -720,7 +720,7 @@ export const memberPortalRepository = {
         hd.MaHoaDon AS mahoadon,
         hd.MaHoiVien AS mahoivien,
         hv.HoTen AS hoten,
-        hh.TenHang AS tenhang,
+        COALESCE(hh.TenHang, 'Chưa xếp hạng') AS tenhang,
         hd.MaChiNhanh AS machinhanh,
         cn.TenChiNhanh AS tenchinhanh,
         hd.NgayLap AT TIME ZONE current_setting('TimeZone') AS ngaylap,
@@ -734,7 +734,7 @@ export const memberPortalRepository = {
         hd.TrangThai AS trangthai
       FROM public.HOA_DON hd
       JOIN public.HOI_VIEN hv ON hv.MaHoiVien = hd.MaHoiVien
-      JOIN public.HANG_HOI_VIEN hh ON hh.MaHang = hv.MaHang
+      LEFT JOIN public.HANG_HOI_VIEN hh ON hh.MaHang = hv.MaHang
       JOIN public.CHI_NHANH cn ON cn.MaChiNhanh = hd.MaChiNhanh
       WHERE hd.MaHoaDon = $1
       `,

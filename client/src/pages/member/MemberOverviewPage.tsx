@@ -249,7 +249,7 @@ export function MemberOverviewPage() {
           </div>
           <div className="text-3xl font-bold tracking-tight text-zinc-950">{data.profile.tenHang}</div>
           <p className="m-0 text-xs font-medium text-zinc-600">
-            Cấp bậc hội viên (Silver · Gold · Platinum) · Chiết khấu{' '}
+            Cấp bậc hội viên (Chưa xếp hạng · Silver · Gold · Platinum) · Chiết khấu{' '}
             {(data.profile.tyLeChietKhau * 100).toFixed(0)}%
           </p>
         </div>

@@ -130,7 +130,7 @@ export const invoicesRepository = {
         hd.MaHoiVien AS "memberId",
         hv.HoTen AS "memberName",
         hv.SDT AS "memberPhone",
-        hhv.TenHang AS "memberTier",
+        COALESCE(hhv.TenHang, 'Chưa xếp hạng') AS "memberTier",
         hd.MaNhanVien AS "staffId",
         nv.HoTen AS "staffName",
         hd.NgayLap AS "createdAt",
@@ -144,7 +144,7 @@ export const invoicesRepository = {
         hd.LyDoHuy AS "cancelReason"
       FROM HOA_DON hd
       JOIN HOI_VIEN hv ON hv.MaHoiVien = hd.MaHoiVien
-      JOIN HANG_HOI_VIEN hhv ON hhv.MaHang = hv.MaHang
+      LEFT JOIN HANG_HOI_VIEN hhv ON hhv.MaHang = hv.MaHang
       LEFT JOIN NHAN_VIEN nv ON nv.MaNhanVien = hd.MaNhanVien
       WHERE ${whereClause}
       ORDER BY hd.NgayLap DESC, hd.MaHoaDon DESC
@@ -206,7 +206,7 @@ export const invoicesRepository = {
         hd.MaHoiVien AS "memberId",
         hv.HoTen AS "memberName",
         hv.SDT AS "memberPhone",
-        hhv.TenHang AS "memberTier",
+        COALESCE(hhv.TenHang, 'Chưa xếp hạng') AS "memberTier",
         hd.MaNhanVien AS "staffId",
         nv.HoTen AS "staffName",
         hd.NgayLap AS "createdAt",
@@ -221,7 +221,7 @@ export const invoicesRepository = {
       FROM HOA_DON hd
       JOIN CHI_NHANH cn ON cn.MaChiNhanh = hd.MaChiNhanh
       JOIN HOI_VIEN hv ON hv.MaHoiVien = hd.MaHoiVien
-      JOIN HANG_HOI_VIEN hhv ON hhv.MaHang = hv.MaHang
+      LEFT JOIN HANG_HOI_VIEN hhv ON hhv.MaHang = hv.MaHang
       LEFT JOIN NHAN_VIEN nv ON nv.MaNhanVien = hd.MaNhanVien
       WHERE hd.MaHoaDon = $1
       `,

@@ -17,9 +17,9 @@ const MEMBER_ENRICHED_CTE = `
       hv.GioiTinh,
       hv.NgaySinh,
       hv.NgayDangKy,
-      hv.MaHang,
-      hhv.TenHang,
-      hhv.TyLeChietKhau,
+      COALESCE(hv.MaHang, 'UNRANKED') AS MaHang,
+      COALESCE(hhv.TenHang, 'Chưa xếp hạng') AS TenHang,
+      COALESCE(hhv.TyLeChietKhau, 0) AS TyLeChietKhau,
       hv.TongChiTieuNam,
       hv.DiemTichLuy,
       pkg.active_pkg_name,
@@ -32,7 +32,7 @@ const MEMBER_ENRICHED_CTE = `
         ELSE 'none'
       END AS package_status
     FROM public.HOI_VIEN hv
-    JOIN public.HANG_HOI_VIEN hhv ON hhv.MaHang = hv.MaHang
+    LEFT JOIN public.HANG_HOI_VIEN hhv ON hhv.MaHang = hv.MaHang
     LEFT JOIN LATERAL (
       SELECT
         COUNT(*) AS total_count,
@@ -110,7 +110,11 @@ export const membersRepository = {
     }
     if (params.tier !== 'all') {
       values.push(params.tier);
-      conditions.push(`TenHang = $${values.length}`);
+      if (params.tier === 'UNRANKED') {
+        conditions.push(`MaHang = $${values.length}`);
+      } else {
+        conditions.push(`TenHang = $${values.length}`);
+      }
     }
     if (params.packageStatus !== 'all') {
       values.push(params.packageStatus);
@@ -381,9 +385,9 @@ export const membersRepository = {
     await dbPool.query(
       `
       INSERT INTO public.HOI_VIEN
-        (MaHoiVien, MaHang, HoTen, SDT, Email, CCCD, GioiTinh, NgaySinh, NgayDangKy, TongChiTieuNam, DiemTichLuy)
+        (MaHoiVien, HoTen, SDT, Email, CCCD, GioiTinh, NgaySinh, NgayDangKy, TongChiTieuNam, DiemTichLuy)
       VALUES
-        ($1, 'SILVER', $2, $3, $4, $5, $6, $7::date, CURRENT_DATE, 0, 0)
+        ($1, $2, $3, $4, $5, $6, $7::date, CURRENT_DATE, 0, 0)
       `,
       [
         params.memberId,

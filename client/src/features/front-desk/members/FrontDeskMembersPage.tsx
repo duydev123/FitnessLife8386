@@ -222,6 +222,7 @@ function FrontDeskMembersContent() {
           className="h-11 rounded-xl border border-zinc-300 bg-white px-3.5 text-[15px] font-medium text-zinc-950 focus:border-zinc-950 focus:outline-none"
         >
           <option value="all">Hạng: Tất cả</option>
+          <option value="UNRANKED">Hạng: Chưa xếp hạng</option>
           <option value="Silver">Hạng: Silver</option>
           <option value="Gold">Hạng: Gold</option>
           <option value="Platinum">Hạng: Platinum</option>
