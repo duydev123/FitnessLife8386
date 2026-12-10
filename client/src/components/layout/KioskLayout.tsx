@@ -2,17 +2,39 @@ import { useEffect, useState } from 'react';
 import { Dumbbell, LogOut } from 'lucide-react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
+import { checkinApi, type BranchOccupancyDto } from '../../services/checkinApi';
 import { Badge, Button } from '../ui';
 
 export function KioskLayout() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const branchId = user?.branchId ?? 'CN01';
   const [now, setNow] = useState(() => new Date());
+  const [branchMeta, setBranchMeta] = useState<BranchOccupancyDto | null>(null);
+  const [loadingBranch, setLoadingBranch] = useState(true);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 30_000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    void checkinApi
+      .getOccupancy(branchId)
+      .then((res) => {
+        if (active) setBranchMeta(res.data);
+      })
+      .catch(() => {
+        if (active) setBranchMeta(null);
+      })
+      .finally(() => {
+        if (active) setLoadingBranch(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [branchId]);
 
   const timeLabel = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
   const dateLabel = now.toLocaleDateString('vi-VN', {
@@ -21,6 +43,19 @@ export function KioskLayout() {
     month: '2-digit',
     year: 'numeric',
   });
+
+  const openLabel = branchMeta
+    ? `${branchMeta.gioMoCua.slice(0, 5)} – ${branchMeta.gioDongCua.slice(0, 5)}`
+    : loadingBranch
+      ? 'Đang tải...'
+      : 'Chưa có dữ liệu';
+
+  const statusTone =
+    branchMeta?.trangThai === 'Đang hoạt động' || loadingBranch
+      ? 'success'
+      : branchMeta
+        ? 'warning'
+        : 'neutral';
 
   return (
     <div
@@ -33,13 +68,9 @@ export function KioskLayout() {
       }}
     >
       <header
+        className="px-4 py-3 md:px-8 flex flex-wrap items-center justify-between gap-3"
         style={{
-          height: '80px',
-          padding: '0 32px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '16px',
+          minHeight: '72px',
           backgroundColor: 'var(--fl-sidebar-surface)',
           borderBottom: '1px solid var(--fl-border)',
         }}
@@ -68,17 +99,28 @@ export function KioskLayout() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontWeight: 600, fontSize: '15px', color: 'var(--fl-text-primary)' }}>
-                {user?.branchName ?? (user?.branchId ? `Chi nhánh ${user.branchId}` : 'Chi nhánh')}
+        <div className="flex flex-wrap items-center gap-4 md:gap-6">
+          <div className="hidden md:flex flex-col items-end gap-0.5">
+            <div className="flex items-center gap-2">
+              <span className="font-semibold text-[15px] text-zinc-950">
+                {branchMeta?.tenChiNhanh ??
+                  user?.branchName ??
+                  (user?.branchId ? `Chi nhánh ${user.branchId}` : 'Chi nhánh')}
               </span>
-              <Badge tone="success">Đang hoạt động</Badge>
+              <Badge tone={statusTone}>
+                {branchMeta?.trangThai ?? (loadingBranch ? 'Đang hoạt động' : 'Không xác định')}
+              </Badge>
             </div>
-            <span className="tabular-nums" style={{ fontSize: '12px', color: 'var(--fl-text-muted)' }}>
-              {dateLabel} · {timeLabel}
+            <span className="text-xs text-zinc-500 tabular-nums">
+              Giờ mở cửa: {openLabel}
             </span>
+          </div>
+
+          <div className="hidden sm:flex flex-col items-end md:pl-6 md:border-l md:border-zinc-200">
+            <span className="tabular-nums text-lg font-bold text-zinc-950 leading-6">
+              {timeLabel}
+            </span>
+            <span className="tabular-nums text-xs text-zinc-500">{dateLabel}</span>
           </div>
 
           <Button
@@ -94,17 +136,7 @@ export function KioskLayout() {
           </Button>
         </div>
       </header>
-
-      <main
-        style={{
-          flex: 1,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '32px',
-          backgroundColor: 'var(--fl-bg-canvas)',
-        }}
-      >
+      <main className="flex-1 p-4 md:p-8 max-w-[1280px] w-full mx-auto">
         <Outlet />
       </main>
     </div>

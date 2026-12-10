@@ -4,6 +4,7 @@
   --fl-primary-hover: #27272a;
   --fl-primary-active: #09090b;
   --fl-primary-soft: #f4f4f5;
+  --fl-on-primary: #ffffff;
 
   --fl-secondary: #52525b;
   --fl-secondary-hover: #3f3f46;
@@ -13,6 +14,11 @@
   --fl-bg-surface: #ffffff;
   --fl-bg-subtle: #f4f4f5;
   --fl-bg-dark: #0a0a0a;
+  --fl-sidebar-surface: #fafafa;
+  --fl-sidebar-ink: #171717;
+  --fl-focus-ring: #9ca3af;
+  --fl-duration-fast: 120ms;
+  --fl-duration-exit: 150ms;
 
   --fl-border: #dcdce0;
   --fl-border-strong: #c4c4ca;

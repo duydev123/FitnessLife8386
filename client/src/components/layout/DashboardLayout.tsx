@@ -22,7 +22,7 @@ export function DashboardLayout() {
           onToggleSidebar={() => setSidebarCollapsed((prev) => !prev)}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
         />
-        <main style={{ padding: '24px', maxWidth: '1440px', width: '100%', margin: '0 auto' }}>
+        <main className="p-4 md:p-6 max-w-[1440px] w-full mx-auto">
           <Outlet key={`${user?.role ?? 'anon'}-${user?.branchId ?? 'global'}`} />
         </main>
       </div>

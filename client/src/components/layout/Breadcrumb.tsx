@@ -2,15 +2,18 @@ import { ChevronRight } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
 const SEGMENT_LABELS: Record<string, string> = {
-  member: 'Member',
+  member: 'Cổng hội viên',
   'front-desk': 'Lễ tân & bán hàng',
   trainer: 'Huấn luyện viên',
   'branch-manager': 'Quản lý chi nhánh',
-  hq: 'Headquarters',
+  hq: 'Ban giám đốc (HQ)',
   kiosk: 'Kiosk',
-  plans: 'Membership Plans',
-  'pt-booking': 'PT Booking',
-  history: 'History',
+  plans: 'Cửa hàng',
+  checkout: 'Thanh toán',
+  payment: 'Cổng thanh toán',
+  result: 'Kết quả thanh toán',
+  'pt-booking': 'Đặt lịch PT',
+  history: 'Lịch sử & đánh giá',
   members: 'Quản lý hội viên',
   pos: 'Quầy thanh toán',
   'pt-appointments': 'Quản lý lịch hẹn PT',
@@ -19,7 +22,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   sessions: 'Đánh giá & thống kê',
   staff: 'Vận hành & hội viên',
   inventory: 'Kho hàng & chuyển kho',
-  invoices: 'Quản lý hóa đơn',
+  invoices: 'Hóa đơn',
   'member-care': 'Vận hành & hội viên',
   catalog: 'Quản lý danh mục',
   operations: 'Nhân sự & điều chuyển',
@@ -38,6 +41,8 @@ export function Breadcrumb() {
         display: 'flex',
         alignItems: 'center',
         gap: '8px',
+        minWidth: 0,
+        overflow: 'hidden',
         fontSize: '0.9375rem',
         lineHeight: '22px',
         color: 'var(--fl-text-muted)',
@@ -49,17 +54,20 @@ export function Breadcrumb() {
         const label =
           segment === 'branch-manager' && segments.length === 1
             ? 'Tổng quan chi nhánh'
-            : (SEGMENT_LABELS[segment] ?? segment);
+            : segment === 'member' && segments.length === 1
+              ? 'Tổng quan hội viên'
+              : (SEGMENT_LABELS[segment] ?? segment);
 
         return (
-          <span key={to} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-            {index > 0 && <ChevronRight size={16} aria-hidden="true" />}
+          <span key={to} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', minWidth: 0, overflow: isLast ? 'hidden' : undefined }}>
+            {index > 0 && <ChevronRight size={16} aria-hidden="true" className="shrink-0" />}
             {isLast ? (
               <span
                 style={{
                   color: 'var(--fl-text-primary)',
                   fontWeight: 700,
                   fontSize: '1rem',
+                  minWidth: 0,
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -68,7 +76,11 @@ export function Breadcrumb() {
                 {label}
               </span>
             ) : (
-              <Link to={to} style={{ color: 'var(--fl-text-secondary)', fontWeight: 500, whiteSpace: 'nowrap' }}>
+              <Link
+                to={to}
+                className="hidden sm:inline"
+                style={{ color: 'var(--fl-text-secondary)', fontWeight: 500, whiteSpace: 'nowrap' }}
+              >
                 {label}
               </Link>
             )}

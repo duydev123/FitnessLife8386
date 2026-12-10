@@ -11,6 +11,7 @@ const envSchema = z
     PORT: z.coerce.number().int().positive().default(4000),
     CORS_ORIGIN: z.string().default('http://localhost:5173'),
     DATABASE_URL: z.string().optional(),
+    AUTH_DATABASE_URL: z.string().optional(),
     PGHOST: z.string().default('localhost'),
     PGPORT: z.coerce.number().int().positive().default(5432),
     PGDATABASE: z.string().default('fitlife_hub'),
@@ -18,6 +19,10 @@ const envSchema = z
     PGPASSWORD: z.string().default(''),
     JWT_SECRET: z.string().min(8).default(DEV_JWT_FALLBACK),
     JWT_EXPIRES_IN: z.string().default('8h'),
+    REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(7),
+    GOOGLE_CLIENT_ID: z.string().optional(),
+    SMTP_HOST: z.string().optional(),
+    VNPAY_WEBHOOK_SECRET: z.string().optional(),
   })
   .superRefine((data, ctx) => {
     if (data.NODE_ENV === 'production' && data.JWT_SECRET === DEV_JWT_FALLBACK) {

@@ -9,12 +9,24 @@ import { FrontDeskPtPage } from '../features/front-desk/pt-appointments/FrontDes
 import { TrainerAppointmentsPage } from '../features/trainer/appointments/TrainerAppointmentsPage';
 import { TrainerRatingsPage } from '../features/trainer/ratings/TrainerRatingsPage';
 import { TrainerSchedulePage } from '../features/trainer/schedule/TrainerSchedulePage';
+import { CompleteProfilePage } from '../pages/auth/CompleteProfilePage';
 import { LoginPage } from '../pages/auth/LoginPage';
 import { NotFoundPage, UnauthorizedPage } from '../pages/errors/ErrorPages';
 import { BranchDashboardPage } from '../pages/branch-manager/BranchDashboardPage';
 import { BranchInvoicesPage } from '../pages/branch-manager/BranchInvoicesPage';
 import { BranchInventoryPage } from '../pages/branch-manager/BranchInventoryPage';
 import { MemberCarePage } from '../pages/branch-manager/MemberCarePage';
+import { KioskCheckinPage } from '../pages/kiosk/KioskCheckinPage';
+import { MemberCheckoutPage } from '../pages/member/MemberCheckoutPage';
+import { MemberHistoryReviewsPage } from '../pages/member/MemberHistoryReviewsPage';
+import { MemberInvoiceDetailPage } from '../pages/member/MemberInvoiceDetailPage';
+import { MemberInvoicesPage } from '../pages/member/MemberInvoicesPage';
+import { MemberMembershipsPage } from '../pages/member/MemberMembershipsPage';
+import { MemberMockPaymentPage } from '../pages/member/MemberMockPaymentPage';
+import { MemberOverviewPage } from '../pages/member/MemberOverviewPage';
+import { MemberPaymentResultPage } from '../pages/member/MemberPaymentResultPage';
+import { MemberPtBookingPage } from '../pages/member/MemberPtBookingPage';
+import { MemberStorePage } from '../pages/member/MemberStorePage';
 import { ScaffoldPage } from '../pages/shared/ScaffoldPage';
 import { ROLES, type UserRole } from '../types/auth.types';
 
@@ -40,51 +52,18 @@ export function AppRouter() {
 
       {/* Member */}
       <Route element={<RequireRole allowed={[ROLES.MEMBER]} />}>
+        <Route path="/complete-profile" element={<CompleteProfilePage />} />
+        <Route path="/member/payment/:maHoaDon" element={<MemberMockPaymentPage />} />
         <Route element={<DashboardLayout />}>
-          <Route
-            path="/member"
-            element={
-              <ScaffoldPage
-                title="Member Dashboard"
-                roleLabel="Member"
-                tables={['HOI_VIEN', 'HANG_HOI_VIEN', 'DANG_KY_GOI']}
-                description="Membership tier, points, annual spending, and active packages."
-              />
-            }
-          />
-          <Route
-            path="/member/plans"
-            element={
-              <ScaffoldPage
-                title="Membership Plans"
-                roleLabel="Member"
-                tables={['GOI_DICH_VU', 'HOA_DON', 'CHI_TIET_DICH_VU']}
-                description="Browse and purchase gym, yoga, PT, and spa packages."
-              />
-            }
-          />
-          <Route
-            path="/member/pt-booking"
-            element={
-              <ScaffoldPage
-                title="PT Booking"
-                roleLabel="Member"
-                tables={['LICH_LAM_VIEC_PT', 'LICH_HEN_PT']}
-                description="Schedule 1-1 sessions with branch personal trainers."
-              />
-            }
-          />
-          <Route
-            path="/member/history"
-            element={
-              <ScaffoldPage
-                title="Check-in & Invoice History"
-                roleLabel="Member"
-                tables={['CHECK_IN', 'HOA_DON']}
-                description="Review gym visits and payment receipts."
-              />
-            }
-          />
+          <Route path="/member" element={<MemberOverviewPage />} />
+          <Route path="/member/memberships" element={<MemberMembershipsPage />} />
+          <Route path="/member/plans" element={<MemberStorePage />} />
+          <Route path="/member/checkout" element={<MemberCheckoutPage />} />
+          <Route path="/member/payment/:maHoaDon/result" element={<MemberPaymentResultPage />} />
+          <Route path="/member/invoices" element={<MemberInvoicesPage />} />
+          <Route path="/member/invoices/:maHoaDon" element={<MemberInvoiceDetailPage />} />
+          <Route path="/member/pt-booking" element={<MemberPtBookingPage />} />
+          <Route path="/member/history" element={<MemberHistoryReviewsPage />} />
         </Route>
       </Route>
 
@@ -193,17 +172,7 @@ export function AppRouter() {
       {/* Kiosk */}
       <Route element={<RequireRole allowed={[ROLES.KIOSK]} />}>
         <Route element={<KioskLayout />}>
-          <Route
-            path="/kiosk"
-            element={
-              <ScaffoldPage
-                title="Self-Service Check-in Terminal"
-                roleLabel="Kiosk"
-                tables={['CHECK_IN', 'HOI_VIEN', 'DANG_KY_GOI', 'CHI_NHANH']}
-                description="Fast member check-in / check-out terminal (< 50 ms target)."
-              />
-            }
-          />
+          <Route path="/kiosk" element={<KioskCheckinPage />} />
         </Route>
       </Route>
 
