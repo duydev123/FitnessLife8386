@@ -1,5 +1,5 @@
-import type { PoolClient } from 'pg';
-import { dbPool, withTransaction } from '../../config/database.js';
+import type { Pool, PoolClient } from 'pg';
+import { hqPool, withHqTransaction } from '../../config/database.js';
 import { AppError } from '../../utils/appError.js';
 import type {
   HqBranchCatalogItemDto,
@@ -312,7 +312,7 @@ function roleFilterValues(role: string): string[] | null {
 // ============================================================================
 export const hqRepository = {
   async today(): Promise<string> {
-    const { rows } = await dbPool.query<{ d: string }>(`SELECT TO_CHAR(CURRENT_DATE, 'YYYY-MM-DD') AS d`);
+    const { rows } = await hqPool.query<{ d: string }>(`SELECT TO_CHAR(CURRENT_DATE, 'YYYY-MM-DD') AS d`);
     return rows[0]?.d ?? new Date().toISOString().slice(0, 10);
   },
 
@@ -370,19 +370,19 @@ export const hqRepository = {
 
     if (useMaterializedView) {
       try {
-        const res = await dbPool.query<Row>(build(revenueMv), [from, to]);
+        const res = await hqPool.query<Row>(build(revenueMv), [from, to]);
         return { rows: map(res.rows), source: 'materialized_view' };
       } catch {
         /* MV missing or not populated -> fall back to live table */
       }
     }
-    const res = await dbPool.query<Row>(build(revenueLive), [from, to]);
+    const res = await hqPool.query<Row>(build(revenueLive), [from, to]);
     return { rows: map(res.rows), source: 'live_table' };
   },
 
   async tierDistribution(): Promise<{ totalMembers: number; items: Array<Omit<HqTierDistributionItemDto, 'percentage'>> }> {
     // "Chưa có hạng" = hội viên chưa phát sinh chi tiêu hợp lệ trong năm hiện tại (TongChiTieuNam = 0)
-    const { rows } = await dbPool.query<{ code: string; name: string; cnt: string; ord: number }>(
+    const { rows } = await hqPool.query<{ code: string; name: string; cnt: string; ord: number }>(
       `
       SELECT 'UNRANKED' AS code, 'Chưa có hạng' AS name,
              (SELECT COUNT(*) FROM HOI_VIEN WHERE TongChiTieuNam <= 0)::text AS cnt, 0 AS ord
@@ -400,7 +400,7 @@ export const hqRepository = {
   },
 
   async topPackages(from: string, to: string, limit: number): Promise<Array<Omit<HqTopPackageItemDto, 'rank' | 'shareOfTopPct'>>> {
-    const { rows } = await dbPool.query<{
+    const { rows } = await hqPool.query<{
       packageId: string; packageName: string; category: string; soldCount: string; revenue: string;
     }>(
       `
@@ -427,7 +427,7 @@ export const hqRepository = {
   },
 
   async systemTotals(from: string, to: string): Promise<{ totalMembers: number; totalCheckins: number }> {
-    const { rows } = await dbPool.query<{ members: string; checkins: string }>(
+    const { rows } = await hqPool.query<{ members: string; checkins: string }>(
       `SELECT (SELECT COUNT(*) FROM HOI_VIEN)::text AS members,
               (SELECT COUNT(*) FROM CHECK_IN WHERE ThoiGianVao >= $1::date AND ThoiGianVao < ($2::date + 1))::text AS checkins`,
       [from, to],
@@ -436,22 +436,15 @@ export const hqRepository = {
   },
 
   async refreshReportingViews(): Promise<string[]> {
-    const views = ['mv_doanh_thu_thang_chinhanh', 'mv_thong_ke_checkin_thang'];
-    for (const v of views) {
-      try {
-        await dbPool.query(`REFRESH MATERIALIZED VIEW CONCURRENTLY ${v}`);
-      } catch {
-        await dbPool.query(`REFRESH MATERIALIZED VIEW ${v}`);
-      }
-    }
-    return views;
+    await hqPool.query(`CALL public.sp_hq_lam_moi_bao_cao_mv()`);
+    return ['mv_doanh_thu_thang_chinhanh', 'mv_thong_ke_checkin_thang'];
   },
 
   // --------------------------------------------------------------------------
   // hq-catalog
   // --------------------------------------------------------------------------
   async catalogSummary(): Promise<HqCatalogSummaryDto> {
-    const { rows } = await dbPool.query<{ b: string; p: string; s: string; t: string }>(
+    const { rows } = await hqPool.query<{ b: string; p: string; s: string; t: string }>(
       `SELECT (SELECT COUNT(*) FROM CHI_NHANH)::text AS b, (SELECT COUNT(*) FROM GOI_DICH_VU)::text AS p,
               (SELECT COUNT(*) FROM SAN_PHAM)::text AS s, (SELECT COUNT(*) FROM HANG_HOI_VIEN)::text AS t`,
     );
@@ -480,10 +473,10 @@ export const hqRepository = {
       q.sort === 'name' ? 'cn.TenChiNhanh ASC' : q.sort === 'capacity_desc' ? 'cn.SucChua DESC, cn.MaChiNhanh ASC' : 'cn.MaChiNhanh ASC';
 
     const total = num(
-      (await dbPool.query<{ c: string }>(`SELECT COUNT(*)::text AS c FROM CHI_NHANH cn ${whereSql}`, params)).rows[0]?.c,
+      (await hqPool.query<{ c: string }>(`SELECT COUNT(*)::text AS c FROM CHI_NHANH cn ${whereSql}`, params)).rows[0]?.c,
     );
     params.push(q.pageSize, (q.page - 1) * q.pageSize);
-    const { rows } = await dbPool.query<BranchRow>(
+    const { rows } = await hqPool.query<BranchRow>(
       `
       SELECT cn.MaChiNhanh AS "branchId", cn.TenChiNhanh AS "branchName", cn.TrangThai AS "status",
              cn.DiaChi AS "address", cn.SoDienThoai AS "phone",
@@ -492,6 +485,8 @@ export const hqRepository = {
              (EXISTS (SELECT 1 FROM NHAN_VIEN x WHERE x.MaChiNhanh = cn.MaChiNhanh)
               OR EXISTS (SELECT 1 FROM HOA_DON x WHERE x.MaChiNhanh = cn.MaChiNhanh)
               OR EXISTS (SELECT 1 FROM TON_KHO x WHERE x.MaChiNhanh = cn.MaChiNhanh)
+              OR EXISTS (SELECT 1 FROM PHIEU_CHUYEN_KHO x WHERE x.MaChiNhanhXuat = cn.MaChiNhanh OR x.MaChiNhanhNhap = cn.MaChiNhanh)
+              OR EXISTS (SELECT 1 FROM LICH_LAM_VIEC_PT x WHERE x.MaChiNhanh = cn.MaChiNhanh)
               OR EXISTS (SELECT 1 FROM LICH_HEN_PT x WHERE x.MaChiNhanh = cn.MaChiNhanh)
               OR EXISTS (SELECT 1 FROM LICH_SU_CONG_TAC x WHERE x.MaChiNhanh = cn.MaChiNhanh)
               OR EXISTS (SELECT 1 FROM CHECK_IN x WHERE x.MaChiNhanh = cn.MaChiNhanh)) AS "referenced"
@@ -506,7 +501,7 @@ export const hqRepository = {
   },
 
   async getBranch(branchId: string): Promise<HqBranchCatalogItemDto | null> {
-    const { rows } = await dbPool.query<BranchRow>(
+    const { rows } = await hqPool.query<BranchRow>(
       `
       SELECT cn.MaChiNhanh AS "branchId", cn.TenChiNhanh AS "branchName", cn.TrangThai AS "status",
              cn.DiaChi AS "address", cn.SoDienThoai AS "phone",
@@ -515,6 +510,8 @@ export const hqRepository = {
              (EXISTS (SELECT 1 FROM NHAN_VIEN x WHERE x.MaChiNhanh = cn.MaChiNhanh)
               OR EXISTS (SELECT 1 FROM HOA_DON x WHERE x.MaChiNhanh = cn.MaChiNhanh)
               OR EXISTS (SELECT 1 FROM TON_KHO x WHERE x.MaChiNhanh = cn.MaChiNhanh)
+              OR EXISTS (SELECT 1 FROM PHIEU_CHUYEN_KHO x WHERE x.MaChiNhanhXuat = cn.MaChiNhanh OR x.MaChiNhanhNhap = cn.MaChiNhanh)
+              OR EXISTS (SELECT 1 FROM LICH_LAM_VIEC_PT x WHERE x.MaChiNhanh = cn.MaChiNhanh)
               OR EXISTS (SELECT 1 FROM LICH_HEN_PT x WHERE x.MaChiNhanh = cn.MaChiNhanh)
               OR EXISTS (SELECT 1 FROM LICH_SU_CONG_TAC x WHERE x.MaChiNhanh = cn.MaChiNhanh)
               OR EXISTS (SELECT 1 FROM CHECK_IN x WHERE x.MaChiNhanh = cn.MaChiNhanh)) AS "referenced"
@@ -530,7 +527,7 @@ export const hqRepository = {
     branchId?: string | undefined; branchName: string; status: string; address: string;
     phone: string; openTime: string; closeTime: string; capacity: number;
   }): Promise<string> {
-    return withTransaction(async (client) => {
+    return withHqTransaction(async (client) => {
       const id = b.branchId ?? (await nextId(client, 'CHI_NHANH', 'MaChiNhanh', 'CN', 2));
       await client.query(`CALL public.sp_hq_tao_chi_nhanh($1,$2,$3,$4,$5,$6::time,$7::time,$8)`, [
         id, b.branchName, b.status, b.address, b.phone, b.openTime, b.closeTime, b.capacity,
@@ -543,20 +540,20 @@ export const hqRepository = {
     branchId: string; branchName: string; status: string; address: string;
     phone: string; openTime: string; closeTime: string; capacity: number;
   }): Promise<void> {
-    await dbPool.query(`CALL public.sp_hq_cap_nhat_chi_nhanh($1,$2,$3,$4,$5,$6::time,$7::time,$8)`, [
+    await hqPool.query(`CALL public.sp_hq_cap_nhat_chi_nhanh($1,$2,$3,$4,$5,$6::time,$7::time,$8)`, [
       b.branchId, b.branchName, b.status, b.address, b.phone, b.openTime, b.closeTime, b.capacity,
     ]);
   },
 
   async deleteBranch(branchId: string): Promise<void> {
-    await withTransaction(async (client) => {
-      await client.query(`DELETE FROM DICH_VU_CHI_NHANH WHERE MaChiNhanh = $1`, [branchId]);
-      await client.query(`DELETE FROM CHI_NHANH WHERE MaChiNhanh = $1`, [branchId]);
-    });
+    await hqPool.query(`CALL public.sp_hq_xoa_chi_nhanh($1)`, [branchId]);
   },
 
   // ---- packages ----
-  async listPackages(q: { search?: string | undefined; category: string; sort: string; page: number; pageSize: number }) {
+  async listPackages(
+    q: { search?: string | undefined; category: string; sort: string; page: number; pageSize: number },
+    pool: Pool = hqPool,
+  ) {
     const where: string[] = [];
     const params: unknown[] = [];
     if (q.search) {
@@ -569,9 +566,9 @@ export const hqRepository = {
     }
     const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
     const order = q.sort === 'price_asc' ? 'g.DonGiaNiemYet ASC, g.MaGoi ASC' : q.sort === 'price_desc' ? 'g.DonGiaNiemYet DESC, g.MaGoi ASC' : 'g.MaGoi ASC';
-    const total = num((await dbPool.query<{ c: string }>(`SELECT COUNT(*)::text AS c FROM GOI_DICH_VU g ${whereSql}`, params)).rows[0]?.c);
+    const total = num((await pool.query<{ c: string }>(`SELECT COUNT(*)::text AS c FROM GOI_DICH_VU g ${whereSql}`, params)).rows[0]?.c);
     params.push(q.pageSize, (q.page - 1) * q.pageSize);
-    const { rows } = await dbPool.query<PackageRow>(
+    const { rows } = await pool.query<PackageRow>(
       `
       SELECT g.MaGoi AS "packageId", g.TenGoi AS "packageName", g.PhanLoaiDichVu AS "category",
              g.ThoiHanSuDung AS "durationDays", g.SoBuoiPT AS "ptSessions", g.DonGiaNiemYet::text AS "unitPrice",
@@ -587,8 +584,8 @@ export const hqRepository = {
     return pageOf(rows.map(mapPackage), total, q.page, q.pageSize);
   },
 
-  async getPackage(packageId: string): Promise<HqPackageCatalogItemDto | null> {
-    const { rows } = await dbPool.query<PackageRow>(
+  async getPackage(packageId: string, pool: Pool = hqPool): Promise<HqPackageCatalogItemDto | null> {
+    const { rows } = await pool.query<PackageRow>(
       `
       SELECT g.MaGoi AS "packageId", g.TenGoi AS "packageName", g.PhanLoaiDichVu AS "category",
              g.ThoiHanSuDung AS "durationDays", g.SoBuoiPT AS "ptSessions", g.DonGiaNiemYet::text AS "unitPrice",
@@ -606,7 +603,7 @@ export const hqRepository = {
     packageId?: string | undefined; packageName: string; category: string;
     durationDays: number | null; ptSessions: number | null; unitPrice: number;
   }): Promise<string> {
-    return withTransaction(async (client) => {
+    return withHqTransaction(async (client) => {
       const id = p.packageId ?? (await nextId(client, 'GOI_DICH_VU', 'MaGoi', 'GDV', 2));
       await client.query(`CALL public.sp_hq_tao_goi_dich_vu($1,$2,$3,$4,$5,$6)`, [
         id, p.packageName, p.category, p.durationDays, p.unitPrice, p.ptSessions,
@@ -618,20 +615,20 @@ export const hqRepository = {
   async updatePackage(p: {
     packageId: string; packageName: string; durationDays: number | null; ptSessions: number | null; unitPrice: number;
   }): Promise<void> {
-    await dbPool.query(`CALL public.sp_hq_cap_nhat_goi_dich_vu($1,$2,$3,$4,$5)`, [
+    await hqPool.query(`CALL public.sp_hq_cap_nhat_goi_dich_vu($1,$2,$3,$4,$5)`, [
       p.packageId, p.packageName, p.durationDays, p.unitPrice, p.ptSessions,
     ]);
   },
 
   async deletePackage(packageId: string): Promise<void> {
-    await withTransaction(async (client) => {
-      await client.query(`DELETE FROM DICH_VU_CHI_NHANH WHERE MaGoi = $1`, [packageId]);
-      await client.query(`DELETE FROM GOI_DICH_VU WHERE MaGoi = $1`, [packageId]);
-    });
+    await hqPool.query(`CALL public.sp_hq_xoa_goi_dich_vu($1)`, [packageId]);
   },
 
   // ---- products ----
-  async listProducts(q: { search?: string | undefined; productType: string; sort: string; page: number; pageSize: number }) {
+  async listProducts(
+    q: { search?: string | undefined; productType: string; sort: string; page: number; pageSize: number },
+    pool: Pool = hqPool,
+  ) {
     const where: string[] = [];
     const params: unknown[] = [];
     if (q.search) {
@@ -644,9 +641,9 @@ export const hqRepository = {
     }
     const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
     const order = q.sort === 'price_asc' ? 's.DonGiaNiemYet ASC, s.MaSanPham ASC' : q.sort === 'price_desc' ? 's.DonGiaNiemYet DESC, s.MaSanPham ASC' : 's.MaSanPham ASC';
-    const total = num((await dbPool.query<{ c: string }>(`SELECT COUNT(*)::text AS c FROM SAN_PHAM s ${whereSql}`, params)).rows[0]?.c);
+    const total = num((await pool.query<{ c: string }>(`SELECT COUNT(*)::text AS c FROM SAN_PHAM s ${whereSql}`, params)).rows[0]?.c);
     params.push(q.pageSize, (q.page - 1) * q.pageSize);
-    const { rows } = await dbPool.query<{
+    const { rows } = await pool.query<{
       productId: string; productName: string; productType: string; unitPrice: string; stock: string; referenced: boolean;
     }>(
       `
@@ -674,8 +671,8 @@ export const hqRepository = {
     return pageOf(items, total, q.page, q.pageSize);
   },
 
-  async getProduct(productId: string): Promise<HqProductCatalogItemDto | null> {
-    const { rows } = await dbPool.query<{
+  async getProduct(productId: string, pool: Pool = hqPool): Promise<HqProductCatalogItemDto | null> {
+    const { rows } = await pool.query<{
       productId: string; productName: string; productType: string; unitPrice: string; stock: string; referenced: boolean;
     }>(
       `
@@ -699,7 +696,7 @@ export const hqRepository = {
   },
 
   async createProduct(p: { productId?: string | undefined; productName: string; productType: string; unitPrice: number }): Promise<string> {
-    return withTransaction(async (client) => {
+    return withHqTransaction(async (client) => {
       const id = p.productId ?? (await nextId(client, 'SAN_PHAM', 'MaSanPham', 'SP', 2));
       await client.query(`CALL public.sp_hq_tao_san_pham($1,$2,$3,$4)`, [id, p.productName, p.unitPrice, p.productType]);
       return id;
@@ -707,16 +704,16 @@ export const hqRepository = {
   },
 
   async updateProduct(p: { productId: string; productName: string; productType: string; unitPrice: number }): Promise<void> {
-    await dbPool.query(`CALL public.sp_hq_cap_nhat_san_pham($1,$2,$3,$4)`, [p.productId, p.productName, p.unitPrice, p.productType]);
+    await hqPool.query(`CALL public.sp_hq_cap_nhat_san_pham($1,$2,$3,$4)`, [p.productId, p.productName, p.unitPrice, p.productType]);
   },
 
   async deleteProduct(productId: string): Promise<void> {
-    await dbPool.query(`DELETE FROM SAN_PHAM WHERE MaSanPham = $1`, [productId]);
+    await hqPool.query(`CALL public.sp_hq_xoa_san_pham($1)`, [productId]);
   },
 
   // ---- tiers ----
-  async listTiers(): Promise<HqMembershipTierItemDto[]> {
-    const { rows } = await dbPool.query<{ id: string; name: string; threshold: string; rate: string; members: string }>(
+  async listTiers(pool: Pool = hqPool): Promise<HqMembershipTierItemDto[]> {
+    const { rows } = await pool.query<{ id: string; name: string; threshold: string; rate: string; members: string }>(
       `
       SELECT h.MaHang AS "id", h.TenHang AS "name", h.DieuKienChiTieu::text AS "threshold",
              h.TyLeChietKhau::text AS "rate",
@@ -737,14 +734,14 @@ export const hqRepository = {
   },
 
   async updateTier(tierId: string, spendThreshold: number, discountRate: number): Promise<void> {
-    await dbPool.query(`CALL public.sp_hq_cap_nhat_hang_hoi_vien($1,$2,$3)`, [tierId, spendThreshold, discountRate]);
+    await hqPool.query(`CALL public.sp_hq_cap_nhat_hang_hoi_vien($1,$2,$3)`, [tierId, spendThreshold, discountRate]);
   },
 
   // --------------------------------------------------------------------------
   // hq-hr-transfers
   // --------------------------------------------------------------------------
   async staffKpis(): Promise<HqStaffKpisDto> {
-    const { rows } = await dbPool.query<{ total: string; hlv: string; fd: string; mgr: string }>(
+    const { rows } = await hqPool.query<{ total: string; hlv: string; fd: string; mgr: string }>(
       `SELECT COUNT(*)::text AS total,
               COUNT(*) FILTER (WHERE LoaiNhanVien = 'HLV')::text AS hlv,
               COUNT(*) FILTER (WHERE LoaiNhanVien IN ('Lễ tân','Nhân viên bán hàng'))::text AS fd,
@@ -779,10 +776,10 @@ export const hqRepository = {
     // The count query does not use $1 (month start) -> renumber by building a separate where clause
     const countWhere = whereSql.replace(/\$(\d+)/g, (_m, d: string) => `$${Number(d) - 1}`);
     const total = num(
-      (await dbPool.query<{ c: string }>(`SELECT COUNT(*)::text AS c FROM NHAN_VIEN nv ${countWhere}`, countParams)).rows[0]?.c,
+      (await hqPool.query<{ c: string }>(`SELECT COUNT(*)::text AS c FROM NHAN_VIEN nv ${countWhere}`, countParams)).rows[0]?.c,
     );
     params.push(q.pageSize, (q.page - 1) * q.pageSize);
-    const { rows } = await dbPool.query<StaffRow>(
+    const { rows } = await hqPool.query<StaffRow>(
       `
       SELECT ${STAFF_SELECT.replace(/\$MONTH_START/g, '$1')}
       FROM NHAN_VIEN nv
@@ -797,7 +794,7 @@ export const hqRepository = {
   },
 
   async getStaff(staffId: string, monthStart: string): Promise<HqStaffItemDto | null> {
-    const { rows } = await dbPool.query<StaffRow>(
+    const { rows } = await hqPool.query<StaffRow>(
       `
       SELECT ${STAFF_SELECT.replace(/\$MONTH_START/g, '$2')}
       FROM NHAN_VIEN nv
@@ -818,7 +815,7 @@ export const hqRepository = {
   },
 
   async upcomingPtSessions(staffId: string): Promise<number> {
-    const { rows } = await dbPool.query<{ c: string }>(
+    const { rows } = await hqPool.query<{ c: string }>(
       `SELECT COUNT(*)::text AS c FROM LICH_HEN_PT
        WHERE MaNhanVien = $1 AND TrangThai = 'Đã đặt' AND NgayTap >= CURRENT_DATE`,
       [staffId],
@@ -858,9 +855,9 @@ export const hqRepository = {
     const from = `FROM LICH_SU_CONG_TAC ls
       JOIN NHAN_VIEN nv ON nv.MaNhanVien = ls.MaNhanVien
       JOIN CHI_NHANH cn ON cn.MaChiNhanh = ls.MaChiNhanh ${whereSql}`;
-    const total = num((await dbPool.query<{ c: string }>(`SELECT COUNT(*)::text AS c ${from}`, params)).rows[0]?.c);
+    const total = num((await hqPool.query<{ c: string }>(`SELECT COUNT(*)::text AS c ${from}`, params)).rows[0]?.c);
     params.push(q.pageSize, (q.page - 1) * q.pageSize);
-    const { rows } = await dbPool.query<{
+    const { rows } = await hqPool.query<{
       historyId: string; staffId: string; fullName: string; roleAtBranch: string; branchId: string;
       branchName: string; startDate: string; endDate: string | null;
     }>(
@@ -887,7 +884,7 @@ export const hqRepository = {
     cccd: string; gender: string | null; birthDate: string | null; address: string | null; role: string;
     baseSalary: number; startDate?: string | undefined;
   }): Promise<string> {
-    return withTransaction(async (client) => {
+    return withHqTransaction(async (client) => {
       const id = s.staffId ?? (await nextId(client, 'NHAN_VIEN', 'MaNhanVien', 'NV', 3));
       const lsId = await nextId(client, 'LICH_SU_CONG_TAC', 'MaLichSu', 'LS', 5);
       await client.query(
@@ -905,7 +902,7 @@ export const hqRepository = {
     staffId: string; fullName: string; phone: string; email: string | null; gender: string | null;
     birthDate: string | null; address: string | null; baseSalary: number;
   }): Promise<void> {
-    await dbPool.query(`CALL public.sp_hq_cap_nhat_nhan_vien($1,$2,$3,$4,$5,$6::date,$7,$8)`, [
+    await hqPool.query(`CALL public.sp_hq_cap_nhat_nhan_vien($1,$2,$3,$4,$5,$6::date,$7,$8)`, [
       s.staffId, s.fullName, s.phone, s.email, s.gender, s.birthDate, s.address, s.baseSalary,
     ]);
   },
@@ -919,9 +916,12 @@ export const hqRepository = {
   }): Promise<{
     historyId: string; fromBranchId: string; fullName: string; newRole: string; effectiveAt: string; monthlyAfter: number;
   }> {
-    return withTransaction(async (client) => {
+    return withHqTransaction(async (client) => {
+      // Serialize concurrent transfers for the same employee without requiring table UPDATE privilege on fitnesslife_hq
+      // (sp_hq_dieu_chuyen_nhan_vien acquires row-level FOR UPDATE locks inside SECURITY DEFINER).
+      await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`HQ_TRANSFER:${p.staffId}`]);
       const cur = await client.query<{ branch: string; role: string; name: string }>(
-        `SELECT MaChiNhanh AS branch, LoaiNhanVien AS role, HoTen AS name FROM NHAN_VIEN WHERE MaNhanVien = $1 FOR UPDATE`,
+        `SELECT MaChiNhanh AS branch, LoaiNhanVien AS role, HoTen AS name FROM NHAN_VIEN WHERE MaNhanVien = $1`,
         [p.staffId],
       );
       const row = cur.rows[0];
@@ -1034,7 +1034,7 @@ export const hqRepository = {
     }
     const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
 
-    const kpiRes = await dbPool.query<{ base: string; comm: string; cnt: string; sess: string }>(
+    const kpiRes = await hqPool.query<{ base: string; comm: string; cnt: string; sess: string }>(
       `${PAYROLL_CTE}
        SELECT COALESCE(SUM(sp.base_salary),0)::text AS base, COALESCE(SUM(sp.commission),0)::text AS comm,
               COUNT(*)::text AS cnt, COALESCE(SUM(sp.sessions_cnt),0)::text AS sess
@@ -1045,7 +1045,7 @@ export const hqRepository = {
     const total = num(k?.cnt);
 
     const pageParams = [...params, q.pageSize, (q.page - 1) * q.pageSize];
-    const { rows } = await dbPool.query<{
+    const { rows } = await hqPool.query<{
       staffId: string; fullName: string; role: string; curBranch: string; curBranchName: string;
       base: string; sessions: number; commission: string;
     }>(
@@ -1084,7 +1084,7 @@ export const hqRepository = {
   ): Promise<Map<string, Array<{ branchId: string; branchName: string; sessionsCount: number; commissionAmount: number }>>> {
     const map = new Map<string, Array<{ branchId: string; branchName: string; sessionsCount: number; commissionAmount: number }>>();
     if (staffIds.length === 0) return map;
-    const { rows } = await dbPool.query<{ staffId: string; branchId: string; branchName: string; cnt: string }>(
+    const { rows } = await hqPool.query<{ staffId: string; branchId: string; branchName: string; cnt: string }>(
       `${PAYROLL_CTE}
        SELECT ps.MaNhanVien AS "staffId", ps.alloc_branch AS "branchId", cn.TenChiNhanh AS "branchName", COUNT(*)::text AS "cnt"
        FROM paid_sessions ps JOIN CHI_NHANH cn ON cn.MaChiNhanh = ps.alloc_branch
@@ -1122,9 +1122,9 @@ export const hqRepository = {
       JOIN NHAN_VIEN nv ON nv.MaNhanVien = s.MaNhanVien
       JOIN HOI_VIEN hv ON hv.MaHoiVien = s.MaHoiVien
       LEFT JOIN CHI_NHANH cn ON cn.MaChiNhanh = s.alloc_branch ${whereSql}`;
-    const total = num((await dbPool.query<{ c: string }>(`${PAYROLL_CTE} SELECT COUNT(*)::text AS c ${from}`, params)).rows[0]?.c);
+    const total = num((await hqPool.query<{ c: string }>(`${PAYROLL_CTE} SELECT COUNT(*)::text AS c ${from}`, params)).rows[0]?.c);
     const pageParams = [...params, q.pageSize, (q.page - 1) * q.pageSize];
-    const { rows } = await dbPool.query<{
+    const { rows } = await hqPool.query<{
       appointmentId: string; trainerId: string; trainerName: string; memberId: string; memberName: string;
       sessionDate: string; startTime: string; endTime: string; status: string; branchId: string | null;
       branchName: string | null; eligible: boolean;
@@ -1170,7 +1170,7 @@ export const hqRepository = {
       params.push(q.branchId);
       branchFilter = `WHERE cn.MaChiNhanh = $${params.length}`;
     }
-    const { rows } = await dbPool.query<{
+    const { rows } = await hqPool.query<{
       branchId: string; branchName: string; staffCount: string; base: string; sessions: string;
     }>(
       `${PAYROLL_CTE}
@@ -1202,7 +1202,7 @@ export const hqRepository = {
   },
 
   async payrollStaffDetail(staffId: string, from: string, to: string, daysInMonth: number) {
-    const staff = await dbPool.query<{
+    const staff = await hqPool.query<{
       staffId: string; fullName: string; role: string; branchId: string; branchName: string; salary: string;
     }>(
       `SELECT nv.MaNhanVien AS "staffId", nv.HoTen AS "fullName", nv.LoaiNhanVien AS "role",
@@ -1212,7 +1212,7 @@ export const hqRepository = {
     );
     const s = staff.rows[0];
     if (!s) return null;
-    const hist = await dbPool.query<{
+    const hist = await hqPool.query<{
       historyId: string; branchId: string; branchName: string; role: string; startDate: string;
       endDate: string | null; days: number; amount: string;
     }>(
@@ -1243,7 +1243,7 @@ export const hqRepository = {
 
   /** Reference value from the official DB function, used to cross-check the dynamic payroll calculation. */
   async officialMonthlyCommission(month: number, year: number, rate: number): Promise<Map<string, number>> {
-    const { rows } = await dbPool.query<{ staffId: string; total: string }>(
+    const { rows } = await hqPool.query<{ staffId: string; total: string }>(
       `SELECT MaNhanVien AS "staffId", SUM(TongHoaHong)::text AS "total" FROM fn_tinh_hoa_hong_pt_thang($1, $2, $3) GROUP BY MaNhanVien`,
       [month, year, rate],
     );

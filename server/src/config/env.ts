@@ -16,6 +16,12 @@ const envSchema = z
     PGDATABASE: z.string().default('fitlife_hub'),
     PGUSER: z.string().default('postgres'),
     PGPASSWORD: z.string().default(''),
+    HQ_DATABASE_URL: z.string().optional(),
+    HQ_PGHOST: z.string().optional(),
+    HQ_PGPORT: z.coerce.number().int().positive().optional(),
+    HQ_PGDATABASE: z.string().optional(),
+    HQ_PGUSER: z.string().optional(),
+    HQ_PGPASSWORD: z.string().optional(),
     JWT_SECRET: z.string().min(8).default(DEV_JWT_FALLBACK),
     JWT_EXPIRES_IN: z.string().default('8h'),
   })

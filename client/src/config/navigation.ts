@@ -44,9 +44,10 @@ export const ROLE_NAVIGATION: Record<UserRole, readonly NavItem[]> = {
     { label: 'Vận hành & hội viên', path: '/branch-manager/member-care', iconName: 'users' },
   ],
   [ROLES.HEADQUARTERS]: [
-    { label: 'HQ Executive', path: '/hq', iconName: 'layout-dashboard' },
-    { label: 'Branches & Catalog', path: '/hq/catalog', iconName: 'building-2' },
-    { label: 'Operations Audit', path: '/hq/operations', iconName: 'shield-check' },
+    { label: 'Tổng quan toàn hệ thống', path: '/hq', iconName: 'layout-dashboard' },
+    { label: 'Quản lý danh mục', path: '/hq/catalog', iconName: 'building-2' },
+    { label: 'Nhân sự & điều chuyển', path: '/hq/hr-transfers', iconName: 'users' },
+    { label: 'Lương & hoa hồng PT', path: '/hq/payroll', iconName: 'receipt' },
   ],
   [ROLES.KIOSK]: [{ label: 'Kiosk Check-in', path: '/kiosk', iconName: 'scan-line' }],
 };

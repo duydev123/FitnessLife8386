@@ -7,6 +7,7 @@ export const FEATURE_MODULES = [
   'inventory',
   'branches',
   'reports',
+  'hq',
   'kiosk',
 ] as const;
 

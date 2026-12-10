@@ -1,3 +1,5 @@
+import type { Pool } from 'pg';
+import { hqPool } from '../../config/database.js';
 import { AppError } from '../../utils/appError.js';
 import { guarded, hqRepository, MAX_MONTHLY_TRANSFERS } from './hq.repository.js';
 import type {
@@ -237,15 +239,23 @@ export const hqService = {
   async deleteBranch(branchId: string) {
     const cur = await this.getBranch(branchId);
     if (cur.referenced) throw deleteBlocked(branchId);
-    await guarded(() => hqRepository.deleteBranch(branchId));
+    try {
+      await guarded(() => hqRepository.deleteBranch(branchId));
+    } catch (err) {
+      if (err instanceof AppError && err.code === 'FOREIGN_KEY_VIOLATION') {
+        throw deleteBlocked(branchId);
+      }
+      throw err;
+    }
     return { deleted: true, id: branchId };
   },
 
   // ---- packages ----
-  listPackages: (q: HqPackagesListQuery) => guarded(() => hqRepository.listPackages(q)),
+  listPackages: (q: HqPackagesListQuery, pool: Pool = hqPool) =>
+    guarded(() => hqRepository.listPackages(q, pool)),
 
-  async getPackage(packageId: string) {
-    const p = await guarded(() => hqRepository.getPackage(packageId));
+  async getPackage(packageId: string, pool: Pool = hqPool) {
+    const p = await guarded(() => hqRepository.getPackage(packageId, pool));
     if (!p) throw new AppError(404, 'PACKAGE_NOT_FOUND', `Không tìm thấy gói dịch vụ ${packageId}`);
     return p;
   },
@@ -285,15 +295,23 @@ export const hqService = {
   async deletePackage(packageId: string) {
     const cur = await this.getPackage(packageId);
     if (cur.referenced) throw deleteBlocked(packageId);
-    await guarded(() => hqRepository.deletePackage(packageId));
+    try {
+      await guarded(() => hqRepository.deletePackage(packageId));
+    } catch (err) {
+      if (err instanceof AppError && err.code === 'FOREIGN_KEY_VIOLATION') {
+        throw deleteBlocked(packageId);
+      }
+      throw err;
+    }
     return { deleted: true, id: packageId };
   },
 
   // ---- products ----
-  listProducts: (q: HqProductsListQuery) => guarded(() => hqRepository.listProducts(q)),
+  listProducts: (q: HqProductsListQuery, pool: Pool = hqPool) =>
+    guarded(() => hqRepository.listProducts(q, pool)),
 
-  async getProduct(productId: string) {
-    const p = await guarded(() => hqRepository.getProduct(productId));
+  async getProduct(productId: string, pool: Pool = hqPool) {
+    const p = await guarded(() => hqRepository.getProduct(productId, pool));
     if (!p) throw new AppError(404, 'PRODUCT_NOT_FOUND', `Không tìm thấy sản phẩm ${productId}`);
     return p;
   },
@@ -319,12 +337,19 @@ export const hqService = {
   async deleteProduct(productId: string) {
     const cur = await this.getProduct(productId);
     if (cur.referenced) throw deleteBlocked(productId);
-    await guarded(() => hqRepository.deleteProduct(productId));
+    try {
+      await guarded(() => hqRepository.deleteProduct(productId));
+    } catch (err) {
+      if (err instanceof AppError && err.code === 'FOREIGN_KEY_VIOLATION') {
+        throw deleteBlocked(productId);
+      }
+      throw err;
+    }
     return { deleted: true, id: productId };
   },
 
   // ---- tiers ----
-  listTiers: () => guarded(() => hqRepository.listTiers()),
+  listTiers: (pool: Pool = hqPool) => guarded(() => hqRepository.listTiers(pool)),
 
   async updateTier(tierIdRaw: string, body: UpdateTierBody) {
     const tierId = tierIdRaw.toUpperCase();

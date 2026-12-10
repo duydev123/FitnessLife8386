@@ -6,7 +6,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   'front-desk': 'Lễ tân & bán hàng',
   trainer: 'Huấn luyện viên',
   'branch-manager': 'Quản lý chi nhánh',
-  hq: 'Headquarters',
+  hq: 'Ban Giám đốc',
   kiosk: 'Kiosk',
   plans: 'Membership Plans',
   'pt-booking': 'PT Booking',
@@ -22,7 +22,9 @@ const SEGMENT_LABELS: Record<string, string> = {
   invoices: 'Quản lý hóa đơn',
   'member-care': 'Vận hành & hội viên',
   catalog: 'Quản lý danh mục',
+  'hr-transfers': 'Nhân sự & điều chuyển',
   operations: 'Nhân sự & điều chuyển',
+  payroll: 'Lương & hoa hồng PT',
 };
 
 export function Breadcrumb() {
@@ -49,7 +51,9 @@ export function Breadcrumb() {
         const label =
           segment === 'branch-manager' && segments.length === 1
             ? 'Tổng quan chi nhánh'
-            : (SEGMENT_LABELS[segment] ?? segment);
+            : segment === 'hq' && segments.length === 1
+              ? 'Tổng quan toàn hệ thống'
+              : (SEGMENT_LABELS[segment] ?? segment);
 
         return (
           <span key={to} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>

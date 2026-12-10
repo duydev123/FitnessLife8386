@@ -27,11 +27,13 @@ inventoryRouter.use(requireAuth, requireBranchScope('branchId'));
 
 inventoryRouter.get(
   '/products',
+  requireRole(ROLES.FRONT_DESK, ROLES.BRANCH_MANAGER, ROLES.HEADQUARTERS),
   validateRequest({ query: hqProductsListQuerySchema }),
   asyncHandler(hqController.listProducts),
 );
 inventoryRouter.get(
   '/products/:productId',
+  requireRole(ROLES.FRONT_DESK, ROLES.BRANCH_MANAGER, ROLES.HEADQUARTERS),
   validateRequest({ params: productIdParamSchema }),
   asyncHandler(hqController.getProduct),
 );

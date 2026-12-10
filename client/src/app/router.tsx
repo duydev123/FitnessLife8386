@@ -15,6 +15,10 @@ import { BranchDashboardPage } from '../pages/branch-manager/BranchDashboardPage
 import { BranchInvoicesPage } from '../pages/branch-manager/BranchInvoicesPage';
 import { BranchInventoryPage } from '../pages/branch-manager/BranchInventoryPage';
 import { MemberCarePage } from '../pages/branch-manager/MemberCarePage';
+import { HqCatalogPage } from '../pages/headquarters/HqCatalogPage';
+import { HqHrTransfersPage } from '../pages/headquarters/HqHrTransfersPage';
+import { HqOverviewPage } from '../pages/headquarters/HqOverviewPage';
+import { HqPayrollPage } from '../pages/headquarters/HqPayrollPage';
 import { ScaffoldPage } from '../pages/shared/ScaffoldPage';
 import { ROLES, type UserRole } from '../types/auth.types';
 
@@ -154,39 +158,11 @@ export function AppRouter() {
       {/* Headquarters */}
       <Route element={<RequireRole allowed={[ROLES.HEADQUARTERS]} />}>
         <Route element={<DashboardLayout />}>
-          <Route
-            path="/hq"
-            element={
-              <ScaffoldPage
-                title="HQ Executive Dashboard"
-                roleLabel="Headquarters"
-                tables={['CHI_NHANH', 'mv_doanh_thu_thang_chinhanh', 'mv_thong_ke_checkin_thang']}
-                description="Cross-branch revenue and check-in performance."
-              />
-            }
-          />
-          <Route
-            path="/hq/catalog"
-            element={
-              <ScaffoldPage
-                title="Branches & Global Catalog"
-                roleLabel="Headquarters"
-                tables={['CHI_NHANH', 'GOI_DICH_VU', 'SAN_PHAM', 'HANG_HOI_VIEN']}
-                description="Manage branches, service packages, products, and membership tiers."
-              />
-            }
-          />
-          <Route
-            path="/hq/operations"
-            element={
-              <ScaffoldPage
-                title="Cross-Branch Operations Audit"
-                roleLabel="Headquarters"
-                tables={['PHIEU_CHUYEN_KHO', 'LICH_SU_CONG_TAC']}
-                description="Review inter-branch transfers and staff mobility."
-              />
-            }
-          />
+          <Route path="/hq" element={<HqOverviewPage />} />
+          <Route path="/hq/catalog" element={<HqCatalogPage />} />
+          <Route path="/hq/hr-transfers" element={<HqHrTransfersPage />} />
+          <Route path="/hq/operations" element={<HqHrTransfersPage />} />
+          <Route path="/hq/payroll" element={<HqPayrollPage />} />
         </Route>
       </Route>
 
