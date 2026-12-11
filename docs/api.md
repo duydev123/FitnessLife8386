@@ -47,5 +47,6 @@ Error responses:
 | Check-in | `/api/v1/checkin` | Kiosk/desk check-in, check-out, occupancy |
 | PT | `/api/v1/pt` | PT schedules (`LICH_LAM_VIEC_PT`) & bookings (`LICH_HEN_PT`) |
 | Inventory | `/api/v1/inventory` | Products, branch stock (`TON_KHO`), transfers (`PHIEU_CHUYEN_KHO`) |
-| Reports | `/api/v1/reports` | Materialized view analytics (`mv_*`) |
+| Reports | `/api/v1/reports` | Materialized view analytics (`mv_*`), `/reports/hq/overview`, `/reports/payroll` |
+| Headquarters | `/api/v1/hq` | HQ overview, master catalog (`sp_hq_*`), HR transfers (`/api/v1/staff`), dynamic payroll (`hqPool` / `fitnesslife_hq`) |
 

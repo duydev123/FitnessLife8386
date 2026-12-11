@@ -54,7 +54,18 @@ reportsRouter.get(
   asyncHandler(reportsController.getMonthlyRevenue),
 );
 
-// Headquarters report & payroll aliases (Stitch DATA_REQUIREMENTS.md compatibility)
+// Headquarters report & payroll endpoints (Stitch DATA_REQUIREMENTS.md: GET /api/v1/reports/hq/overview)
+reportsRouter.get(
+  '/hq/overview',
+  requireRole(ROLES.HEADQUARTERS),
+  validateRequest({ query: hqOverviewQuerySchema }),
+  asyncHandler(hqController.overview),
+);
+reportsRouter.post(
+  '/hq/overview/refresh',
+  requireRole(ROLES.HEADQUARTERS),
+  asyncHandler(hqController.refreshOverview),
+);
 reportsRouter.get(
   '/hq-overview',
   requireRole(ROLES.HEADQUARTERS),

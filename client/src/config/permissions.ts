@@ -19,6 +19,8 @@ export type Permission =
   | 'hq:overview'
   | 'hq:catalog'
   | 'hq:operations'
+  | 'hq:hr'
+  | 'hq:payroll'
   | 'kiosk:checkin';
 
 const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
@@ -31,7 +33,7 @@ const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
   ],
   [ROLES.PERSONAL_TRAINER]: ['trainer:dashboard', 'trainer:schedule', 'trainer:sessions'],
   [ROLES.BRANCH_MANAGER]: ['branch:kpi', 'branch:staff', 'branch:inventory', 'branch:invoices'],
-  [ROLES.HEADQUARTERS]: ['hq:overview', 'hq:catalog', 'hq:operations'],
+  [ROLES.HEADQUARTERS]: ['hq:overview', 'hq:catalog', 'hq:operations', 'hq:hr', 'hq:payroll'],
   [ROLES.KIOSK]: ['kiosk:checkin'],
 };
 

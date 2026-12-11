@@ -25,7 +25,9 @@ const SEGMENT_LABELS: Record<string, string> = {
   invoices: 'Hóa đơn',
   'member-care': 'Vận hành & hội viên',
   catalog: 'Quản lý danh mục',
+  'hr-transfers': 'Nhân sự & điều chuyển',
   operations: 'Nhân sự & điều chuyển',
+  payroll: 'Lương & hoa hồng PT',
 };
 
 export function Breadcrumb() {
@@ -56,10 +58,21 @@ export function Breadcrumb() {
             ? 'Tổng quan chi nhánh'
             : segment === 'member' && segments.length === 1
               ? 'Tổng quan hội viên'
-              : (SEGMENT_LABELS[segment] ?? segment);
+              : segment === 'hq' && segments.length === 1
+                ? 'Tổng quan toàn hệ thống'
+                : (SEGMENT_LABELS[segment] ?? segment);
 
         return (
-          <span key={to} style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', minWidth: 0, overflow: isLast ? 'hidden' : undefined }}>
+          <span
+            key={to}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              minWidth: 0,
+              overflow: isLast ? 'hidden' : undefined,
+            }}
+          >
             {index > 0 && <ChevronRight size={16} aria-hidden="true" className="shrink-0" />}
             {isLast ? (
               <span
@@ -79,7 +92,11 @@ export function Breadcrumb() {
               <Link
                 to={to}
                 className="hidden sm:inline"
-                style={{ color: 'var(--fl-text-secondary)', fontWeight: 500, whiteSpace: 'nowrap' }}
+                style={{
+                  color: 'var(--fl-text-secondary)',
+                  fontWeight: 500,
+                  whiteSpace: 'nowrap',
+                }}
               >
                 {label}
               </Link>

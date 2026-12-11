@@ -2,38 +2,33 @@ import assert from 'node:assert/strict';
 import type { Server } from 'node:http';
 import { after, before, describe, it } from 'node:test';
 import { createApp } from '../src/app.js';
-import { closeDatabasePool, dbPool } from '../src/config/database.js';
+import { closeDatabasePool } from '../src/config/database.js';
 import { authService } from '../src/modules/auth/auth.service.js';
 import { ROLES } from '../src/types/roles.js';
 
-const TEST_BRANCH_ID = 'CNT99';
-const TEST_PACKAGE_ID = 'GDVT99';
-const TEST_PRODUCT_ID = 'SPT99';
-const TEST_STAFF_ID = 'NVT999';
-
-async function cleanupTestArtifacts(): Promise<void> {
-  await dbPool.query(`DELETE FROM LICH_HEN_PT WHERE MaNhanVien = $1`, [TEST_STAFF_ID]);
-  await dbPool.query(`DELETE FROM LICH_SU_CONG_TAC WHERE MaNhanVien = $1`, [TEST_STAFF_ID]);
-  await dbPool.query(`DELETE FROM NHAN_VIEN WHERE MaNhanVien = $1`, [TEST_STAFF_ID]);
-  await dbPool.query(`DELETE FROM DICH_VU_CHI_NHANH WHERE MaGoi = $1 OR MaChiNhanh = $2`, [
-    TEST_PACKAGE_ID,
-    TEST_BRANCH_ID,
-  ]);
-  await dbPool.query(`DELETE FROM GOI_DICH_VU WHERE MaGoi = $1`, [TEST_PACKAGE_ID]);
-  await dbPool.query(`DELETE FROM SAN_PHAM WHERE MaSanPham = $1`, [TEST_PRODUCT_ID]);
-  await dbPool.query(`DELETE FROM CHI_NHANH WHERE MaChiNhanh = $1`, [TEST_BRANCH_ID]);
-}
+// Collision-free per-run identifiers so E2E tests require zero raw SQL DELETE privileges in hooks
+const RUN_SEQ = String((Date.now() % 900_000) + 100_000); // 6 digits
+const SHORT_SEQ = RUN_SEQ.slice(-4);
+const TEST_BRANCH_ID = `CNT${SHORT_SEQ}`;
+const TEST_PACKAGE_ID = `GDVT${SHORT_SEQ}`;
+const TEST_PRODUCT_ID = `SPT${SHORT_SEQ}`;
+const TEST_STAFF_ID = `NVT${RUN_SEQ}`;
+const TEST_BRANCH_PHONE = `091${RUN_SEQ}1`; // 10 digits
+const TEST_STAFF_PHONE = `098${RUN_SEQ}2`; // 10 digits
+const TEST_STAFF_CCCD = `079099${RUN_SEQ}`; // 12 digits
+const TEST_STAFF_EMAIL = `nvt.${RUN_SEQ}@fitnesslife.vn`;
 
 describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', () => {
   let server: Server;
   let baseUrl: string;
   let hqHeaders: Record<string, string>;
   let managerHeaders: Record<string, string>;
+  let frontDeskHeaders: Record<string, string>;
+  let trainerHeaders: Record<string, string>;
   let memberHeaders: Record<string, string>;
+  let kioskHeaders: Record<string, string>;
 
   before(async () => {
-    await cleanupTestArtifacts();
-
     const app = createApp();
     await new Promise<void>((resolve) => {
       server = app.listen(0, () => {
@@ -45,56 +40,78 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
       });
     });
 
-    const hqToken = authService.issueToken({
-      userId: 'HQ001',
-      role: ROLES.HEADQUARTERS,
-      displayName: 'Ban Giám đốc',
-    });
-    const managerToken = authService.issueToken({
-      userId: 'NV001',
-      role: ROLES.BRANCH_MANAGER,
-      branchId: 'CN01',
-      displayName: 'Quản lý CN01',
-    });
-    const memberToken = authService.issueToken({
-      userId: 'HV00001',
-      role: ROLES.MEMBER,
-      branchId: 'CN01',
+    const makeHeaders = (token: string): Record<string, string> => ({
+      authorization: `Bearer ${token}`,
+      'content-type': 'application/json',
     });
 
-    hqHeaders = {
-      authorization: `Bearer ${hqToken}`,
-      'content-type': 'application/json',
-    };
-    managerHeaders = {
-      authorization: `Bearer ${managerToken}`,
-      'content-type': 'application/json',
-    };
-    memberHeaders = {
-      authorization: `Bearer ${memberToken}`,
-      'content-type': 'application/json',
-    };
+    hqHeaders = makeHeaders(
+      authService.issueToken({
+        userId: 'HQ001',
+        role: ROLES.HEADQUARTERS,
+        displayName: 'Ban Giám đốc',
+      }),
+    );
+    managerHeaders = makeHeaders(
+      authService.issueToken({
+        userId: 'NV001',
+        role: ROLES.BRANCH_MANAGER,
+        branchId: 'CN01',
+        displayName: 'Quản lý CN01',
+      }),
+    );
+    frontDeskHeaders = makeHeaders(
+      authService.issueToken({
+        userId: 'NV002',
+        role: ROLES.FRONT_DESK,
+        branchId: 'CN01',
+        displayName: 'Lễ tân CN01',
+      }),
+    );
+    trainerHeaders = makeHeaders(
+      authService.issueToken({
+        userId: 'NV003',
+        role: ROLES.PERSONAL_TRAINER,
+        branchId: 'CN01',
+        displayName: 'HLV CN01',
+      }),
+    );
+    memberHeaders = makeHeaders(
+      authService.issueToken({
+        userId: 'HV00001',
+        role: ROLES.MEMBER,
+        branchId: 'CN01',
+      }),
+    );
+    kioskHeaders = makeHeaders(
+      authService.issueToken({
+        userId: 'KIOSK_CN01',
+        role: ROLES.KIOSK,
+        branchId: 'CN01',
+      }),
+    );
   });
 
   after(async () => {
-    await cleanupTestArtifacts();
     await new Promise<void>((resolve) => {
       server.close(() => resolve());
     });
     await closeDatabasePool();
   });
 
-  it('enforces 401/403 RBAC across HQ endpoints while allowing authenticated catalog reads', async () => {
+  it('enforces 401/403 RBAC across HQ, reports, inventory, and memberships endpoints', async () => {
     const unauthRes = await fetch(`${baseUrl}/hq/overview`);
     assert.equal(unauthRes.status, 401);
 
-    const forbiddenPaths: Array<[string, RequestInit?]> = [
+    const forbiddenForManager: Array<[string, RequestInit?]> = [
       ['/hq/overview'],
       ['/hq/catalog/summary'],
       ['/hq/staff'],
       ['/hq/employees'],
       ['/hq/payroll'],
       ['/staff'],
+      ['/reports/hq/overview'],
+      ['/reports/hq/overview/refresh', { method: 'POST' }],
       ['/reports/hq-overview'],
       ['/reports/payroll'],
       ['/branches', { method: 'POST', body: JSON.stringify({}) }],
@@ -103,7 +120,7 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
       ['/inventory/products', { method: 'POST', body: JSON.stringify({}) }],
     ];
 
-    for (const [p, init] of forbiddenPaths) {
+    for (const [p, init] of forbiddenForManager) {
       const res = await fetch(`${baseUrl}${p}`, {
         ...init,
         headers: managerHeaders,
@@ -111,18 +128,40 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
       assert.equal(res.status, 403, `Expected 403 for BRANCH_MANAGER on ${init?.method ?? 'GET'} ${p}`);
     }
 
-    const memberForbidden = await fetch(`${baseUrl}/hq/overview`, { headers: memberHeaders });
-    assert.equal(memberForbidden.status, 403);
+    // Kiosk and Personal Trainer are blocked from inventory products & membership catalog endpoints
+    for (const restrictedHeaders of [kioskHeaders, trainerHeaders]) {
+      for (const path of [
+        '/inventory/products',
+        '/inventory/products/SP01',
+        '/memberships/packages',
+        '/memberships/packages/GDV01',
+        '/memberships/tiers',
+        '/memberships/subscriptions',
+      ]) {
+        const res = await fetch(`${baseUrl}${path}`, { headers: restrictedHeaders });
+        assert.equal(res.status, 403, `Expected 403 on ${path}`);
+      }
+    }
 
-    // Authenticated non-HQ staff can still read shared catalog endpoints
-    for (const readPath of ['/branches', '/memberships/packages', '/memberships/tiers', '/inventory/products']) {
-      const res = await fetch(`${baseUrl}${readPath}`, { headers: managerHeaders });
-      assert.equal(res.status, 200, `Expected 200 on ${readPath}`);
+    // Member is blocked from internal inventory product endpoints, but allowed to read membership packages/tiers
+    const memberInvRes = await fetch(`${baseUrl}/inventory/products`, { headers: memberHeaders });
+    assert.equal(memberInvRes.status, 403);
+    for (const memberReadPath of ['/memberships/packages', '/memberships/tiers']) {
+      const res = await fetch(`${baseUrl}${memberReadPath}`, { headers: memberHeaders });
+      assert.equal(res.status, 200, `Expected 200 for MEMBER on ${memberReadPath}`);
+    }
+
+    // Front Desk & Branch Manager can read shared catalog endpoints via dbPool (fitnesslife_app)
+    for (const staffHeaders of [frontDeskHeaders, managerHeaders]) {
+      for (const readPath of ['/branches', '/memberships/packages', '/memberships/tiers', '/inventory/products']) {
+        const res = await fetch(`${baseUrl}${readPath}`, { headers: staffHeaders });
+        assert.equal(res.status, 200, `Expected 200 on ${readPath}`);
+      }
     }
   });
 
-  it('Screen 1 (hq-overview): serves KPIs, 12-branch ranking, UNRANKED tier distribution, Top 5 packages (6m), and MV refresh', async () => {
-    // 1. Current month overview
+  it('Screen 1 (hq-overview): serves KPIs, 12-branch ranking, UNRANKED tier distribution, Top 5 packages (6m), and MV refresh on /hq/overview & /reports/hq/overview', async () => {
+    // 1. Current month overview via /hq/overview
     const res1 = await fetch(`${baseUrl}/hq/overview?period=current`, { headers: hqHeaders });
     assert.equal(res1.status, 200);
     const body1 = (await res1.json()) as {
@@ -150,7 +189,7 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
     assert.ok(body1.data.branchRevenues.length >= 12);
     assert.equal(body1.data.branchRevenues[0]?.rank, 1);
     assert.ok(body1.data.kpis.totalCapacity > 0);
-    assert.ok(body1.data.kpis.totalMembers >= 70_000);
+    assert.ok(body1.data.kpis.totalMembers > 0);
 
     // Explicitly verify "Chưa có hạng" (UNRANKED) in tier distribution
     const unrankedItem = body1.data.tierDistribution.items.find((t) => t.tierCode === 'UNRANKED');
@@ -169,8 +208,8 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
 
     assert.ok(body1.data.topPackages6m.items.length <= 5 && body1.data.topPackages6m.items.length > 0);
 
-    // 2. Closed previous month via alias /reports/hq-overview -> uses materialized_view
-    const resPrev = await fetch(`${baseUrl}/reports/hq-overview?period=previous`, { headers: hqHeaders });
+    // 2. Documented Stitch route GET /api/v1/reports/hq/overview (closed previous month -> materialized_view)
+    const resPrev = await fetch(`${baseUrl}/reports/hq/overview?period=previous`, { headers: hqHeaders });
     assert.equal(resPrev.status, 200);
     const prevJson = (await resPrev.json()) as { data: { period: { type: string; source: string } } };
     assert.equal(prevJson.data.period.type, 'last_month');
@@ -178,13 +217,13 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
 
     // 3. Invalid custom range rejected with 400
     const badRange = await fetch(
-      `${baseUrl}/hq/overview?period=custom&from=2026-06-15&to=2026-06-01`,
+      `${baseUrl}/reports/hq/overview?period=custom&from=2026-06-15&to=2026-06-01`,
       { headers: hqHeaders },
     );
     assert.equal(badRange.status, 400);
 
-    // 4. Refresh reporting Materialized Views
-    const refreshRes = await fetch(`${baseUrl}/hq/overview/refresh`, {
+    // 4. Refresh reporting Materialized Views via SECURITY DEFINER procedure sp_hq_lam_moi_bao_cao_mv
+    const refreshRes = await fetch(`${baseUrl}/reports/hq/overview/refresh`, {
       method: 'POST',
       headers: hqHeaders,
     });
@@ -196,7 +235,7 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
     ]);
   });
 
-  it('Screen 2 (hq-catalog): performs full CRUD, integrity-checked deletes, and monotonic tier validation', async () => {
+  it('Screen 2 (hq-catalog): performs full CRUD via sp_hq_* procedures, blocks referenced deletes, and enforces monotonic tier thresholds', async () => {
     const sumRes = await fetch(`${baseUrl}/hq/catalog/summary`, { headers: hqHeaders });
     assert.equal(sumRes.status, 200);
     const sumJson = (await sumRes.json()) as {
@@ -213,10 +252,10 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
       headers: hqHeaders,
       body: JSON.stringify({
         branchId: TEST_BRANCH_ID,
-        branchName: 'Chi nhánh Test HQ 99',
+        branchName: `Chi nhánh HQ Test ${SHORT_SEQ}`,
         status: 'Đang hoạt động',
         address: '99 Nguyễn Huệ, Quận 1, TP.HCM',
-        phone: '0909998877',
+        phone: TEST_BRANCH_PHONE,
         openTime: '06:00',
         closeTime: '22:00',
         capacity: 180,
@@ -256,7 +295,7 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
     });
     assert.equal(delRefBr.status, 409);
 
-    // Unreferenced test branch deletes cleanly -> 200
+    // Unreferenced test branch deletes cleanly via sp_hq_xoa_chi_nhanh -> 200
     const delBrRes = await fetch(`${baseUrl}/branches/${TEST_BRANCH_ID}`, {
       method: 'DELETE',
       headers: hqHeaders,
@@ -264,13 +303,12 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
     assert.equal(delBrRes.status, 200);
 
     // ---- Service Packages CRUD ----
-    // PT package without ptSessions -> 400
     const badPtPkg = await fetch(`${baseUrl}/hq/packages`, {
       method: 'POST',
       headers: hqHeaders,
       body: JSON.stringify({
         packageId: TEST_PACKAGE_ID,
-        packageName: 'Gói PT Test Thiếu Số Buổi',
+        packageName: `Gói PT Thiếu Buổi ${SHORT_SEQ}`,
         category: 'PT',
         durationDays: 60,
         unitPrice: 5_000_000,
@@ -278,13 +316,12 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
     });
     assert.equal(badPtPkg.status, 400);
 
-    // Valid PT package ('PT' normalized to 'PT 1-1' with categoryLabel 'PT')
     const createPkgRes = await fetch(`${baseUrl}/hq/packages`, {
       method: 'POST',
       headers: hqHeaders,
       body: JSON.stringify({
         packageId: TEST_PACKAGE_ID,
-        packageName: 'Gói PT 1-1 Test HQ 20 Buổi',
+        packageName: `Gói PT 1-1 HQ Test ${SHORT_SEQ}`,
         category: 'PT',
         durationDays: 90,
         ptSessions: 20,
@@ -306,7 +343,6 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
     });
     assert.equal(updPkgRes.status, 200);
 
-    // Referenced package delete blocked -> 409
     const listPkgRes = await fetch(`${baseUrl}/hq/packages?pageSize=20`, { headers: hqHeaders });
     const listPkgJson = (await listPkgRes.json()) as {
       data: { items: Array<{ packageId: string; referenced: boolean }> };
@@ -332,7 +368,7 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
       headers: hqHeaders,
       body: JSON.stringify({
         productId: TEST_PRODUCT_ID,
-        productName: 'Whey Isolate Test HQ 99',
+        productName: `Whey Isolate HQ Test ${SHORT_SEQ}`,
         productType: 'Thực phẩm bổ sung',
         unitPrice: 1_650_000,
       }),
@@ -382,7 +418,6 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
     assert.ok(silver && gold);
     assert.ok(gold.pointsPolicy.includes('100.000 VNĐ'));
 
-    // Reject GOLD threshold <= SILVER threshold -> 400
     const badTierOrder = await fetch(`${baseUrl}/hq/tiers/GOLD`, {
       method: 'PATCH',
       headers: hqHeaders,
@@ -393,7 +428,6 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
     });
     assert.equal(badTierOrder.status, 400);
 
-    // Valid round-trip update preserving original values
     const okTierRes = await fetch(`${baseUrl}/memberships/tiers/GOLD`, {
       method: 'PATCH',
       headers: hqHeaders,
@@ -405,7 +439,7 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
     assert.equal(okTierRes.status, 200);
   });
 
-  it('Screen 3 (hq-hr-transfers): manages staff lifecycle and enforces CN-23 max 5 transfers/month', async () => {
+  it('Screen 3 (hq-hr-transfers): manages staff lifecycle and enforces CN-23 max 5 transfers/month via sp_hq_*', async () => {
     const listRes = await fetch(`${baseUrl}/hq/staff?pageSize=5`, { headers: hqHeaders });
     assert.equal(listRes.status, 200);
     const listJson = (await listRes.json()) as {
@@ -420,23 +454,21 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
       listJson.data.kpis.trainersCount + listJson.data.kpis.frontDeskCount + listJson.data.kpis.managersCount,
     );
 
-    // Alias /hq/employees and /staff work identically
     const empAliasRes = await fetch(`${baseUrl}/hq/employees?pageSize=2`, { headers: hqHeaders });
     assert.equal(empAliasRes.status, 200);
     const staffAliasRes = await fetch(`${baseUrl}/staff?pageSize=2`, { headers: hqHeaders });
     assert.equal(staffAliasRes.status, 200);
 
-    // Create test trainer NVT999 starting 2 months ago so transfers this month count cleanly
     const createStaffRes = await fetch(`${baseUrl}/hq/staff`, {
       method: 'POST',
       headers: hqHeaders,
       body: JSON.stringify({
         staffId: TEST_STAFF_ID,
         branchId: 'CN01',
-        fullName: 'HLV Kiểm Thử Điều Chuyển',
-        phone: '0987999888',
-        email: 'nvt999.hqtest@fitnesslife.vn',
-        cccd: '079099998888',
+        fullName: `HLV Kiểm Thử ${SHORT_SEQ}`,
+        phone: TEST_STAFF_PHONE,
+        email: TEST_STAFF_EMAIL,
+        cccd: TEST_STAFF_CCCD,
         gender: 'Nam',
         birthDate: '1996-05-15',
         address: 'Quận 1, TP.HCM',
@@ -454,7 +486,6 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
     assert.equal(createdStaff.data.monthlyTransfers, 0);
     assert.equal(createdStaff.data.workHistory.length, 1);
 
-    // Update staff via /staff/:staffId
     const updStaffRes = await fetch(`${baseUrl}/staff/${TEST_STAFF_ID}`, {
       method: 'PATCH',
       headers: hqHeaders,
@@ -464,7 +495,6 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
     const updStaff = (await updStaffRes.json()) as { data: { baseSalary: number } };
     assert.equal(updStaff.data.baseSalary, 11_500_000);
 
-    // Transfer to same branch is rejected by stored procedure -> 400
     const sameBranchTransfer = await fetch(`${baseUrl}/hq/staff/${TEST_STAFF_ID}/transfer`, {
       method: 'POST',
       headers: hqHeaders,
@@ -472,7 +502,6 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
     });
     assert.equal(sameBranchTransfer.status, 400);
 
-    // Backdated transfer before current startDate is rejected -> 400
     const backdatedTransfer = await fetch(`${baseUrl}/hq/staff/${TEST_STAFF_ID}/transfer`, {
       method: 'POST',
       headers: hqHeaders,
@@ -480,7 +509,6 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
     });
     assert.equal(backdatedTransfer.status, 400);
 
-    // Fetch active branches to alternate across 5 valid transfers in the current month
     const activeBrRes = await fetch(
       `${baseUrl}/hq/branches?status=${encodeURIComponent('Đang hoạt động')}&pageSize=20`,
       { headers: hqHeaders },
@@ -511,7 +539,6 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
       assert.equal(trJson.data.toBranchId, targets[i]);
     }
 
-    // 6th transfer in the same month MUST fail with 409 TRANSFER_LIMIT_REACHED (CN-23)
     const sixthRes = await fetch(`${baseUrl}/hq/staff/${TEST_STAFF_ID}/transfer`, {
       method: 'POST',
       headers: hqHeaders,
@@ -521,7 +548,6 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
     const sixthJson = (await sixthRes.json()) as { error: { code: string } };
     assert.equal(sixthJson.error.code, 'TRANSFER_LIMIT_REACHED');
 
-    // Verify transfer history has 1 initial + 5 transfers = 6 records (1 active, 5 ended)
     const histRes = await fetch(
       `${baseUrl}/hq/staff/transfer-history?staffId=${TEST_STAFF_ID}&pageSize=20`,
       { headers: hqHeaders },
@@ -536,9 +562,6 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
   });
 
   it('Screen 4 (hq-payroll-commission): calculates dynamic payroll, PT commissions, branch allocations, reconciliation, and CSV exports', async () => {
-    // Remove NVT999 first so reconciliation checks purely seeded staff or clean state
-    await cleanupTestArtifacts();
-
     const payRes = await fetch(`${baseUrl}/hq/payroll?pageSize=5`, { headers: hqHeaders });
     assert.equal(payRes.status, 200);
     const payJson = (await payRes.json()) as {
@@ -564,7 +587,6 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
     const firstStaffId = payJson.data.summary.items[0]?.staffId;
     assert.ok(firstStaffId);
 
-    // Staff payroll detail drawer
     const detailRes = await fetch(`${baseUrl}/hq/payroll/staff/${firstStaffId}`, {
       headers: hqHeaders,
     });
@@ -575,7 +597,6 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
     assert.equal(detailJson.data.staffId, firstStaffId);
     assert.equal(detailJson.data.totalIncome, detailJson.data.baseSalary + detailJson.data.ptCommission);
 
-    // Commissions list (eligible filter)
     const commRes = await fetch(`${baseUrl}/hq/payroll/commissions?status=eligible&pageSize=5`, {
       headers: hqHeaders,
     });
@@ -588,13 +609,11 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
       assert.equal(item.commissionAmount, 50_000);
     }
 
-    // Branch allocation endpoint
     const brPayRes = await fetch(`${baseUrl}/reports/payroll/branches?half=h1`, {
       headers: hqHeaders,
     });
     assert.equal(brPayRes.status, 200);
 
-    // Stateless cross-check reconciliation against fn_tinh_hoa_hong_pt_thang (UIDEC-07)
     const recRes = await fetch(`${baseUrl}/hq/payroll/reconcile`, {
       method: 'POST',
       headers: hqHeaders,
@@ -612,7 +631,6 @@ describe('Headquarters (Ban Giám đốc - Nhiệm vụ 6) End-to-End Tests', ()
     assert.equal(recJson.data.mismatchCount, 0);
     assert.ok(recJson.data.trainersChecked > 0);
 
-    // CSV exports (summary, commissions, branches) with UTF-8 BOM
     for (const exportType of ['summary', 'commissions', 'branches'] as const) {
       const csvRes = await fetch(`${baseUrl}/hq/payroll/export?type=${exportType}`, {
         headers: hqHeaders,

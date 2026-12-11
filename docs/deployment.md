@@ -10,7 +10,8 @@
 Copy `server/.env.example` to `server/.env` and configure:
 - `PORT` (default `4000`)
 - `NODE_ENV` (`development` | `production`)
-- `DATABASE_URL` or `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`
+- `DATABASE_URL` or `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD` (`fitnesslife_app` runtime pool)
+- `HQ_DATABASE_URL` or `HQ_PGHOST`, `HQ_PGPORT`, `HQ_PGDATABASE`, `HQ_PGUSER`, `HQ_PGPASSWORD` (`fitnesslife_hq` Headquarters pool; falls back to `PG*` when unset)
 - `JWT_SECRET` (required in production; strong random string)
 - `JWT_EXPIRES_IN` (default `8h`)
 - `CORS_ORIGIN` (default `http://localhost:5173`)

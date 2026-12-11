@@ -1,4 +1,6 @@
 import type { Request, Response } from 'express';
+import { dbPool, hqPool } from '../../config/database.js';
+import { ROLES } from '../../types/roles.js';
 import { hqService } from './hq.service.js';
 import type {
   CreateBranchBody,
@@ -40,6 +42,7 @@ const okPaged = (res: Response, data: PagedLike) =>
   ok(res, data, 200, { page: data.page, pageSize: data.pageSize, total: data.total, totalPages: data.totalPages });
 
 const param = (req: Request, key: string) => (req.params as Record<string, string>)[key] as string;
+const readPoolFor = (req: Request) => (req.user?.role === ROLES.HEADQUARTERS ? hqPool : dbPool);
 
 export const hqController = {
   // overview
@@ -72,10 +75,10 @@ export const hqController = {
   },
 
   async listPackages(req: Request, res: Response) {
-    okPaged(res, await hqService.listPackages(req.query as unknown as HqPackagesListQuery));
+    okPaged(res, await hqService.listPackages(req.query as unknown as HqPackagesListQuery, readPoolFor(req)));
   },
   async getPackage(req: Request, res: Response) {
-    ok(res, await hqService.getPackage(param(req, 'packageId')));
+    ok(res, await hqService.getPackage(param(req, 'packageId'), readPoolFor(req)));
   },
   async createPackage(req: Request, res: Response) {
     ok(res, await hqService.createPackage(req.body as CreatePackageBody), 201);
@@ -88,10 +91,10 @@ export const hqController = {
   },
 
   async listProducts(req: Request, res: Response) {
-    okPaged(res, await hqService.listProducts(req.query as unknown as HqProductsListQuery));
+    okPaged(res, await hqService.listProducts(req.query as unknown as HqProductsListQuery, readPoolFor(req)));
   },
   async getProduct(req: Request, res: Response) {
-    ok(res, await hqService.getProduct(param(req, 'productId')));
+    ok(res, await hqService.getProduct(param(req, 'productId'), readPoolFor(req)));
   },
   async createProduct(req: Request, res: Response) {
     ok(res, await hqService.createProduct(req.body as CreateProductBody), 201);
@@ -103,8 +106,8 @@ export const hqController = {
     ok(res, await hqService.deleteProduct(param(req, 'productId')));
   },
 
-  async listTiers(_req: Request, res: Response) {
-    ok(res, await hqService.listTiers());
+  async listTiers(req: Request, res: Response) {
+    ok(res, await hqService.listTiers(readPoolFor(req)));
   },
   async updateTier(req: Request, res: Response) {
     ok(res, await hqService.updateTier(param(req, 'tierId'), req.body as UpdateTierBody));

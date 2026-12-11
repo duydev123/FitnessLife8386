@@ -62,7 +62,7 @@ describe('Frontend Foundation Tests', () => {
     expect(screen.getByText(/403 — Không có quyền truy cập/i)).toBeTruthy();
   });
 
-  it('allows authorized role to access its placeholder route', () => {
+  it('allows authorized role to access its protected home route', () => {
     authStorage.setSession({
       accessToken: 'token-456',
       user: {
@@ -80,8 +80,7 @@ describe('Frontend Foundation Tests', () => {
       </AuthProvider>,
     );
 
-    expect(screen.getByText('HQ Executive Dashboard')).toBeTruthy();
-    expect(screen.getByText('PLACEHOLDER — NOT IMPLEMENTED')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Tổng quan toàn hệ thống' })).toBeTruthy();
   });
 });
 

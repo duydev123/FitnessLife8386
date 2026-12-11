@@ -40,11 +40,13 @@ membershipsRouter.post(
 
 membershipsRouter.get(
   '/packages',
+  requireRole(ROLES.MEMBER, ROLES.FRONT_DESK, ROLES.BRANCH_MANAGER, ROLES.HEADQUARTERS),
   validateRequest({ query: hqPackagesListQuerySchema }),
   asyncHandler(hqController.listPackages),
 );
 membershipsRouter.get(
   '/packages/:packageId',
+  requireRole(ROLES.MEMBER, ROLES.FRONT_DESK, ROLES.BRANCH_MANAGER, ROLES.HEADQUARTERS),
   validateRequest({ params: packageIdParamSchema }),
   asyncHandler(hqController.getPackage),
 );
@@ -67,7 +69,11 @@ membershipsRouter.delete(
   asyncHandler(hqController.deletePackage),
 );
 
-membershipsRouter.get('/tiers', asyncHandler(hqController.listTiers));
+membershipsRouter.get(
+  '/tiers',
+  requireRole(ROLES.MEMBER, ROLES.FRONT_DESK, ROLES.BRANCH_MANAGER, ROLES.HEADQUARTERS),
+  asyncHandler(hqController.listTiers),
+);
 membershipsRouter.patch(
   '/tiers/:tierId',
   requireRole(ROLES.HEADQUARTERS),
@@ -75,4 +81,8 @@ membershipsRouter.patch(
   asyncHandler(hqController.updateTier),
 );
 
-membershipsRouter.get('/subscriptions', notImplementedHandler('memberships'));
+membershipsRouter.get(
+  '/subscriptions',
+  requireRole(ROLES.MEMBER, ROLES.FRONT_DESK, ROLES.BRANCH_MANAGER, ROLES.HEADQUARTERS),
+  notImplementedHandler('memberships'),
+);
