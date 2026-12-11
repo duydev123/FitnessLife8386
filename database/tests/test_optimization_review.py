@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 import psycopg2
 
-OUT_FILE = Path(__file__).resolve().parents[2] / "step6_benchmark" / "results" / "S3_summary" / "independent_review_checks.json"
+OUT_FILE = Path(__file__).resolve().parents[1] / "benchmark" / "results" / "S3_summary" / "independent_review_checks.json"
 
 
 def dsn(dbname):
