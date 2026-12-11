@@ -1,5 +1,13 @@
 import { apiClient } from './apiClient';
 
+export interface MemberQrPassDto {
+  maHoiVien: string;
+  qrToken: string;
+  issuedAt: string;
+  expiresAt: string;
+  ttlSeconds: number;
+}
+
 export interface MemberOverviewDto {
   profile: {
     maHoiVien: string;
@@ -204,6 +212,7 @@ export interface MemberMembershipsPageDto {
 
 export const memberPortalApi = {
   getOverview: () => apiClient.get<MemberOverviewDto>('/member-portal/overview'),
+  getQrPass: () => apiClient.get<MemberQrPassDto>('/member-portal/qr-pass'),
 
   getMemberships: (params?: {
     search?: string;

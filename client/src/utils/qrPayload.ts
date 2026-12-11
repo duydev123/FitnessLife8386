@@ -1,13 +1,27 @@
 import jsQR from 'jsqr';
 
+const SIGNED_QR_PATTERN = /^FLQR1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/;
+
+export function isSignedQrToken(raw: string): boolean {
+  return SIGNED_QR_PATTERN.test(raw.trim());
+}
+
 export function parseMemberQrPayload(raw: string): string | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
+
+  if (isSignedQrToken(trimmed)) {
+    return trimmed;
+  }
 
   let candidate = trimmed;
   if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
     try {
       const parsed = JSON.parse(trimmed) as Record<string, unknown>;
+      const qrToken = parsed.qrToken;
+      if (typeof qrToken === 'string' && isSignedQrToken(qrToken)) {
+        return qrToken.trim();
+      }
       const val = parsed.maHoiVien ?? parsed.memberId;
       if (typeof val !== 'string') return null;
       candidate = val.trim();

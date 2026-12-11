@@ -24,6 +24,7 @@ const envSchema = z
     HQ_PGUSER: z.string().optional(),
     HQ_PGPASSWORD: z.string().optional(),
     JWT_SECRET: z.string().min(8).default(DEV_JWT_FALLBACK),
+    QR_SIGNING_SECRET: z.string().min(16).optional(),
     JWT_EXPIRES_IN: z.string().default('8h'),
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(7),
     GOOGLE_CLIENT_ID: z.string().optional(),

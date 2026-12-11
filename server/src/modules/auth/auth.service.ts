@@ -103,7 +103,7 @@ export const authService = {
   async completeMemberProfile(
     user: AuthUser,
     input: CompleteProfileInput,
-  ): Promise<{ maHoiVien: string; hoTen: string }> {
+  ): Promise<{ maHoiVien: string; hoTen: string; accessToken: string }> {
     if (user.role !== ROLES.MEMBER || !user.accountId) {
       throw new AppError(403, 'FORBIDDEN', 'Chỉ tài khoản hội viên mới có thể hoàn tất hồ sơ');
     }
@@ -131,7 +131,19 @@ export const authService = {
       ngaySinh: input.ngaySinh,
     });
 
-    return { maHoiVien, hoTen: input.hoTen };
+    const refreshedUser: AuthUser = {
+      userId: account.mataikhoan,
+      accountId: account.mataikhoan,
+      memberId: maHoiVien,
+      role: ROLES.MEMBER,
+      displayName: input.hoTen,
+    };
+
+    return {
+      maHoiVien,
+      hoTen: input.hoTen,
+      accessToken: authService.issueToken(refreshedUser),
+    };
   },
 
   async login(

@@ -9,9 +9,13 @@ import {
   Eye,
   EyeOff,
   MapPin,
+  QrCode,
+  RefreshCw,
+  ShieldCheck,
   Sparkles,
   Wallet,
 } from 'lucide-react';
+import QRCode from 'qrcode';
 import { useNavigate } from 'react-router-dom';
 import {
   Badge,
@@ -26,7 +30,7 @@ import {
   TextInput,
   type TableColumn,
 } from '../../components/ui';
-import { memberPortalApi, type MemberOverviewDto } from '../../services/memberPortalApi';
+import { memberPortalApi, type MemberOverviewDto, type MemberQrPassDto } from '../../services/memberPortalApi';
 import { ApiClientError } from '../../types/api.types';
 import {
   getMembershipProgress,
@@ -84,6 +88,48 @@ export function MemberOverviewPage() {
   const [ngaySinh, setNgaySinh] = useState('');
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+
+  const [qrOpen, setQrOpen] = useState(false);
+  const [qrPass, setQrPass] = useState<MemberQrPassDto | null>(null);
+  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
+  const [qrLoading, setQrLoading] = useState(false);
+  const [qrError, setQrError] = useState<string | null>(null);
+  const [qrRemainingSec, setQrRemainingSec] = useState(0);
+
+  const loadQrPass = async () => {
+    setQrLoading(true);
+    setQrError(null);
+    try {
+      const res = await memberPortalApi.getQrPass();
+      setQrPass(res.data);
+      const url = await QRCode.toDataURL(res.data.qrToken, {
+        width: 240,
+        margin: 2,
+        color: { dark: '#09090b', light: '#ffffff' },
+      });
+      setQrDataUrl(url);
+      const expMs = new Date(res.data.expiresAt).getTime();
+      setQrRemainingSec(Math.max(0, Math.floor((expMs - Date.now()) / 1000)));
+    } catch (err) {
+      setQrError(err instanceof ApiClientError ? err.message : 'Không thể tạo mã QR check-in');
+    } finally {
+      setQrLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!qrOpen || !qrPass) return;
+    const timer = window.setInterval(() => {
+      const expMs = new Date(qrPass.expiresAt).getTime();
+      setQrRemainingSec(Math.max(0, Math.floor((expMs - Date.now()) / 1000)));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [qrOpen, qrPass]);
+
+  const handleOpenQr = () => {
+    setQrOpen(true);
+    void loadQrPass();
+  };
 
   const syncForm = (ov: MemberOverviewDto) => {
     setHoTen(ov.profile.hoTen);
@@ -193,6 +239,15 @@ export function MemberOverviewPage() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-xl border-zinc-300 cal-shadow-btn-outline"
+              onClick={handleOpenQr}
+            >
+              <QrCode size={14} aria-hidden="true" />
+              Thẻ QR Check-in
+            </Button>
             <Button variant="outline" size="sm" className="rounded-xl border-zinc-300 cal-shadow-btn-outline" onClick={() => navigate('/member/plans')}>
               Khám phá gói tập
             </Button>
@@ -284,6 +339,37 @@ export function MemberOverviewPage() {
           <p className="m-0 text-xs font-medium text-zinc-600">Điểm thưởng hiện có</p>
         </div>
       </div>
+
+      {/* Digital Member Card + QR Check-in */}
+      <section
+        aria-label="Thẻ hội viên điện tử"
+        className="rounded-2xl border border-zinc-300 bg-white p-5 cal-shadow-card flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+      >
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="h-12 w-12 rounded-xl bg-zinc-950 text-white flex items-center justify-center shrink-0 font-bold text-base">
+            {getInitials(data.profile.hoTen)}
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-base font-bold text-zinc-950 truncate">{data.profile.hoTen}</span>
+              <Badge tone="neutral">{data.profile.tenHang}</Badge>
+            </div>
+            <p className="m-0 mt-0.5 text-xs text-zinc-600 font-mono">
+              Mã thẻ: <strong className="text-zinc-950">{data.profile.maHoiVien}</strong> ·{' '}
+              {(data.activePackagesTotal ?? data.activePackages.length)} gói đang hiệu lực
+            </p>
+          </div>
+        </div>
+        <Button
+          variant="primary"
+          size="sm"
+          className="rounded-xl cal-shadow-btn-primary shrink-0"
+          onClick={handleOpenQr}
+        >
+          <QrCode size={15} aria-hidden="true" />
+          Hiển thị mã QR
+        </Button>
+      </section>
 
       {/* Packages + Upcoming PT Appointments */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -638,6 +724,58 @@ export function MemberOverviewPage() {
             </Button>
           </div>
         </form>
+      </Modal>
+
+      <Modal open={qrOpen} title="Thẻ hội viên & Mã QR Check-in" onClose={() => setQrOpen(false)}>
+        <div className="flex flex-col items-center text-center gap-4">
+          <div className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 flex items-center justify-between gap-2 text-left">
+            <div className="min-w-0">
+              <div className="text-sm font-bold text-zinc-950 truncate">{data.profile.hoTen}</div>
+              <div className="text-xs font-mono text-zinc-600">{data.profile.maHoiVien}</div>
+            </div>
+            <Badge tone="neutral">{data.profile.tenHang}</Badge>
+          </div>
+
+          {qrLoading ? (
+            <LoadingState message="Đang tạo mã QR bảo mật..." />
+          ) : qrError ? (
+            <ErrorState message={qrError} retryLabel="Thử lại" onRetry={() => void loadQrPass()} />
+          ) : qrDataUrl ? (
+            <div className="p-3 rounded-2xl border border-zinc-200 bg-white inline-flex flex-col items-center gap-2">
+              <img
+                src={qrDataUrl}
+                alt={`Mã QR Check-in của ${data.profile.maHoiVien}`}
+                className="w-56 h-56 object-contain"
+              />
+              <span className="text-xs font-mono text-zinc-600 tabular-nums">
+                {qrRemainingSec > 0
+                  ? `Hiệu lực còn ${String(Math.floor(qrRemainingSec / 60)).padStart(2, '0')}:${String(qrRemainingSec % 60).padStart(2, '0')}`
+                  : 'Mã QR đã hết hạn — vui lòng làm mới'}
+              </span>
+            </div>
+          ) : null}
+
+          <p className="m-0 text-xs text-zinc-600 flex items-center justify-center gap-1.5">
+            <ShieldCheck size={14} className="shrink-0 text-emerald-700" aria-hidden="true" />
+            <span>Mã QR có hiệu lực trong 5 phút. Vui lòng không chia sẻ mã này với người khác.</span>
+          </p>
+
+          <div className="w-full flex items-center justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              loading={qrLoading}
+              onClick={() => void loadQrPass()}
+            >
+              <RefreshCw size={14} aria-hidden="true" />
+              Làm mới mã QR
+            </Button>
+            <Button type="button" variant="primary" size="sm" onClick={() => setQrOpen(false)}>
+              Đóng
+            </Button>
+          </div>
+        </div>
       </Modal>
     </div>
   );

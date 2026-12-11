@@ -25,7 +25,7 @@ import {
   type CheckoutActionResultDto,
 } from '../../services/checkinApi';
 import { ApiClientError } from '../../types/api.types';
-import { decodeQrFromImageData } from '../../utils/qrPayload';
+import { decodeQrFromImageData, isSignedQrToken } from '../../utils/qrPayload';
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -39,6 +39,7 @@ export function KioskCheckinPage() {
   const branchId = user?.branchId ?? 'CN01';
 
   const [maHoiVien, setMaHoiVien] = useState('');
+  const [verifyLast4, setVerifyLast4] = useState('');
   const [cuaKiemSoat] = useState('Cổng chính');
   const [cameraStatus, setCameraStatus] = useState<string | null>(null);
   const [scannerOpen, setScannerOpen] = useState(false);
@@ -132,13 +133,16 @@ export function KioskCheckinPage() {
       setLastCheckout(null);
       try {
         const res = await checkinApi.checkIn({
-          maHoiVien: trimmed,
+          ...(isSignedQrToken(trimmed)
+            ? { qrToken: trimmed }
+            : { maHoiVien: trimmed, ...(verifyLast4.trim() ? { verifyLast4: verifyLast4.trim() } : {}) }),
           branchId,
           cuaKiemSoat,
           thietBi: deviceId,
         });
         setLastCheckin(res.data);
         setMaHoiVien('');
+        setVerifyLast4('');
         await refreshOccupancy().catch(() => undefined);
       } catch (err) {
         setLastCheckin(null);
@@ -147,7 +151,7 @@ export function KioskCheckinPage() {
         setSubmitting(null);
       }
     },
-    [branchId, cuaKiemSoat, deviceId, refreshOccupancy, submitting],
+    [branchId, cuaKiemSoat, deviceId, refreshOccupancy, submitting, verifyLast4],
   );
 
   useEffect(() => {
@@ -233,9 +237,15 @@ export function KioskCheckinPage() {
     setActionError(null);
     setLastCheckin(null);
     try {
-      const res = await checkinApi.checkOut({ maHoiVien: trimmed, branchId });
+      const res = await checkinApi.checkOut({
+        ...(isSignedQrToken(trimmed)
+          ? { qrToken: trimmed }
+          : { maHoiVien: trimmed, ...(verifyLast4.trim() ? { verifyLast4: verifyLast4.trim() } : {}) }),
+        branchId,
+      });
       setLastCheckout(res.data);
       setMaHoiVien('');
+      setVerifyLast4('');
       await refreshOccupancy().catch(() => undefined);
     } catch (err) {
       setLastCheckout(null);
@@ -350,6 +360,20 @@ export function KioskCheckinPage() {
                   className="w-full min-w-0 h-12 sm:h-14 pl-10 pr-3 rounded-lg border border-zinc-300 bg-white text-zinc-950 font-mono text-sm sm:text-base placeholder:font-sans placeholder:text-zinc-400 focus:outline-none focus:border-zinc-950"
                 />
               </div>
+              {!isSignedQrToken(maHoiVien) && (
+                <input
+                  id="kiosk-verify-last4"
+                  aria-label="4 số cuối SĐT hoặc CCCD"
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={4}
+                  value={verifyLast4}
+                  onChange={(e) => setVerifyLast4(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                  placeholder="4 số cuối SĐT/CCCD"
+                  autoComplete="off"
+                  className="w-full sm:w-44 h-12 sm:h-14 px-3 rounded-lg border border-zinc-300 bg-white text-zinc-950 font-mono text-sm placeholder:font-sans placeholder:text-zinc-400 focus:outline-none focus:border-zinc-950"
+                />
+              )}
               <Button
                 type="submit"
                 size="lg"

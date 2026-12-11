@@ -8,6 +8,11 @@ export const memberPortalController = {
     res.status(200).json({ success: true, data });
   }),
 
+  getQrPass: asyncHandler(async (req: Request, res: Response) => {
+    const data = await memberPortalService.getQrPass(req.user!);
+    res.status(200).json({ success: true, data });
+  }),
+
   getMemberships: asyncHandler(async (req: Request, res: Response) => {
     const q = req.query as unknown as {
       search?: string;

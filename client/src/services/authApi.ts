@@ -26,7 +26,7 @@ export const authApi = {
     cccd: string;
     gioiTinh: 'Nam' | 'Nữ';
     ngaySinh: string;
-  }) => apiClient.post<{ maHoiVien: string; hoTen: string }>('/auth/complete-profile', payload),
+  }) => apiClient.post<{ maHoiVien: string; hoTen: string; accessToken?: string }>('/auth/complete-profile', payload),
 
   forgotPassword: (payload: { email: string }) =>
     apiClient.post<{ accepted: boolean; emailServiceConfigured: boolean; message: string }>(

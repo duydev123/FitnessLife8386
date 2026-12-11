@@ -7,10 +7,10 @@ Các nội dung cần đồng bộ trong báo cáo học thuật (chỉ dựa tr
    - Ngưỡng chi tiêu năm và chiết khấu chính thức: `SILVER` (`>= 5.000.000 VNĐ`, `5%`), `GOLD` (`>= 15.000.000 VNĐ`, `10%`), `PLATINUM` (`>= 30.000.000 VNĐ`, `15%`). `100.000 VNĐ` thực trả = `1` điểm tích lũy. Hạng mới áp dụng cho giao dịch tiếp theo. Hủy hóa đơn qua `sp_huy_hoa_don` thu hồi chi tiêu, điểm, xét lại hạng, hủy `DANG_KY_GOI` và hoàn tồn kho.
 2. **ERD, RDM & Physical Schema**:
    - Cập nhật `HOI_VIEN.MaHang` thành `NULL DEFAULT NULL` (`REFERENCES HANG_HOI_VIEN`).
-   - Bổ sung 5 bảng xác thực (`step8_auth_schema.sql`: `TAI_KHOAN`, `OAUTH_LIEN_KET`, `TOKEN_XAC_THUC`, `PHIEN_DANG_NHAP`, `THIET_BI_KIOSK`), `DICH_VU_CHI_NHANH` (`step9`), `TON_KHO.NguongCanhBao` (`step10`), `CHECK_IN_ACTIVE` và `CHECK_IN_GLOBAL_ID` (`step5`/`step7`), và `CHECKOUT_IDEMPOTENCY` (`step13_checkout_idempotency.sql` — PK `(MaHoiVien, IdempotencyKey)`, `PayloadFingerprint`, `ExpiresAt`).
-   - **Thống kê đối tượng DB cuối cùng (`fitnesslife_dev`)**: `26` bảng nghiệp vụ, `116` partition theo tháng của `CHECK_IN` (không tính partition thành thực thể nghiệp vụ riêng trong ERD/RDM), `1` regular view, `2` materialized views, `152` indexes, `81` triggers, `217` functions, `32` procedures.
+   - Bổ sung 5 bảng xác thực (`step8_auth_schema.sql`: `TAI_KHOAN`, `OAUTH_LIEN_KET`, `TOKEN_XAC_THUC`, `PHIEN_DANG_NHAP`, `THIET_BI_KIOSK`), `DICH_VU_CHI_NHANH` (`step9`), `TON_KHO.NguongCanhBao` (`step10`), `CHECK_IN_ACTIVE` và `CHECK_IN_GLOBAL_ID` (`step5`/`step7`), `CHECKOUT_IDEMPOTENCY` (`step13_checkout_idempotency.sql`), và `QR_PASS_TOKEN` (`step14_qr_pass_security.sql` — QR động HMAC-SHA256 dùng một lần, TTL 5 phút, chống replay atomic).
+   - **Thống kê đối tượng DB cuối cùng (`fitnesslife_dev`)**: `27` bảng nghiệp vụ, `116` partition theo tháng của `CHECK_IN` (không tính partition thành thực thể nghiệp vụ riêng trong ERD/RDM), `1` regular view, `2` materialized views, `155` indexes, `81` triggers, `217` functions, `32` procedures.
    - **Loại gói dịch vụ chuẩn (`CANONICAL_SERVICE_CATEGORIES`)**: `Gym`, `Yoga`, `PT 1-1`, `Spa`.
-   - **Cài đặt chuẩn**: `database/install.sql` gồm `16` bước (`[1/16]`–`[16/16]`).
+   - **Cài đặt chuẩn**: `database/install.sql` gồm `17` bước (`[1/17]`–`[17/17]`).
 3. **Database Roles & Least Privilege**:
    - 3 login runtime roles tách biệt: `app_runtime_user` (`fitnesslife_app`), `auth_runtime_user` (`fitnesslife_auth`), `hq_runtime_user` (`fitnesslife_hq`). `hqPool` fail-closed nếu thiếu `HQ_DATABASE_URL`.
 4. **Stored Procedures & Triggers**:

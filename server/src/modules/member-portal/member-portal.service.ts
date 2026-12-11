@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { env } from '../../config/env.js';
 import type { AuthUser } from '../../types/auth.types.js';
 import { AppError } from '../../utils/appError.js';
+import { issueMemberQrPass } from '../../utils/qrPass.js';
 import { memberPortalRepository } from './member-portal.repository.js';
 
 function getPaymentMode(): 'SIMULATED_SANDBOX' | 'DISABLED' {
@@ -46,6 +47,15 @@ export const memberPortalService = {
       throw new AppError(404, 'MEMBER_NOT_FOUND', 'Không tìm thấy hồ sơ hội viên');
     }
     return overview;
+  },
+
+  async getQrPass(user: AuthUser) {
+    const memberId = resolveMemberId(user);
+    const overview = await memberPortalRepository.getOverview(memberId);
+    if (!overview) {
+      throw new AppError(404, 'MEMBER_NOT_FOUND', 'Không tìm thấy hồ sơ hội viên');
+    }
+    return issueMemberQrPass(overview.profile.maHoiVien, 300);
   },
 
   async getMemberships(

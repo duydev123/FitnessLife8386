@@ -34,6 +34,7 @@ memberPortalRouter.post(
 memberPortalRouter.use(requireAuth, requireRole(ROLES.MEMBER));
 
 memberPortalRouter.get('/overview', memberPortalController.getOverview);
+memberPortalRouter.get('/qr-pass', memberPortalController.getQrPass);
 memberPortalRouter.get(
   '/memberships',
   validateRequest(membershipsQuerySchema),

@@ -1,3 +1,4 @@
+import type { PoolClient } from 'pg';
 import { dbPool } from '../../config/database.js';
 import type {
   ActiveCheckinEntry,
@@ -59,14 +60,18 @@ function toIsoString(val: Date | string): string {
 }
 
 export const checkinRepository = {
-  async callSpCheckin(params: {
-    maHoiVien: string;
-    branchId: string;
-    cuaKiemSoat: string;
-    thietBi: string;
-    thoiGian?: string | undefined;
-  }): Promise<SpCheckinRow> {
-    const result = await dbPool.query<SpCheckinRow>(
+  async callSpCheckin(
+    params: {
+      maHoiVien: string;
+      branchId: string;
+      cuaKiemSoat: string;
+      thietBi: string;
+      thoiGian?: string | undefined;
+    },
+    client?: PoolClient,
+  ): Promise<SpCheckinRow> {
+    const executor = client ?? dbPool;
+    const result = await executor.query<SpCheckinRow>(
       'CALL public.sp_checkin($1, $2, $3, $4, $5::timestamp, NULL, NULL, NULL, NULL)',
       [
         params.maHoiVien,
@@ -79,15 +84,35 @@ export const checkinRepository = {
     return result.rows[0]!;
   },
 
-  async callSpCheckout(params: {
-    maHoiVien: string;
-    thoiGianRa?: string | undefined;
-  }): Promise<SpCheckinRow> {
-    const result = await dbPool.query<SpCheckinRow>(
+  async callSpCheckout(
+    params: {
+      maHoiVien: string;
+      thoiGianRa?: string | undefined;
+    },
+    client?: PoolClient,
+  ): Promise<SpCheckinRow> {
+    const executor = client ?? dbPool;
+    const result = await executor.query<SpCheckinRow>(
       'CALL public.sp_checkout($1, $2::timestamp, NULL, NULL, NULL, NULL)',
       [params.maHoiVien, params.thoiGianRa ?? null],
     );
     return result.rows[0]!;
+  },
+
+  async verifyMemberLast4(
+    maHoiVien: string,
+    last4: string,
+    client?: PoolClient,
+  ): Promise<boolean> {
+    const executor = client ?? dbPool;
+    const res = await executor.query(
+      `SELECT 1 FROM public.HOI_VIEN
+        WHERE MaHoiVien = $1
+          AND (RIGHT(TRIM(SDT), 4) = $2 OR RIGHT(TRIM(CCCD), 4) = $2)
+        LIMIT 1`,
+      [maHoiVien, last4],
+    );
+    return (res.rowCount ?? 0) > 0;
   },
 
   async getMemberSnapshot(maHoiVien: string): Promise<CheckinMemberSnapshot | null> {

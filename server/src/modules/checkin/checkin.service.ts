@@ -1,6 +1,8 @@
+import { withTransaction } from '../../config/database.js';
 import type { AuthUser } from '../../types/auth.types.js';
 import { BRANCH_SCOPED_ROLES, ROLES } from '../../types/roles.js';
 import { AppError } from '../../utils/appError.js';
+import { consumeMemberQrPass } from '../../utils/qrPass.js';
 import { checkinRepository } from './checkin.repository.js';
 import type {
   BranchOccupancyDto,
@@ -32,7 +34,9 @@ export const checkinService = {
   async checkIn(
     user: AuthUser,
     input: {
-      maHoiVien: string;
+      maHoiVien?: string | undefined;
+      qrToken?: string | undefined;
+      verifyLast4?: string | undefined;
       branchId?: string | undefined;
       cuaKiemSoat: string;
       thietBi: string;
@@ -44,30 +48,65 @@ export const checkinService = {
       throw new AppError(400, 'BRANCH_REQUIRED', 'Mã chi nhánh là bắt buộc để thực hiện check-in');
     }
 
-    const spResult = await checkinRepository.callSpCheckin({
-      maHoiVien: input.maHoiVien,
-      branchId: targetBranch,
-      cuaKiemSoat: input.cuaKiemSoat,
-      thietBi: input.thietBi,
-      thoiGian: input.thoiGian,
+    const { resolvedMemberId, spResult } = await withTransaction(async (client) => {
+      let memberId: string | undefined;
+      if (input.qrToken) {
+        const consumed = await consumeMemberQrPass(client, input.qrToken, input.thietBi || user.userId, 'CHECKIN');
+        memberId = consumed.maHoiVien;
+      } else {
+        memberId = input.maHoiVien?.trim();
+        if (!memberId) {
+          throw new AppError(400, 'MEMBER_ID_REQUIRED', 'Mã hội viên hoặc mã QR là bắt buộc');
+        }
+        if (user.role === ROLES.KIOSK) {
+          if (!input.verifyLast4) {
+            throw new AppError(
+              401,
+              'IDENTITY_VERIFICATION_REQUIRED',
+              'Kiosk tự động yêu cầu nhập 4 số cuối SĐT hoặc CCCD khi check-in thủ công',
+            );
+          }
+          const matched = await checkinRepository.verifyMemberLast4(memberId, input.verifyLast4, client);
+          if (!matched) {
+            throw new AppError(
+              401,
+              'INVALID_IDENTITY_VERIFICATION',
+              '4 số cuối SĐT/CCCD không khớp với hồ sơ hội viên',
+            );
+          }
+        }
+      }
+
+      const sp = await checkinRepository.callSpCheckin(
+        {
+          maHoiVien: memberId,
+          branchId: targetBranch,
+          cuaKiemSoat: input.cuaKiemSoat,
+          thietBi: input.thietBi,
+          thoiGian: input.thoiGian,
+        },
+        client,
+      );
+
+      if (!sp.p_success || !sp.p_macheckin) {
+        throw new AppError(
+          mapProcedureErrorStatus(sp.p_code),
+          sp.p_code,
+          sp.p_message,
+        );
+      }
+
+      return { resolvedMemberId: memberId, spResult: sp };
     });
 
-    if (!spResult.p_success || !spResult.p_macheckin) {
-      throw new AppError(
-        mapProcedureErrorStatus(spResult.p_code),
-        spResult.p_code,
-        spResult.p_message,
-      );
-    }
-
     const [member, occupancy] = await Promise.all([
-      checkinRepository.getMemberSnapshot(input.maHoiVien),
+      checkinRepository.getMemberSnapshot(resolvedMemberId),
       checkinRepository.getBranchOccupancy(targetBranch, 1),
     ]);
 
     return {
-      maCheckIn: spResult.p_macheckin,
-      maHoiVien: input.maHoiVien,
+      maCheckIn: spResult.p_macheckin!,
+      maHoiVien: resolvedMemberId,
       maChiNhanh: targetBranch,
       code: spResult.p_code,
       message: spResult.p_message,
@@ -83,26 +122,66 @@ export const checkinService = {
     };
   },
 
-  async checkOut(input: {
-    maHoiVien: string;
-    thoiGianRa?: string | undefined;
-  }): Promise<CheckoutActionResult> {
-    const spResult = await checkinRepository.callSpCheckout({
-      maHoiVien: input.maHoiVien,
-      thoiGianRa: input.thoiGianRa,
+  async checkOut(
+    user: AuthUser,
+    input: {
+      maHoiVien?: string | undefined;
+      qrToken?: string | undefined;
+      verifyLast4?: string | undefined;
+      thoiGianRa?: string | undefined;
+    },
+  ): Promise<CheckoutActionResult> {
+    const { resolvedMemberId, spResult } = await withTransaction(async (client) => {
+      let memberId: string | undefined;
+      if (input.qrToken) {
+        const consumed = await consumeMemberQrPass(client, input.qrToken, user.userId, 'CHECKOUT');
+        memberId = consumed.maHoiVien;
+      } else {
+        memberId = input.maHoiVien?.trim();
+        if (!memberId) {
+          throw new AppError(400, 'MEMBER_ID_REQUIRED', 'Mã hội viên hoặc mã QR là bắt buộc');
+        }
+        if (user.role === ROLES.KIOSK) {
+          if (!input.verifyLast4) {
+            throw new AppError(
+              401,
+              'IDENTITY_VERIFICATION_REQUIRED',
+              'Kiosk tự động yêu cầu nhập 4 số cuối SĐT hoặc CCCD khi check-out thủ công',
+            );
+          }
+          const matched = await checkinRepository.verifyMemberLast4(memberId, input.verifyLast4, client);
+          if (!matched) {
+            throw new AppError(
+              401,
+              'INVALID_IDENTITY_VERIFICATION',
+              '4 số cuối SĐT/CCCD không khớp với hồ sơ hội viên',
+            );
+          }
+        }
+      }
+
+      const sp = await checkinRepository.callSpCheckout(
+        {
+          maHoiVien: memberId,
+          thoiGianRa: input.thoiGianRa,
+        },
+        client,
+      );
+
+      if (!sp.p_success || !sp.p_macheckin) {
+        throw new AppError(
+          mapProcedureErrorStatus(sp.p_code),
+          sp.p_code,
+          sp.p_message,
+        );
+      }
+
+      return { resolvedMemberId: memberId, spResult: sp };
     });
 
-    if (!spResult.p_success || !spResult.p_macheckin) {
-      throw new AppError(
-        mapProcedureErrorStatus(spResult.p_code),
-        spResult.p_code,
-        spResult.p_message,
-      );
-    }
-
     return {
-      maCheckIn: spResult.p_macheckin,
-      maHoiVien: input.maHoiVien,
+      maCheckIn: spResult.p_macheckin!,
+      maHoiVien: resolvedMemberId,
       code: spResult.p_code,
       message: spResult.p_message,
       thoiGianRa: input.thoiGianRa ?? new Date().toISOString(),
