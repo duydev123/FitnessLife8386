@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-FitLife Hub - Database Seed Script (step4_seed_data.py)
-Generates realistic large-scale data for all 17 tables in database/table.sql
+FitLife Hub - Database Seed Script (database/seed/seed_benchmark_data.py)
+Generates realistic large-scale data for all base tables in database/schema/01_base_tables.sql
 and loads into PostgreSQL 16 via COPY FROM STDIN.
 
 Cách cấu hình kết nối linh hoạt cho các thành viên:
   1. Qua biến môi trường: PGHOST, PGPORT, PGDATABASE, PGUSER, PGPASSWORD
   2. Hoặc qua tham số dòng lệnh:
-     python step4_seed_data.py --host localhost --port 5432 --dbname fitnesslifehub --user postgres --password <mat_khau>
+     python database/seed/seed_benchmark_data.py --host localhost --port 5432 --dbname fitnesslifehub --user postgres --password <mat_khau>
 """
 import argparse
 import csv

@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 import psycopg2
 
-OUT_PATH = Path(__file__).resolve().parents[2] / "step6_benchmark" / "results" / "S2_partition" / "partition_global_uniqueness_test.json"
+OUT_PATH = Path(__file__).resolve().parents[1] / "benchmark" / "results" / "S2_partition" / "partition_global_uniqueness_test.json"
 
 
 def main():

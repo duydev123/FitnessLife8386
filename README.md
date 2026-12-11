@@ -13,13 +13,13 @@ Chạy script cài đặt thống nhất [database/install.sql](database/install
 psql -v ON_ERROR_STOP=1 -U fitnesslife -d fitnesslife_dev -f database/install.sql
 ```
 Bao gồm:
-1. `table.sql` (26 bảng nghiệp vụ nền tảng)
-2. `step3_hoadon_hang.sql` & `step3_vd02_vd05.sql` (hóa đơn, điểm thưởng, hạng hội viên, PT booking)
-3. `step5_optimization/*` (indexes S1, phân vùng tháng `CHECK_IN` S2, Materialized Views S3, partition maintenance)
-4. `step7_*` (check-in/out, chuyển kho atomic, least-privilege hardening)
-5. `step8_auth_schema.sql` → `step12_hq_procedures.sql` (Auth schema, `DICH_VU_CHI_NHANH`, DEC-09/10 & F-03, chính sách `UNRANKED`, `sp_hq_*`)
-6. `step13_checkout_idempotency.sql` (bảng `CHECKOUT_IDEMPOTENCY` lưu trữ bền vững trong PostgreSQL)
-7. `step14_qr_pass_security.sql` (bảng `QR_PASS_TOKEN` cấp phát QR động dùng một lần, TTL 5 phút, chống replay atomic)
+1. `schema/01_base_tables.sql` (bảng nghiệp vụ nền tảng)
+2. `business/01_invoice_loyalty_activation.sql` & `business/02_pt_booking_commission.sql` (hóa đơn, điểm thưởng, hạng hội viên, PT booking)
+3. `optimization/*` (indexes S1, phân vùng tháng `CHECK_IN` S2, Materialized Views S3, partition maintenance)
+4. `business/03_branch_checkin_capacity.sql` & `business/04_inventory_transfer_procedures.sql` + `security/01_least_privilege_roles.sql`
+5. `schema/02_auth_tables_and_procedures.sql` → `business/07_hq_catalog_and_mv_procedures.sql` (Auth schema, `DICH_VU_CHI_NHANH`, DEC-09/10 & F-03, chính sách `UNRANKED`, `sp_hq_*`)
+6. `security/02_checkout_idempotency.sql` (bảng `CHECKOUT_IDEMPOTENCY` lưu trữ bền vững trong PostgreSQL)
+7. `security/03_qr_pass_anti_replay.sql` (bảng `QR_PASS_TOKEN` cấp phát QR động dùng một lần, TTL 5 phút, chống replay atomic)
 
 ## 3. Cấu hình & Chạy Local
 1. **Backend (`server/.env`)**:
