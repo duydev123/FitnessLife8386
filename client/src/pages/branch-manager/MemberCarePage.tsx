@@ -208,9 +208,9 @@ export function MemberCarePage() {
   return (
     <div className="space-y-3">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="m-0 text-display-lg-mobile font-bold tracking-tight text-on-background sm:text-display-lg">{copy.title}</h1>
-          <p className="mb-0 mt-2 max-w-2xl text-body-md text-muted">{copy.description}</p>
+        <div className="min-w-0">
+          <h1 className="m-0 text-display-lg-mobile font-bold tracking-tight text-on-background sm:text-display-lg break-words">{copy.title}</h1>
+          <p className="mb-0 mt-2 max-w-2xl text-body-md text-muted break-words">{copy.description}</p>
         </div>
         <Button variant="outline" onClick={retry} aria-label={copy.refresh}><RefreshCw size={16} aria-hidden="true" />{copy.refresh}</Button>
       </header>
@@ -301,7 +301,7 @@ export function MemberCarePage() {
                         ? daysUntilExpiry === null ? copy.noDate : `Còn ${Math.max(0, daysUntilExpiry)} ngày`
                         : daysSinceCheckin === null ? copy.noCheckin : copy.memberNotCheckedIn(Math.max(0, -daysSinceCheckin));
                       return (
-                        <tr key={member.MaHoiVien} className="border-b border-border last:border-0 hover:bg-surface/70">
+                        <tr key={`${member.MaHoiVien}-${member.TenGoi ?? 'none'}-${member.NgayKetThuc ?? 'none'}`} className="border-b border-border last:border-0 hover:bg-surface/70">
                           <td className="whitespace-nowrap px-3 py-3 font-mono">{member.MaHoiVien}</td>
                           <td className="whitespace-nowrap px-3 py-3 font-medium">{member.HoTen}</td>
                           <td className="whitespace-nowrap px-3 py-3 tabular-nums">{maskPhone(member.SDT)}</td>

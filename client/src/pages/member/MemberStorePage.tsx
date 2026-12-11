@@ -22,6 +22,7 @@ import {
   LoadingState,
 } from '../../components/ui';
 import { memberCartStorage } from '../../services/memberCartStorage';
+import { isPtPackageType } from '../../utils/membershipStatus';
 import {
   memberPortalApi,
   type MemberOverviewDto,
@@ -45,10 +46,9 @@ function formatCurrency(v: number): string {
 }
 
 function getPackageIcon(category: string) {
-  const norm = category.toLowerCase();
-  if (norm.includes('yoga')) return <Sparkles size={16} aria-hidden="true" />;
-  if (norm.includes('pt')) return <UserCheck size={16} aria-hidden="true" />;
-  if (norm.includes('spa')) return <Heart size={16} aria-hidden="true" />;
+  if (category === 'Yoga') return <Sparkles size={16} aria-hidden="true" />;
+  if (isPtPackageType(category)) return <UserCheck size={16} aria-hidden="true" />;
+  if (category === 'Spa') return <Heart size={16} aria-hidden="true" />;
   return <Dumbbell size={16} aria-hidden="true" />;
 }
 
@@ -165,8 +165,8 @@ export function MemberStorePage() {
       packageFilter === 'Tất cả'
         ? items
         : items.filter((p) => {
-            if (packageFilter === 'PT') return p.phanLoaiDichVu.toLowerCase().includes('pt');
-            return p.phanLoaiDichVu.toLowerCase() === packageFilter.toLowerCase();
+            if (packageFilter === 'PT') return isPtPackageType(p.phanLoaiDichVu);
+            return p.phanLoaiDichVu === packageFilter;
           });
     if (sortOrder === 'price_asc') return [...byType].sort((a, b) => a.donGiaNiemYet - b.donGiaNiemYet);
     if (sortOrder === 'price_desc') return [...byType].sort((a, b) => b.donGiaNiemYet - a.donGiaNiemYet);

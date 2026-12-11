@@ -7,8 +7,14 @@ interface Bucket {
 }
 
 const buckets = new Map<string, Bucket>();
+const MAX_BUCKETS = 5_000;
 
 function consumeBucket(key: string, maxRequests: number, windowMs: number, now: number): number | null {
+  if (buckets.size >= MAX_BUCKETS) {
+    for (const [k, v] of buckets.entries()) {
+      if (now >= v.resetAt) buckets.delete(k);
+    }
+  }
   const existing = buckets.get(key);
   if (!existing || now >= existing.resetAt) {
     buckets.set(key, { count: 1, resetAt: now + windowMs });

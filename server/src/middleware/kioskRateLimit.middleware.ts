@@ -17,6 +17,11 @@ export function kioskRateLimit(req: Request, _res: Response, next: NextFunction)
   }
 
   const now = Date.now();
+  if (recentMemberAction.size >= 2_000) {
+    for (const [k, ts] of recentMemberAction.entries()) {
+      if (now - ts >= REPLAY_COOLDOWN_MS) recentMemberAction.delete(k);
+    }
+  }
   const deviceKey = `${user.userId}:${user.branchId ?? 'unknown'}`;
   const hits = (windowHits.get(deviceKey) ?? []).filter((ts) => now - ts < WINDOW_MS);
   if (hits.length >= MAX_REQUESTS_PER_WINDOW) {

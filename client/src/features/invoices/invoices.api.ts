@@ -16,6 +16,6 @@ export const invoicesApi = {
   },
 
   async cancel(invoiceId: string, reason: string): Promise<void> {
-    await apiClient.patch(`/invoices/${encodeURIComponent(invoiceId)}/cancel`, { reason });
+    await apiClient.post(`/invoices/${encodeURIComponent(invoiceId)}/cancel`, { reason });
   },
 };

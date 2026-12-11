@@ -103,7 +103,7 @@ export const authService = {
   async completeMemberProfile(
     user: AuthUser,
     input: CompleteProfileInput,
-  ): Promise<{ maHoiVien: string; hoTen: string }> {
+  ): Promise<{ maHoiVien: string; hoTen: string; accessToken: string }> {
     if (user.role !== ROLES.MEMBER || !user.accountId) {
       throw new AppError(403, 'FORBIDDEN', 'Chỉ tài khoản hội viên mới có thể hoàn tất hồ sơ');
     }
@@ -131,7 +131,19 @@ export const authService = {
       ngaySinh: input.ngaySinh,
     });
 
-    return { maHoiVien, hoTen: input.hoTen };
+    const refreshedUser: AuthUser = {
+      userId: account.mataikhoan,
+      accountId: account.mataikhoan,
+      memberId: maHoiVien,
+      role: ROLES.MEMBER,
+      displayName: input.hoTen,
+    };
+
+    return {
+      maHoiVien,
+      hoTen: input.hoTen,
+      accessToken: authService.issueToken(refreshedUser),
+    };
   },
 
   async login(
@@ -159,7 +171,9 @@ export const authService = {
       }
 
       const user: AuthUser = {
-        userId: `DEMO_${input.role.toUpperCase()}`,
+        userId: input.role === ROLES.MEMBER ? 'TK_DEMO_MEMBER' : `DEMO_${input.role.toUpperCase()}`,
+        accountId: input.role === ROLES.MEMBER ? 'TK_DEMO_MEMBER' : undefined,
+        memberId: input.role === ROLES.MEMBER ? 'HV0001' : undefined,
         role: input.role,
         branchId,
         displayName: `Preview (${input.role})`,
@@ -169,6 +183,8 @@ export const authService = {
         accessToken: authService.issueToken(user),
         user: {
           userId: user.userId,
+          accountId: user.accountId,
+          memberId: user.memberId,
           role: user.role,
           branchId: user.branchId,
           branchName,

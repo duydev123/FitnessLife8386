@@ -5,7 +5,6 @@ import { requireRole } from '../../middleware/rbac.middleware.js';
 import { validateRequest } from '../../middleware/validate.middleware.js';
 import { ROLES } from '../../types/roles.js';
 import { asyncHandler } from '../../utils/asyncHandler.js';
-import { notImplementedHandler } from '../../utils/notImplemented.js';
 import { hqController } from '../hq/hq.controller.js';
 import {
   createPackageBodySchema,
@@ -84,5 +83,5 @@ membershipsRouter.patch(
 membershipsRouter.get(
   '/subscriptions',
   requireRole(ROLES.MEMBER, ROLES.FRONT_DESK, ROLES.BRANCH_MANAGER, ROLES.HEADQUARTERS),
-  notImplementedHandler('memberships'),
+  asyncHandler(membershipsController.listSubscriptions),
 );

@@ -1,12 +1,12 @@
 import { ROLES, type UserRole } from '../types/auth.types';
 
 export const ROLE_LABELS: Record<UserRole, string> = {
-  [ROLES.MEMBER]: 'Member',
-  [ROLES.FRONT_DESK]: 'Front Desk / Sales',
-  [ROLES.PERSONAL_TRAINER]: 'Personal Trainer',
-  [ROLES.BRANCH_MANAGER]: 'Branch Manager',
-  [ROLES.HEADQUARTERS]: 'Headquarters',
-  [ROLES.KIOSK]: 'Kiosk Terminal',
+  [ROLES.MEMBER]: 'Hội viên',
+  [ROLES.FRONT_DESK]: 'Lễ tân / NVBH',
+  [ROLES.PERSONAL_TRAINER]: 'Huấn luyện viên',
+  [ROLES.BRANCH_MANAGER]: 'Quản lý chi nhánh',
+  [ROLES.HEADQUARTERS]: 'Ban giám đốc (HQ)',
+  [ROLES.KIOSK]: 'Thiết bị Kiosk',
 };
 
 export const ROLE_HOME_ROUTES: Record<UserRole, string> = {

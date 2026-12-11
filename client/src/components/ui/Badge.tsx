@@ -27,7 +27,10 @@ export function Badge({ tone = 'neutral', children }: { tone?: BadgeTone; childr
         fontSize: '12px',
         lineHeight: '16px',
         fontWeight: 500,
-        whiteSpace: 'nowrap',
+        minWidth: 0,
+        maxWidth: '100%',
+        whiteSpace: 'normal',
+        overflowWrap: 'anywhere',
       }}
     >
       {children}

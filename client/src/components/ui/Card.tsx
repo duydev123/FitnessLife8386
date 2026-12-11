@@ -16,6 +16,8 @@ export function Card({ title, subtitle, actions, children, style }: CardProps) {
         border: '1px solid var(--fl-border)',
         borderRadius: 'var(--fl-radius-md)',
         padding: 'var(--fl-space-xl)',
+        minWidth: 0,
+        maxWidth: '100%',
         ...style,
       }}
     >
@@ -23,13 +25,14 @@ export function Card({ title, subtitle, actions, children, style }: CardProps) {
         <header
           style={{
             display: 'flex',
+            flexWrap: 'wrap',
             alignItems: 'flex-start',
             justifyContent: 'space-between',
             gap: '12px',
             marginBottom: '16px',
           }}
         >
-          <div>
+          <div style={{ minWidth: 0, flex: '1 1 auto' }}>
             {title && (
               <h2
                 style={{

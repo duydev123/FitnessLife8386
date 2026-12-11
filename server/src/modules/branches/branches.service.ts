@@ -120,8 +120,17 @@ export const branchesService = {
     return branchesRepository.listTrainersPerformance({ branchId, month, year });
   },
 
-  async listTrainerWorkHistory(staffId: string): Promise<TrainerWorkHistoryItemDto[]> {
-    return branchesRepository.listTrainerWorkHistory(staffId);
+  async listTrainerWorkHistory(user: AuthUser, staffId: string): Promise<TrainerWorkHistoryItemDto[]> {
+    const history = await branchesRepository.listTrainerWorkHistory(staffId);
+    if (
+      user.role !== ROLES.HEADQUARTERS &&
+      user.branchId &&
+      history.length > 0 &&
+      !history.some((item) => item.branchId === user.branchId)
+    ) {
+      throw new AppError(403, 'BRANCH_ACCESS_DENIED', 'Bạn không có quyền xem lịch sử công tác của HLV chi nhánh khác');
+    }
+    return history;
   },
 
   async listBranches(): Promise<BranchDto[]> {

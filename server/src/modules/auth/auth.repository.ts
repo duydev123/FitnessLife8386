@@ -234,10 +234,15 @@ export const authRepository = {
       );
     });
 
-    await authPool.query('CALL public.sp_auth_lien_ket_hoi_vien($1, $2)', [
-      params.maTaiKhoan,
-      params.maHoiVien,
-    ]);
+    try {
+      await authPool.query('CALL public.sp_auth_lien_ket_hoi_vien($1, $2)', [
+        params.maTaiKhoan,
+        params.maHoiVien,
+      ]);
+    } catch (err) {
+      await dbPool.query('DELETE FROM public.HOI_VIEN WHERE MaHoiVien = $1', [params.maHoiVien]).catch(() => undefined);
+      throw err;
+    }
   },
 
   async findKioskDevice(maThietBi: string): Promise<KioskDeviceRow | null> {

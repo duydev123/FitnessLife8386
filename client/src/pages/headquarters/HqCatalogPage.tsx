@@ -698,11 +698,11 @@ export function HqCatalogPage() {
 
   const ctaLabel =
     tab === 'branches'
-      ? '+ Thêm chi nhánh'
+      ? 'Thêm chi nhánh'
       : tab === 'packages'
-        ? '+ Thêm gói dịch vụ'
+        ? 'Thêm gói dịch vụ'
         : tab === 'products'
-          ? '+ Thêm sản phẩm'
+          ? 'Thêm sản phẩm'
           : null;
 
   return (

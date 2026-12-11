@@ -1,4 +1,5 @@
 import type { AuthUser } from '../../types/auth.types.js';
+import { ROLES } from '../../types/roles.js';
 import { AppError } from '../../utils/appError.js';
 import { generateEntityId, resolveBranchId } from '../../utils/moduleHelpers.js';
 import { membershipsRepository } from './memberships.repository.js';
@@ -27,6 +28,22 @@ export const membershipsService = {
       paymentMethod: body.paymentMethod,
       serviceItems: body.serviceItems,
       productItems: body.productItems,
+    });
+  },
+
+  async listSubscriptions(user: AuthUser, branchIdParam?: string) {
+    if (user.role === ROLES.MEMBER) {
+      return membershipsRepository.listSubscriptions({
+        memberId: user.memberId ?? user.userId,
+      });
+    }
+    if (user.role === ROLES.HEADQUARTERS) {
+      return membershipsRepository.listSubscriptions(
+        branchIdParam ? { branchId: branchIdParam } : {},
+      );
+    }
+    return membershipsRepository.listSubscriptions({
+      branchId: resolveBranchId(user, branchIdParam),
     });
   },
 };

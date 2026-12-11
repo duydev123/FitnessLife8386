@@ -152,7 +152,7 @@ export function Header({ sidebarCollapsed = false, onToggleSidebar, onOpenMobile
 
   return (
     <header
-      className="fl-header-bar sticky top-0 z-40 flex items-center justify-between gap-3 bg-white border-b border-zinc-200"
+      className="fl-header-bar sticky top-0 z-40 flex items-center justify-between gap-1.5 sm:gap-3 bg-white border-b border-zinc-200 px-3 sm:px-6 w-full min-w-0 max-w-full overflow-hidden"
       style={{ height: 'var(--fl-header-height)' }}
     >
       <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -196,7 +196,7 @@ export function Header({ sidebarCollapsed = false, onToggleSidebar, onOpenMobile
                   setBranchMenuOpen((prev) => !prev);
                   setRoleMenuOpen(false);
                 }}
-                className="inline-flex items-center gap-1.5 sm:gap-2 h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-full border border-zinc-300 bg-zinc-50 hover:bg-zinc-100 hover:border-zinc-950 text-xs sm:text-sm font-semibold text-zinc-950 transition cal-shadow-btn-outline disabled:opacity-60"
+                className="inline-flex items-center gap-1 sm:gap-2 h-8 sm:h-10 px-2 sm:px-3.5 rounded-full border border-zinc-300 bg-zinc-50 hover:bg-zinc-100 hover:border-zinc-950 text-xs sm:text-sm font-semibold text-zinc-950 transition cal-shadow-btn-outline disabled:opacity-60"
                 aria-haspopup="listbox"
                 aria-expanded={branchMenuOpen}
               >
@@ -282,12 +282,12 @@ export function Header({ sidebarCollapsed = false, onToggleSidebar, onOpenMobile
                 setRoleMenuOpen((prev) => !prev);
                 setBranchMenuOpen(false);
               }}
-              className="inline-flex items-center gap-1.5 sm:gap-2 h-9 sm:h-10 px-2.5 sm:px-3.5 rounded-full border border-zinc-300 bg-white hover:bg-zinc-100 hover:border-zinc-950 text-xs sm:text-sm font-semibold text-zinc-950 transition cal-shadow-btn-outline disabled:opacity-60 max-w-[130px] sm:max-w-none"
+              className="inline-flex items-center gap-1 sm:gap-2 h-8 sm:h-10 px-2 sm:px-3.5 rounded-full border border-zinc-300 bg-white hover:bg-zinc-100 hover:border-zinc-950 text-xs sm:text-sm font-semibold text-zinc-950 transition cal-shadow-btn-outline disabled:opacity-60 max-w-[96px] sm:max-w-none"
               aria-haspopup="menu"
               aria-expanded={roleMenuOpen}
             >
               <UserCircle2 size={16} className="text-zinc-600 shrink-0" />
-              <span className="max-w-[170px] truncate">{ROLE_LABELS_VN[user.role]}</span>
+              <span className="max-w-[56px] sm:max-w-[170px] truncate">{ROLE_LABELS_VN[user.role]}</span>
               <ChevronDown
                 size={15}
                 className={`text-zinc-500 transition-transform ${roleMenuOpen ? 'rotate-180' : ''}`}

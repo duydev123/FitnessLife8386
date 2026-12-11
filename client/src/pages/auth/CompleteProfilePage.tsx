@@ -56,6 +56,7 @@ export function CompleteProfilePage() {
       if (currentSession) {
         setSession({
           ...currentSession,
+          accessToken: res.data.accessToken ?? currentSession.accessToken,
           profileCompleted: true,
           user: {
             ...currentSession.user,

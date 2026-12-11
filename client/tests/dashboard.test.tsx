@@ -174,7 +174,7 @@ describe('Branch Manager dashboard', () => {
 
     renderBranchDashboard();
 
-    expect(await screen.findByRole('button', { name: 'Enter Branch Manager' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /Quản lý chi nhánh/ })).toBeTruthy();
     expect(authStorage.getSession()).toBeNull();
   });
 });

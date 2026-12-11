@@ -159,7 +159,7 @@ function FrontDeskPosContent() {
   const categories = catalogTab === 'services' ? SERVICE_CATEGORIES : PRODUCT_CATEGORIES;
 
   return (
-    <div className="cal-portal flex flex-col gap-6 text-zinc-950">
+    <div className="cal-portal flex flex-col gap-6 text-zinc-950 w-full min-w-0">
       <div>
         <h1 className="m-0 text-3xl font-bold tracking-tight text-zinc-950">Quầy thanh toán</h1>
         <p className="mt-1.5 mb-0 text-base text-zinc-600">
@@ -168,9 +168,9 @@ function FrontDeskPosContent() {
       </div>
 
       {/* 2-Column POS Workspace */}
-      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.45fr)_minmax(360px,1fr)] gap-6 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.45fr)_minmax(360px,1fr)] gap-6 items-start min-w-0">
         {/* Left: Catalog */}
-        <div className="rounded-2xl border border-zinc-300 bg-white p-5 flex flex-col gap-5 cal-shadow-card">
+        <div className="min-w-0 rounded-2xl border border-zinc-300 bg-white p-3.5 sm:p-5 flex flex-col gap-5 cal-shadow-card">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-4">
             <div className="inline-flex items-center gap-1 rounded-xl bg-zinc-200/80 border border-zinc-300 p-1">
               <button
@@ -197,7 +197,7 @@ function FrontDeskPosContent() {
               </button>
             </div>
 
-            <div className="relative flex-1 min-w-[220px] max-w-[300px]">
+            <div className="relative flex-1 min-w-0 w-full sm:min-w-[220px] sm:max-w-[300px]">
               <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-600" />
               <input
                 type="search"
@@ -332,7 +332,7 @@ function FrontDeskPosContent() {
         </div>
 
         {/* Right: Customer + Cart */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div className="min-w-0" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {/* Customer Card */}
           <Card style={{ padding: '18px 20px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>

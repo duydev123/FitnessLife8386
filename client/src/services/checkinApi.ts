@@ -83,13 +83,15 @@ export const checkinApi = {
     apiClient.get<BranchOccupancyDto>(`/checkin/occupancy/${encodeURIComponent(branchId)}`),
 
   checkIn: (payload: {
-    maHoiVien: string;
+    maHoiVien?: string;
+    qrToken?: string;
+    verifyLast4?: string;
     branchId?: string;
     cuaKiemSoat?: string;
     thietBi?: string;
   }) => apiClient.post<CheckinActionResultDto>('/checkin', payload),
 
-  checkOut: (payload: { maHoiVien: string; branchId?: string }) =>
+  checkOut: (payload: { maHoiVien?: string; qrToken?: string; verifyLast4?: string; branchId?: string }) =>
     apiClient.post<CheckoutActionResultDto>('/checkin/checkout', payload),
 
   getHistory: (params?: {

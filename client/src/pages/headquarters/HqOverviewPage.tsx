@@ -181,14 +181,14 @@ export function HqOverviewPage() {
   }, [data]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 w-full min-w-0">
       {/* Header & Period Switcher */}
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-950">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-950 break-words">
             Tổng quan toàn hệ thống
           </h1>
-          <p className="mt-1 text-sm text-zinc-600">
+          <p className="mt-1 text-sm text-zinc-600 break-words">
             So sánh hiệu quả kinh doanh 12 chi nhánh, phân bổ hạng hội viên và top gói dịch vụ chủ lực.
           </p>
         </div>
@@ -288,7 +288,7 @@ export function HqOverviewPage() {
           </div>
 
           {/* 4 System KPI Cards */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 min-w-0">
             <Card>
               <div className="flex items-center justify-between text-zinc-500">
                 <span className="text-xs font-medium uppercase tracking-wide">Tổng doanh thu kỳ</span>
@@ -345,8 +345,8 @@ export function HqOverviewPage() {
           </div>
 
           {/* Main Grid: 12-Branch Revenue Chart + Tier Distribution */}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <div className="lg:col-span-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 min-w-0">
+            <div className="lg:col-span-2 min-w-0">
               <Card
                 title="So sánh doanh thu chi nhánh"
                 subtitle={`Xếp hạng doanh thu thực thu toàn chuỗi (${data.period.rangeLabel})`}
@@ -368,8 +368,8 @@ export function HqOverviewPage() {
                       );
                       return (
                         <div key={branch.branchId} className="space-y-1">
-                          <div className="flex items-center justify-between gap-2 text-xs">
-                            <span className="font-medium text-zinc-900">
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <span className="font-medium text-zinc-900 min-w-0 break-words">
                               <span className="mr-1.5 inline-block w-5 font-mono text-zinc-500">
                                 #{branch.rank}
                               </span>
@@ -400,7 +400,7 @@ export function HqOverviewPage() {
             </div>
 
             {/* Tier Distribution including UNRANKED ("Chưa có hạng") */}
-            <div>
+            <div className="min-w-0">
               <Card
                 title="Phân bổ hạng hội viên"
                 subtitle={`Tổng ${data.tierDistribution.totalMembers.toLocaleString('vi-VN')} hội viên (tính theo chi tiêu năm hiện tại)`}
@@ -426,7 +426,7 @@ export function HqOverviewPage() {
                   {data.tierDistribution.items.map((tier) => (
                     <div
                       key={tier.tierCode}
-                      className="flex items-center justify-between rounded-lg border border-zinc-200 px-3 py-2.5"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-200 px-3 py-2.5"
                     >
                       <div className="flex items-center gap-2.5">
                         <span
@@ -466,12 +466,12 @@ export function HqOverviewPage() {
                 {data.topPackages6m.items.map((pkg) => (
                   <div key={pkg.packageId} className="space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2 min-w-0">
                         <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-zinc-900 text-xs font-bold text-white">
                           {pkg.rank}
                         </span>
                         <Package size={15} className="text-zinc-500" />
-                        <span className="font-semibold text-zinc-900">{pkg.packageName}</span>
+                        <span className="font-semibold text-zinc-900 min-w-0 break-words">{pkg.packageName}</span>
                         <span className="font-mono text-xs text-zinc-500">({pkg.packageId})</span>
                         <Badge tone="neutral">
                           {pkg.category === 'PT 1-1' ? 'PT' : pkg.category}

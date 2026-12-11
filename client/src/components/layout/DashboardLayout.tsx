@@ -10,19 +10,19 @@ export function DashboardLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: 'var(--fl-bg-canvas)' }}>
+    <div className="w-full max-w-[100vw] overflow-x-hidden" style={{ display: 'flex', minHeight: '100vh', backgroundColor: 'var(--fl-bg-canvas)' }}>
       <Sidebar
         collapsed={sidebarCollapsed}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+      <div className="flex-1 min-w-0 w-full max-w-full overflow-x-hidden flex flex-col">
         <Header
           sidebarCollapsed={sidebarCollapsed}
           onToggleSidebar={() => setSidebarCollapsed((prev) => !prev)}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
         />
-        <main className="p-4 md:p-6 max-w-[1440px] w-full mx-auto">
+        <main className="p-3 sm:p-4 md:p-6 max-w-[1440px] w-full mx-auto min-w-0 overflow-x-hidden">
           <Outlet key={`${user?.role ?? 'anon'}-${user?.branchId ?? 'global'}`} />
         </main>
       </div>

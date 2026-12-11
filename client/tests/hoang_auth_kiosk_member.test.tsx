@@ -116,6 +116,7 @@ describe('Hoang Module — Auth, Kiosk & Member Portal UI', () => {
 
     await waitFor(() => expect(screen.getByText(/Hiện diện: 15\/200/)).toBeTruthy());
     fireEvent.change(screen.getByLabelText('Mã hội viên'), { target: { value: 'HV00001' } });
+    fireEvent.change(screen.getByLabelText('4 số cuối SĐT hoặc CCCD'), { target: { value: '1234' } });
     fireEvent.click(screen.getByRole('button', { name: 'Tra cứu hội viên' }));
 
     await waitFor(() => {
