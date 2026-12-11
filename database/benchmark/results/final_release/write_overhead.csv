@@ -1,0 +1,10 @@
+stage,operation,runs,min_ms,max_ms,mean_ms,median_ms,p95_ms,p99_ms,stddev_ms
+S0,checkin_checkout_tx,20,2.613,4.659,3.49,3.35,4.437,4.615,0.593
+S0,invoice_payment_sp,15,5.859,12.345,7.014,6.706,8.841,11.644,1.523
+S1,checkin_checkout_tx,20,2.463,7.939,4.135,3.637,6.064,7.564,1.44
+S1,invoice_payment_sp,15,5.715,10.41,6.513,6.056,8.374,10.002,1.17
+S2,checkin_checkout_tx,20,1.771,3.982,2.501,2.475,3.155,3.817,0.519
+S2,invoice_payment_sp,15,5.781,10.916,7.546,6.849,10.354,10.803,1.764
+S3,checkin_checkout_tx,20,2.446,5.244,3.473,3.368,4.204,5.036,0.618
+S3,invoice_payment_sp,15,5.296,13.243,6.889,6.355,9.322,12.459,1.891
+S3,mv_refresh_concurrently,3,795.588,829.605,810.034,804.908,827.135,829.111,17.578

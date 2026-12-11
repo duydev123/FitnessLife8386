@@ -627,7 +627,7 @@ def generate_all_data(conn):
         while cn_nhap == cn_xuat:
             cn_nhap = f"CN{random.randint(1, 12):02d}"
         ma_nv = random.choice(staff_by_branch[cn_xuat])
-        ngay_dc = TODAY - timedelta(days=random.randint(0, 365))
+        ngay_dc = TODAY - timedelta(days=random.randint(1, 365))
         st = random.choices(pck_statuses, weights=[10, 10, 75, 5])[0]
         pck_rows.append((ma_phieu, cn_xuat, cn_nhap, ma_nv, ngay_dc.strftime('%Y-%m-%d 09:00:00'), st))
 
@@ -687,7 +687,7 @@ def print_statistics(conn):
         cur.execute("SELECT MaHang, COUNT(*) FROM HOI_VIEN GROUP BY MaHang ORDER BY MaHang;")
         print("\n=== PHÂN BỐ HẠNG HỘI VIÊN ===")
         for row in cur.fetchall():
-            print(f"  {row[0]:<15} {row[1]:>6,} hội viên")
+            print(f"  {(row[0] or 'UNRANKED'):<15} {row[1]:>6,} hội viên")
 
 
 def main():

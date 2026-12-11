@@ -1,0 +1,40 @@
+[
+  {
+    "feature": "checkout_idempotency_sql_lock_insert",
+    "runs": 25,
+    "min_ms": 1.565,
+    "max_ms": 3.119,
+    "mean_ms": 2.201,
+    "median_ms": 2.145,
+    "p95_ms": 3.029,
+    "p99_ms": 3.118,
+    "stddev_ms": 0.401
+  },
+  {
+    "feature": "qr_pass_issue_and_revoke_sql",
+    "runs": 25,
+    "min_ms": 1.99,
+    "max_ms": 3.944,
+    "mean_ms": 2.455,
+    "median_ms": 2.439,
+    "p95_ms": 2.907,
+    "p99_ms": 3.703,
+    "stddev_ms": 0.389
+  },
+  {
+    "feature": "qr_atomic_consume_plus_sp_checkin_sql",
+    "runs": 20,
+    "min_ms": 1.617,
+    "max_ms": 4.799,
+    "mean_ms": 2.094,
+    "median_ms": 1.929,
+    "p95_ms": 2.519,
+    "p99_ms": 4.343,
+    "stddev_ms": 0.686
+  },
+  {
+    "feature": "concurrent_10_kiosk_single_qr_race",
+    "winners": 1,
+    "rejected": 9
+  }
+]

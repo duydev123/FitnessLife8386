@@ -1,0 +1,34 @@
+[
+  {
+    "stage": "S0",
+    "total_db_mb": 134.67,
+    "table_mb": 82.15,
+    "index_mb": 43.63,
+    "partition_total_mb": 0.0,
+    "mv_total_mb": 0.0
+  },
+  {
+    "stage": "S1",
+    "total_db_mb": 184.3,
+    "table_mb": 81.3,
+    "index_mb": 94.03,
+    "partition_total_mb": 0.0,
+    "mv_total_mb": 0.0
+  },
+  {
+    "stage": "S2",
+    "total_db_mb": 227.33,
+    "table_mb": 100.29,
+    "index_mb": 117.05,
+    "partition_total_mb": 147.15,
+    "mv_total_mb": 0.0
+  },
+  {
+    "stage": "S3",
+    "total_db_mb": 227.76,
+    "table_mb": 100.34,
+    "index_mb": 117.11,
+    "partition_total_mb": 147.2,
+    "mv_total_mb": 0.23
+  }
+]

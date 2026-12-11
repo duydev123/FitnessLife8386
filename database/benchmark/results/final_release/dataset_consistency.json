@@ -1,0 +1,77 @@
+{
+  "stages": {
+    "S0": {
+      "counts": {
+        "HANG_HOI_VIEN": 3,
+        "CHI_NHANH": 12,
+        "GOI_DICH_VU": 16,
+        "SAN_PHAM": 20,
+        "NHAN_VIEN": 300,
+        "HOI_VIEN": 75000,
+        "TON_KHO": 240,
+        "HOA_DON": 80000,
+        "CHI_TIET_SAN_PHAM": 45000,
+        "CHI_TIET_DICH_VU": 75000,
+        "DANG_KY_GOI": 75000,
+        "LICH_HEN_PT": 75000,
+        "CHECK_IN": 350000
+      },
+      "check_in_checksum": "688049524769"
+    },
+    "S1": {
+      "counts": {
+        "HANG_HOI_VIEN": 3,
+        "CHI_NHANH": 12,
+        "GOI_DICH_VU": 16,
+        "SAN_PHAM": 20,
+        "NHAN_VIEN": 300,
+        "HOI_VIEN": 75000,
+        "TON_KHO": 240,
+        "HOA_DON": 80000,
+        "CHI_TIET_SAN_PHAM": 45000,
+        "CHI_TIET_DICH_VU": 75000,
+        "DANG_KY_GOI": 75000,
+        "LICH_HEN_PT": 75000,
+        "CHECK_IN": 350000
+      },
+      "check_in_checksum": "688049524769"
+    },
+    "S2": {
+      "counts": {
+        "HANG_HOI_VIEN": 3,
+        "CHI_NHANH": 12,
+        "GOI_DICH_VU": 16,
+        "SAN_PHAM": 20,
+        "NHAN_VIEN": 300,
+        "HOI_VIEN": 75000,
+        "TON_KHO": 240,
+        "HOA_DON": 80000,
+        "CHI_TIET_SAN_PHAM": 45000,
+        "CHI_TIET_DICH_VU": 75000,
+        "DANG_KY_GOI": 75000,
+        "LICH_HEN_PT": 75000,
+        "CHECK_IN": 350000
+      },
+      "check_in_checksum": "688049524769"
+    },
+    "S3": {
+      "counts": {
+        "HANG_HOI_VIEN": 3,
+        "CHI_NHANH": 12,
+        "GOI_DICH_VU": 16,
+        "SAN_PHAM": 20,
+        "NHAN_VIEN": 300,
+        "HOI_VIEN": 75000,
+        "TON_KHO": 240,
+        "HOA_DON": 80000,
+        "CHI_TIET_SAN_PHAM": 45000,
+        "CHI_TIET_DICH_VU": 75000,
+        "DANG_KY_GOI": 75000,
+        "LICH_HEN_PT": 75000,
+        "CHECK_IN": 350000
+      },
+      "check_in_checksum": "688049524769"
+    }
+  },
+  "consistent": true
+}

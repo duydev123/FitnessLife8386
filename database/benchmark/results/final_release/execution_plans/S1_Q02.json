@@ -1,0 +1,3 @@
+{
+  "note": "CALL public.sp_checkin inside ROLLBACK (procedural PL/pgSQL transaction)"
+}
