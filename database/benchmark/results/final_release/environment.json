@@ -1,0 +1,19 @@
+{
+  "timestamp_utc": "2026-12-11T03:15:56.765125+00:00",
+  "git_branch": "refactor/database-structure",
+  "git_commit": "95e08512132c455823a756d6b0e9537f70fa1ba6",
+  "os": "Windows-11-10.0.26300-SP0",
+  "python_version": "3.12.6",
+  "cpu_count_logical": 12,
+  "postgresql_version": "PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "pg_settings": {
+    "shared_buffers": "128MB",
+    "work_mem": "4MB",
+    "maintenance_work_mem": "64MB",
+    "effective_cache_size": "4GB",
+    "max_connections": "100",
+    "random_page_cost": "4",
+    "enable_partition_pruning": "on",
+    "jit": "on"
+  }
+}
