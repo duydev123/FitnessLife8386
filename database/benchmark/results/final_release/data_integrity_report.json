@@ -1,0 +1,14 @@
+{
+  "negative_stock": 0,
+  "negative_points_or_spend": 0,
+  "orphan_ctdv": 0,
+  "orphan_ctsp": 0,
+  "duplicate_global_checkin_id": 0,
+  "checkin_global_id_parity_diff": 0,
+  "mv_checkin_diff": 0,
+  "mv_revenue_diff": 0,
+  "app_role_table_grants": 44,
+  "auth_role_table_grants": 20,
+  "hq_role_table_grants": 19,
+  "all_zero_integrity_pass": true
+}

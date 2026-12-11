@@ -7,8 +7,8 @@
     "Total Cost": 17.02,
     "Plan Rows": 43,
     "Plan Width": 70,
-    "Actual Startup Time": 0.197,
-    "Actual Total Time": 0.2,
+    "Actual Startup Time": 0.119,
+    "Actual Total Time": 0.121,
     "Actual Rows": 24,
     "Actual Loops": 1,
     "Sort Key": [
@@ -40,8 +40,8 @@
         "Total Cost": 15.75,
         "Plan Rows": 43,
         "Plan Width": 70,
-        "Actual Startup Time": 0.154,
-        "Actual Total Time": 0.179,
+        "Actual Startup Time": 0.086,
+        "Actual Total Time": 0.098,
         "Actual Rows": 24,
         "Actual Loops": 1,
         "Group Key": [
@@ -75,8 +75,8 @@
             "Total Cost": 14.09,
             "Plan Rows": 72,
             "Plan Width": 46,
-            "Actual Startup Time": 0.039,
-            "Actual Total Time": 0.05,
+            "Actual Startup Time": 0.02,
+            "Actual Total Time": 0.028,
             "Actual Rows": 72,
             "Actual Loops": 1,
             "Recheck Cond": "((thang >= '2026-10-01'::date) AND (thang < '2027-01-01'::date))",
@@ -104,8 +104,8 @@
                 "Total Cost": 5.0,
                 "Plan Rows": 72,
                 "Plan Width": 0,
-                "Actual Startup Time": 0.032,
-                "Actual Total Time": 0.033,
+                "Actual Startup Time": 0.012,
+                "Actual Total Time": 0.012,
                 "Actual Rows": 72,
                 "Actual Loops": 1,
                 "Index Cond": "((thang >= '2026-10-01'::date) AND (thang < '2027-01-01'::date))",
@@ -139,7 +139,7 @@
     "Temp Read Blocks": 0,
     "Temp Written Blocks": 0
   },
-  "Planning Time": 0.182,
+  "Planning Time": 0.13,
   "Triggers": [],
-  "Execution Time": 0.246
+  "Execution Time": 0.21
 }

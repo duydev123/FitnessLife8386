@@ -9,8 +9,8 @@
     "Total Cost": 10249.21,
     "Plan Rows": 61464,
     "Plan Width": 108,
-    "Actual Startup Time": 28.98,
-    "Actual Total Time": 41.769,
+    "Actual Startup Time": 34.462,
+    "Actual Total Time": 49.313,
     "Actual Rows": 12,
     "Actual Loops": 1,
     "Group Key": [
@@ -36,8 +36,8 @@
         "Total Cost": 8088.57,
         "Plan Rows": 62216,
         "Plan Width": 19,
-        "Actual Startup Time": 28.26,
-        "Actual Total Time": 31.836,
+        "Actual Startup Time": 33.837,
+        "Actual Total Time": 38.055,
         "Actual Rows": 62412,
         "Actual Loops": 1,
         "Sort Key": [
@@ -68,8 +68,8 @@
             "Total Cost": 2979.08,
             "Plan Rows": 62216,
             "Plan Width": 19,
-            "Actual Startup Time": 0.012,
-            "Actual Total Time": 15.478,
+            "Actual Startup Time": 0.009,
+            "Actual Total Time": 19.224,
             "Actual Rows": 62412,
             "Actual Loops": 1,
             "Filter": "((ngaylap >= '2026-01-01 00:00:00'::timestamp without time zone) AND (ngaylap < '2027-01-01 00:00:00'::timestamp without time zone) AND ((trangthai)::text = 'Đã thanh toán'::text))",
@@ -102,7 +102,7 @@
     "Temp Read Blocks": 0,
     "Temp Written Blocks": 0
   },
-  "Planning Time": 0.147,
+  "Planning Time": 0.108,
   "Triggers": [],
-  "Execution Time": 42.202
+  "Execution Time": 49.697
 }

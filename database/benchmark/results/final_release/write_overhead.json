@@ -1,0 +1,110 @@
+[
+  {
+    "stage": "S0",
+    "operation": "checkin_checkout_tx",
+    "runs": 20,
+    "min_ms": 2.613,
+    "max_ms": 4.659,
+    "mean_ms": 3.49,
+    "median_ms": 3.35,
+    "p95_ms": 4.437,
+    "p99_ms": 4.615,
+    "stddev_ms": 0.593
+  },
+  {
+    "stage": "S0",
+    "operation": "invoice_payment_sp",
+    "runs": 15,
+    "min_ms": 5.859,
+    "max_ms": 12.345,
+    "mean_ms": 7.014,
+    "median_ms": 6.706,
+    "p95_ms": 8.841,
+    "p99_ms": 11.644,
+    "stddev_ms": 1.523
+  },
+  {
+    "stage": "S1",
+    "operation": "checkin_checkout_tx",
+    "runs": 20,
+    "min_ms": 2.463,
+    "max_ms": 7.939,
+    "mean_ms": 4.135,
+    "median_ms": 3.637,
+    "p95_ms": 6.064,
+    "p99_ms": 7.564,
+    "stddev_ms": 1.44
+  },
+  {
+    "stage": "S1",
+    "operation": "invoice_payment_sp",
+    "runs": 15,
+    "min_ms": 5.715,
+    "max_ms": 10.41,
+    "mean_ms": 6.513,
+    "median_ms": 6.056,
+    "p95_ms": 8.374,
+    "p99_ms": 10.002,
+    "stddev_ms": 1.17
+  },
+  {
+    "stage": "S2",
+    "operation": "checkin_checkout_tx",
+    "runs": 20,
+    "min_ms": 1.771,
+    "max_ms": 3.982,
+    "mean_ms": 2.501,
+    "median_ms": 2.475,
+    "p95_ms": 3.155,
+    "p99_ms": 3.817,
+    "stddev_ms": 0.519
+  },
+  {
+    "stage": "S2",
+    "operation": "invoice_payment_sp",
+    "runs": 15,
+    "min_ms": 5.781,
+    "max_ms": 10.916,
+    "mean_ms": 7.546,
+    "median_ms": 6.849,
+    "p95_ms": 10.354,
+    "p99_ms": 10.803,
+    "stddev_ms": 1.764
+  },
+  {
+    "stage": "S3",
+    "operation": "checkin_checkout_tx",
+    "runs": 20,
+    "min_ms": 2.446,
+    "max_ms": 5.244,
+    "mean_ms": 3.473,
+    "median_ms": 3.368,
+    "p95_ms": 4.204,
+    "p99_ms": 5.036,
+    "stddev_ms": 0.618
+  },
+  {
+    "stage": "S3",
+    "operation": "invoice_payment_sp",
+    "runs": 15,
+    "min_ms": 5.296,
+    "max_ms": 13.243,
+    "mean_ms": 6.889,
+    "median_ms": 6.355,
+    "p95_ms": 9.322,
+    "p99_ms": 12.459,
+    "stddev_ms": 1.891
+  },
+  {
+    "stage": "S3",
+    "operation": "mv_refresh_concurrently",
+    "runs": 3,
+    "min_ms": 795.588,
+    "max_ms": 829.605,
+    "mean_ms": 810.034,
+    "median_ms": 804.908,
+    "p95_ms": 827.135,
+    "p99_ms": 829.111,
+    "stddev_ms": 17.578
+  }
+]

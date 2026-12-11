@@ -594,15 +594,15 @@ def run_data_integrity_checks() -> dict:
                     SELECT DATE_TRUNC('month', ThoiGianVao)::date AS thang, MaChiNhanh, COUNT(*) AS cnt
                     FROM public.CHECK_IN GROUP BY 1, 2
                     EXCEPT
-                    SELECT thang, MaChiNhanh, so_luot_checkin FROM public.mv_thong_ke_checkin_thang
+                    SELECT thang, MaChiNhanh, SoLuotCheckIn FROM public.mv_thong_ke_checkin_thang
                 ) d;
             """,
             "mv_revenue_diff": """
                 SELECT COUNT(*) FROM (
-                    SELECT DATE_TRUNC('month', NgayLap)::date AS thang, MaChiNhanh, SUM(ThanhTien) AS rev
-                    FROM public.HOA_DON WHERE TrangThai = 'Đã thanh toán' GROUP BY 1, 2
+                    SELECT DATE_TRUNC('month', NgayLap)::date AS thang, MaChiNhanh, KenhLap, SUM(ThanhTien) AS rev
+                    FROM public.HOA_DON WHERE TrangThai = 'Đã thanh toán' GROUP BY 1, 2, 3
                     EXCEPT
-                    SELECT thang, MaChiNhanh, doanh_thu_thuc_thu FROM public.mv_doanh_thu_thang_chinhanh
+                    SELECT thang, MaChiNhanh, KenhLap, DoanhThuThucThu FROM public.mv_doanh_thu_thang_chinhanh
                 ) d;
             """,
             "app_role_table_grants": "SELECT COUNT(*) FROM information_schema.role_table_grants WHERE grantee = 'fitnesslife_app';",

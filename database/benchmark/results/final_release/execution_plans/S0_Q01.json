@@ -7,8 +7,8 @@
     "Total Cost": 2708.38,
     "Plan Rows": 1,
     "Plan Width": 77,
-    "Actual Startup Time": 5.498,
-    "Actual Total Time": 5.5,
+    "Actual Startup Time": 4.689,
+    "Actual Total Time": 4.69,
     "Actual Rows": 5,
     "Actual Loops": 1,
     "Sort Key": [
@@ -38,8 +38,8 @@
         "Total Cost": 2708.36,
         "Plan Rows": 1,
         "Plan Width": 77,
-        "Actual Startup Time": 0.287,
-        "Actual Total Time": 5.486,
+        "Actual Startup Time": 0.272,
+        "Actual Total Time": 4.669,
         "Actual Rows": 5,
         "Actual Loops": 1,
         "Inner Unique": true,
@@ -67,8 +67,8 @@
             "Total Cost": 2707.0,
             "Plan Rows": 1,
             "Plan Width": 47,
-            "Actual Startup Time": 0.284,
-            "Actual Total Time": 5.448,
+            "Actual Startup Time": 0.267,
+            "Actual Total Time": 4.65,
             "Actual Rows": 5,
             "Actual Loops": 1,
             "Filter": "(((mahoivien)::text = 'HV17603'::text) AND ((trangthai)::text = 'Đang hiệu lực'::text) AND (ngaybatdau <= CURRENT_DATE) AND (ngayketthuc >= CURRENT_DATE))",
@@ -127,7 +127,7 @@
     "Temp Read Blocks": 0,
     "Temp Written Blocks": 0
   },
-  "Planning Time": 0.133,
+  "Planning Time": 0.125,
   "Triggers": [],
-  "Execution Time": 5.518
+  "Execution Time": 4.706
 }

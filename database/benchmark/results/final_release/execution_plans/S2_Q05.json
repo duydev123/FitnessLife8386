@@ -7,8 +7,8 @@
     "Total Cost": 103.69,
     "Plan Rows": 12,
     "Plan Width": 67,
-    "Actual Startup Time": 0.395,
-    "Actual Total Time": 0.396,
+    "Actual Startup Time": 0.403,
+    "Actual Total Time": 0.405,
     "Actual Rows": 12,
     "Actual Loops": 1,
     "Sort Key": [
@@ -40,8 +40,8 @@
         "Total Cost": 103.45,
         "Plan Rows": 12,
         "Plan Width": 67,
-        "Actual Startup Time": 0.346,
-        "Actual Total Time": 0.39,
+        "Actual Startup Time": 0.354,
+        "Actual Total Time": 0.398,
         "Actual Rows": 12,
         "Actual Loops": 1,
         "Group Key": [
@@ -67,8 +67,8 @@
             "Total Cost": 99.64,
             "Plan Rows": 707,
             "Plan Width": 35,
-            "Actual Startup Time": 0.337,
-            "Actual Total Time": 0.347,
+            "Actual Startup Time": 0.344,
+            "Actual Total Time": 0.354,
             "Actual Rows": 329,
             "Actual Loops": 1,
             "Sort Key": [
@@ -99,7 +99,7 @@
                 "Total Cost": 64.41,
                 "Plan Rows": 707,
                 "Plan Width": 35,
-                "Actual Startup Time": 0.069,
+                "Actual Startup Time": 0.068,
                 "Actual Total Time": 0.156,
                 "Actual Rows": 329,
                 "Actual Loops": 1,
@@ -158,7 +158,7 @@
                     "Total Cost": 1.12,
                     "Plan Rows": 12,
                     "Plan Width": 27,
-                    "Actual Startup Time": 0.006,
+                    "Actual Startup Time": 0.007,
                     "Actual Total Time": 0.007,
                     "Actual Rows": 12,
                     "Actual Loops": 1,
@@ -189,7 +189,7 @@
                         "Total Cost": 1.12,
                         "Plan Rows": 12,
                         "Plan Width": 27,
-                        "Actual Startup Time": 0.003,
+                        "Actual Startup Time": 0.002,
                         "Actual Total Time": 0.004,
                         "Actual Rows": 12,
                         "Actual Loops": 1,
@@ -229,5 +229,5 @@
   },
   "Planning Time": 0.181,
   "Triggers": [],
-  "Execution Time": 0.416
+  "Execution Time": 0.425
 }
