@@ -65,7 +65,7 @@ export const branchesController = {
   async listTrainerWorkHistory(req: Request, res: Response): Promise<void> {
     if (!req.user) throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
     const { staffId } = req.params as { staffId: string };
-    const data = await branchesService.listTrainerWorkHistory(staffId);
+    const data = await branchesService.listTrainerWorkHistory(req.user, staffId);
     res.status(200).json({ success: true, data });
   },
 

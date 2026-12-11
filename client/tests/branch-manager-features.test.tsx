@@ -107,7 +107,7 @@ describe('Branch Manager feature pages', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Xác nhận hủy' }));
 
     await waitFor(() => {
-      const request = calls.find((call) => call.init?.method === 'PATCH' && call.url.includes('/invoices/INV001/cancel'));
+      const request = calls.find((call) => call.init?.method === 'POST' && call.url.includes('/invoices/INV001/cancel'));
       expect(request).toBeTruthy();
       expect(JSON.parse(String(request?.init?.body))).toEqual({ reason: 'Yêu cầu của hội viên' });
     });

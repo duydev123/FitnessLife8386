@@ -4,12 +4,12 @@ import { env } from './env.js';
 const poolConfig: PoolConfig = env.DATABASE_URL?.trim()
   ? { connectionString: env.DATABASE_URL.trim() }
   : {
-      host: env.PGHOST,
-      port: env.PGPORT,
-      database: env.PGDATABASE,
-      user: env.PGUSER,
-      password: env.PGPASSWORD,
-    };
+    host: env.PGHOST,
+    port: env.PGPORT,
+    database: env.PGDATABASE,
+    user: env.PGUSER,
+    password: env.PGPASSWORD,
+  };
 
 export const dbPool = new Pool({
   ...poolConfig,
@@ -20,44 +20,60 @@ export const dbPool = new Pool({
 
 export const authPool = env.AUTH_DATABASE_URL?.trim()
   ? new Pool({
-      connectionString: env.AUTH_DATABASE_URL.trim(),
-      max: 10,
-      idleTimeoutMillis: 30_000,
-      connectionTimeoutMillis: 5_000,
-    })
+    connectionString: env.AUTH_DATABASE_URL.trim(),
+    max: 10,
+    idleTimeoutMillis: 30_000,
+    connectionTimeoutMillis: 5_000,
+  })
   : dbPool;
 
 const hasDedicatedHqPg = Boolean(
   env.HQ_PGHOST?.trim() ||
-    env.HQ_PGPORT !== undefined ||
-    env.HQ_PGDATABASE?.trim() ||
-    env.HQ_PGUSER?.trim() ||
-    env.HQ_PGPASSWORD !== undefined,
+  env.HQ_PGPORT !== undefined ||
+  env.HQ_PGDATABASE?.trim() ||
+  env.HQ_PGUSER?.trim() ||
+  env.HQ_PGPASSWORD !== undefined,
 );
+
+const unconfiguredHqPool = new Proxy({} as Pool, {
+  get(_target, prop) {
+    if (prop === 'query' || prop === 'connect') {
+      return () =>
+        Promise.reject(
+          new Error('HQ_DATABASE_URL or HQ_PG* must be configured for Headquarters operations'),
+        );
+    }
+    if (prop === 'end') {
+      return () => Promise.resolve();
+    }
+    return undefined;
+  },
+});
 
 /**
  * Dedicated Headquarters pool (`fitnesslife_hq` role, SEC-01 & UIDEC-06).
- * Falls back to `dbPool` only when neither `HQ_DATABASE_URL` nor `HQ_PG*` is configured.
+ * Fails closed when neither `HQ_DATABASE_URL` nor `HQ_PG*` is configured
+ * instead of silently falling back to `app_runtime_user`.
  */
 export const hqPool: Pool = env.HQ_DATABASE_URL?.trim()
   ? new Pool({
-      connectionString: env.HQ_DATABASE_URL.trim(),
+    connectionString: env.HQ_DATABASE_URL.trim(),
+    max: 10,
+    idleTimeoutMillis: 30_000,
+    connectionTimeoutMillis: 5_000,
+  })
+  : hasDedicatedHqPg
+    ? new Pool({
+      host: env.HQ_PGHOST?.trim() || env.PGHOST,
+      port: env.HQ_PGPORT ?? env.PGPORT,
+      database: env.HQ_PGDATABASE?.trim() || env.PGDATABASE,
+      user: env.HQ_PGUSER?.trim() || env.PGUSER,
+      password: env.HQ_PGPASSWORD ?? env.PGPASSWORD,
       max: 10,
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 5_000,
     })
-  : hasDedicatedHqPg
-    ? new Pool({
-        host: env.HQ_PGHOST?.trim() || env.PGHOST,
-        port: env.HQ_PGPORT ?? env.PGPORT,
-        database: env.HQ_PGDATABASE?.trim() || env.PGDATABASE,
-        user: env.HQ_PGUSER?.trim() || env.PGUSER,
-        password: env.HQ_PGPASSWORD ?? env.PGPASSWORD,
-        max: 10,
-        idleTimeoutMillis: 30_000,
-        connectionTimeoutMillis: 5_000,
-      })
-    : dbPool;
+    : unconfiguredHqPool;
 
 async function runInTransaction<T>(
   pool: Pool,

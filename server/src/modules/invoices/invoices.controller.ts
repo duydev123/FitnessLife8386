@@ -33,7 +33,13 @@ export const invoicesController = {
       throw new AppError(400, 'INVALID_INVOICE_ID', 'Mã hóa đơn không hợp lệ');
     }
     const branchId = (req.body.branchId as string | undefined) ?? req.user?.branchId ?? '';
-    const data = await invoicesService.cancelInvoice(invoiceId, branchId, req.body.reason as string);
+    const isHeadquarters = req.user?.role === 'headquarters';
+    const data = await invoicesService.cancelInvoice(
+      invoiceId,
+      branchId,
+      req.body.reason as string,
+      isHeadquarters,
+    );
     res.status(200).json({
       success: true,
       message: 'Hủy hóa đơn thành công',

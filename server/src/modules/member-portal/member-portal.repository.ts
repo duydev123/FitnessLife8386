@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { dbPool, withTransaction } from '../../config/database.js';
 import { AppError } from '../../utils/appError.js';
 import { generateEntityId } from '../../utils/moduleHelpers.js';
@@ -209,7 +210,7 @@ export const memberPortalRepository = {
     };
 
     const activePackages: MemberActivePackageDto[] = pkgRes.rows.map((r) => {
-      const isPt = r.phanloaidichvu.toUpperCase().includes('PT');
+      const isPt = r.phanloaidichvu === 'PT 1-1' || r.phanloaidichvu === 'PT';
       const remaining = isPt && r.sobuoiptconlai !== null ? Number(r.sobuoiptconlai) : null;
       const reserved = isPt ? Number(r.reserved_pt ?? 0) : 0;
       return {
@@ -387,7 +388,7 @@ export const memberPortalRepository = {
         totalBookablePtSessions: Number(s?.bookable_pt_sessions ?? 0),
       },
       items: listRes.rows.map((r) => {
-        const isPt = r.phanloaidichvu.toUpperCase().includes('PT');
+        const isPt = r.phanloaidichvu === 'PT 1-1' || r.phanloaidichvu === 'PT';
         const remaining = isPt && r.sobuoiptconlai !== null ? Number(r.sobuoiptconlai) : null;
         const reserved = isPt ? Number(r.reserved_pt ?? 0) : 0;
         return {
@@ -534,11 +535,89 @@ export const memberPortalRepository = {
     memberId: string;
     branchId: string;
     paymentMethod: 'VNPay' | 'Thẻ';
+    idempotencyKey?: string | undefined;
     serviceItems: Array<{ maGoi: string; soLuong: number }>;
     productItems: Array<{ maSanPham: string; soLuong: number }>;
     paymentMode?: 'SIMULATED_SANDBOX' | 'DISABLED';
   }): Promise<OnlineCheckoutReceiptDto> {
+    const trimmedKey = params.idempotencyKey?.trim();
+    const fingerprint = trimmedKey
+      ? createHash('sha256')
+          .update(
+            JSON.stringify({
+              branchId: params.branchId,
+              paymentMethod: params.paymentMethod,
+              serviceItems: [...params.serviceItems].sort((a, b) => a.maGoi.localeCompare(b.maGoi)),
+              productItems: [...params.productItems].sort((a, b) =>
+                a.maSanPham.localeCompare(b.maSanPham),
+              ),
+            }),
+          )
+          .digest('hex')
+      : null;
+
     return withTransaction(async (client) => {
+      if (trimmedKey && fingerprint) {
+        await client.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [
+          `${params.memberId}:${trimmedKey}`,
+        ]);
+        await client.query(
+          `DELETE FROM public.CHECKOUT_IDEMPOTENCY WHERE MaHoiVien = $1 AND IdempotencyKey = $2 AND ExpiresAt <= LOCALTIMESTAMP`,
+          [params.memberId, trimmedKey],
+        );
+        const existingRes = await client.query<{
+          payloadfingerprint: string;
+          mahoadon: string;
+          machinhanh: string;
+          hinhthucthanhtoan: 'VNPay' | 'Thẻ';
+          tongtien: number;
+          giamgia: number;
+          thanhtien: number;
+          trangthai: string;
+          expires_at: Date | string;
+        }>(
+          `
+          SELECT
+            ci.PayloadFingerprint AS payloadfingerprint,
+            ci.MaHoaDon AS mahoadon,
+            hd.MaChiNhanh AS machinhanh,
+            hd.HinhThucThanhToan AS hinhthucthanhtoan,
+            hd.TongTien::float8 AS tongtien,
+            hd.GiamGia::float8 AS giamgia,
+            hd.ThanhTien::float8 AS thanhtien,
+            hd.TrangThai AS trangthai,
+            (hd.NgayLap + INTERVAL '15 minutes') AT TIME ZONE current_setting('TimeZone') AS expires_at
+          FROM public.CHECKOUT_IDEMPOTENCY ci
+          JOIN public.HOA_DON hd ON hd.MaHoaDon = ci.MaHoaDon
+          WHERE ci.MaHoiVien = $1 AND ci.IdempotencyKey = $2
+          `,
+          [params.memberId, trimmedKey],
+        );
+        const existing = existingRes.rows[0];
+        if (existing) {
+          if (existing.payloadfingerprint !== fingerprint) {
+            throw new AppError(
+              409,
+              'IDEMPOTENCY_CONFLICT',
+              'Idempotency key đã được sử dụng cho một đơn hàng khác',
+            );
+          }
+          return {
+            maHoaDon: existing.mahoadon,
+            transactionRef: `TXN-${existing.mahoadon}`,
+            maChiNhanh: existing.machinhanh,
+            kenhLap: 'Online',
+            hinhThucThanhToan: existing.hinhthucthanhtoan,
+            tongTien: Number(existing.tongtien),
+            giamGia: Number(existing.giamgia),
+            thanhTien: Number(existing.thanhtien),
+            trangThai: existing.trangthai,
+            expiresAt: iso(existing.expires_at),
+            paymentMode: params.paymentMode ?? 'SIMULATED_SANDBOX',
+          };
+        }
+      }
+
       const memberRes = await client.query<{ tylechietkhau: number }>(
         `
         SELECT COALESCE(hh.TyLeChietKhau, 0)::float8 AS tylechietkhau
@@ -676,6 +755,17 @@ export const memberPortalRepository = {
       );
       const inv = invRes.rows[0]!;
       const expiresAt = new Date(Date.now() + 15 * 60_000).toISOString();
+
+      if (trimmedKey && fingerprint) {
+        await client.query(
+          `
+          INSERT INTO public.CHECKOUT_IDEMPOTENCY (
+            MaHoiVien, IdempotencyKey, PayloadFingerprint, MaHoaDon
+          ) VALUES ($1, $2, $3, $4)
+          `,
+          [params.memberId, trimmedKey, fingerprint, maHoaDon],
+        );
+      }
 
       return {
         maHoaDon,

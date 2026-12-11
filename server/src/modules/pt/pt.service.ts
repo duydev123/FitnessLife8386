@@ -193,6 +193,9 @@ export const ptService = {
     if (user.role === ROLES.PERSONAL_TRAINER && existing.staffId !== user.userId) {
       throw new AppError(403, 'FORBIDDEN', 'Bạn chỉ được xóa ca làm việc của chính mình');
     }
+    if (user.role !== ROLES.HEADQUARTERS && user.branchId && existing.branchId !== user.branchId) {
+      throw new AppError(403, 'BRANCH_ACCESS_DENIED', 'Không thể xóa ca làm việc của chi nhánh khác');
+    }
     await ptRepository.deleteSchedule(scheduleId);
   },
 
@@ -304,6 +307,11 @@ export const ptService = {
     user: AuthUser,
     body: CreateAppointmentBody,
   ): Promise<{ appointmentId: string }> {
+    const memberId =
+      user.role === ROLES.MEMBER ? (user.memberId ?? user.userId) : body.memberId;
+    if (user.role === ROLES.MEMBER && body.memberId && body.memberId !== memberId) {
+      throw new AppError(403, 'FORBIDDEN', 'Hội viên chỉ được đặt lịch hẹn cho chính mình');
+    }
     const branchId = resolveBranchId(user, body.branchId);
     const staffId = resolveStaffId(user, body.staffId);
 
@@ -311,7 +319,7 @@ export const ptService = {
 
     await ptRepository.createAppointment({
       appointmentId,
-      memberId: body.memberId,
+      memberId,
       staffId,
       branchId,
       sessionDate: body.sessionDate,
@@ -374,6 +382,12 @@ export const ptService = {
     query: PtStatsQuery,
   ): Promise<PtRatingsStatsResponseDto> {
     const staffId = resolveStaffId(user, query.staffId);
+    if (user.role === ROLES.BRANCH_MANAGER && user.branchId) {
+      const branchTrainers = await ptRepository.listBranchTrainers(user.branchId);
+      if (!branchTrainers.some((t) => t.staffId === staffId)) {
+        throw new AppError(403, 'BRANCH_ACCESS_DENIED', 'HLV không thuộc chi nhánh của bạn');
+      }
+    }
     const now = new Date();
     const month = query.month ?? now.getMonth() + 1;
     const year = query.year ?? now.getFullYear();

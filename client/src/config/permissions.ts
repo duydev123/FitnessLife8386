@@ -8,12 +8,10 @@ export type Permission =
   | 'front_desk:overview'
   | 'front_desk:members'
   | 'front_desk:pos'
-  | 'front_desk:checkin'
   | 'trainer:dashboard'
   | 'trainer:schedule'
   | 'trainer:sessions'
   | 'branch:kpi'
-  | 'branch:staff'
   | 'branch:inventory'
   | 'branch:invoices'
   | 'hq:overview'
@@ -25,14 +23,9 @@ export type Permission =
 
 const ROLE_PERMISSIONS: Record<UserRole, readonly Permission[]> = {
   [ROLES.MEMBER]: ['member:dashboard', 'member:plans', 'member:pt_booking', 'member:history'],
-  [ROLES.FRONT_DESK]: [
-    'front_desk:overview',
-    'front_desk:members',
-    'front_desk:pos',
-    'front_desk:checkin',
-  ],
+  [ROLES.FRONT_DESK]: ['front_desk:overview', 'front_desk:members', 'front_desk:pos'],
   [ROLES.PERSONAL_TRAINER]: ['trainer:dashboard', 'trainer:schedule', 'trainer:sessions'],
-  [ROLES.BRANCH_MANAGER]: ['branch:kpi', 'branch:staff', 'branch:inventory', 'branch:invoices'],
+  [ROLES.BRANCH_MANAGER]: ['branch:kpi', 'branch:inventory', 'branch:invoices'],
   [ROLES.HEADQUARTERS]: ['hq:overview', 'hq:catalog', 'hq:operations', 'hq:hr', 'hq:payroll'],
   [ROLES.KIOSK]: ['kiosk:checkin'],
 };

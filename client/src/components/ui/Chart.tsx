@@ -90,7 +90,7 @@ export function Chart({
         role="img"
         aria-label="Bar chart"
       >
-        {ticks.map((tick) => {
+        {Array.from(new Set(ticks)).map((tick) => {
           const y = padTop + plotH - (tick / yMax) * plotH;
           const label = yAxisFormatter
             ? yAxisFormatter(tick)

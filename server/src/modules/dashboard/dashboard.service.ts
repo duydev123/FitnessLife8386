@@ -81,7 +81,8 @@ export const dashboardService = {
        JOIN HOI_VIEN hv ON hv.MaHoiVien = c.MaHoiVien
        LEFT JOIN HANG_HOI_VIEN hh ON hh.MaHang = hv.MaHang
        WHERE c.MaChiNhanh = $1 AND DATE(c.ThoiGianVao) = $2::date
-       ORDER BY c.ThoiGianVao DESC`,
+       ORDER BY c.ThoiGianVao DESC
+       LIMIT 200`,
       [branchId, targetDate],
     );
     const { rows: activeRows } = await dbPool.query<{ currentActiveMembers: number | string }>(

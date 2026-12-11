@@ -20,8 +20,12 @@ export function getMembershipProgress(startIso: string, endIso: string): Members
   return { percent, daysLeft, totalDays };
 }
 
+export const CANONICAL_SERVICE_CATEGORIES = ['Gym', 'Yoga', 'PT 1-1', 'Spa'] as const;
+export type CanonicalServiceCategory = (typeof CANONICAL_SERVICE_CATEGORIES)[number];
+
 export function isPtPackageType(phanLoaiDichVu: string): boolean {
-  return phanLoaiDichVu.toUpperCase().includes('PT');
+  const normalized = phanLoaiDichVu.trim();
+  return normalized === 'PT 1-1' || normalized === 'PT';
 }
 
 export function getMembershipStatusBadge(

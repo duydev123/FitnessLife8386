@@ -3,12 +3,6 @@ import { env } from '../../config/env.js';
 import type { AuthUser } from '../../types/auth.types.js';
 import { AppError } from '../../utils/appError.js';
 import { memberPortalRepository } from './member-portal.repository.js';
-import type { OnlineCheckoutReceiptDto } from './member-portal.types.js';
-
-const checkoutIdempotencyCache = new Map<
-  string,
-  { expiresAt: number; promise: Promise<OnlineCheckoutReceiptDto> }
->();
 
 function getPaymentMode(): 'SIMULATED_SANDBOX' | 'DISABLED' {
   return env.NODE_ENV === 'production' ? 'DISABLED' : 'SIMULATED_SANDBOX';
@@ -103,32 +97,11 @@ export const memberPortalService = {
     },
   ) {
     const memberId = resolveMemberId(user);
-    if (body.idempotencyKey) {
-      const cacheKey = `${memberId}:${body.idempotencyKey}`;
-      const existing = checkoutIdempotencyCache.get(cacheKey);
-      if (existing && existing.expiresAt > Date.now()) {
-        return existing.promise;
-      }
-      const promise = memberPortalRepository
-        .createOnlineInvoice({
-          memberId,
-          branchId: body.branchId,
-          paymentMethod: body.paymentMethod,
-          serviceItems: body.serviceItems,
-          productItems: body.productItems,
-        })
-        .catch((err) => {
-          checkoutIdempotencyCache.delete(cacheKey);
-          throw err;
-        });
-      checkoutIdempotencyCache.set(cacheKey, { expiresAt: Date.now() + 120_000, promise });
-      return promise;
-    }
-
     return memberPortalRepository.createOnlineInvoice({
       memberId,
       branchId: body.branchId,
       paymentMethod: body.paymentMethod,
+      idempotencyKey: body.idempotencyKey,
       serviceItems: body.serviceItems,
       productItems: body.productItems,
       paymentMode: getPaymentMode(),

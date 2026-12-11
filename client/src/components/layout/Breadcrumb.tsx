@@ -12,15 +12,14 @@ const SEGMENT_LABELS: Record<string, string> = {
   checkout: 'Thanh toán',
   payment: 'Cổng thanh toán',
   result: 'Kết quả thanh toán',
+  memberships: 'Gói tập của tôi',
   'pt-booking': 'Đặt lịch PT',
   history: 'Lịch sử & đánh giá',
   members: 'Quản lý hội viên',
   pos: 'Quầy thanh toán',
   'pt-appointments': 'Quản lý lịch hẹn PT',
-  checkin: 'Check-in / Out',
   schedule: 'Đăng ký ca làm việc',
   sessions: 'Đánh giá & thống kê',
-  staff: 'Vận hành & hội viên',
   inventory: 'Kho hàng & chuyển kho',
   invoices: 'Hóa đơn',
   'member-care': 'Vận hành & hội viên',
@@ -65,38 +64,19 @@ export function Breadcrumb() {
         return (
           <span
             key={to}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              minWidth: 0,
-              overflow: isLast ? 'hidden' : undefined,
-            }}
+            className={isLast ? 'inline-flex items-center gap-1.5 sm:gap-2 min-w-0 overflow-hidden' : 'hidden sm:inline-flex items-center gap-2 min-w-0 overflow-hidden'}
           >
-            {index > 0 && <ChevronRight size={16} aria-hidden="true" className="shrink-0" />}
+            {index > 0 && <ChevronRight size={16} aria-hidden="true" className="hidden sm:inline-block shrink-0" />}
             {isLast ? (
               <span
-                style={{
-                  color: 'var(--fl-text-primary)',
-                  fontWeight: 700,
-                  fontSize: '1rem',
-                  minWidth: 0,
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
+                className="text-sm sm:text-base font-bold text-zinc-950 truncate min-w-0"
               >
                 {label}
               </span>
             ) : (
               <Link
                 to={to}
-                className="hidden sm:inline"
-                style={{
-                  color: 'var(--fl-text-secondary)',
-                  fontWeight: 500,
-                  whiteSpace: 'nowrap',
-                }}
+                className="hidden sm:inline truncate max-w-[130px] md:max-w-[220px] lg:max-w-none font-medium text-zinc-500 hover:text-zinc-900"
               >
                 {label}
               </Link>

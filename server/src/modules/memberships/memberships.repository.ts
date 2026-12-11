@@ -321,4 +321,71 @@ export const membershipsRepository = {
       };
     });
   },
+
+  async listSubscriptions(params: {
+    memberId?: string;
+    branchId?: string;
+    limit?: number;
+  }): Promise<
+    Array<{
+      subscriptionId: string;
+      memberId: string;
+      packageId: string;
+      packageName: string;
+      category: string;
+      branchId: string;
+      startDate: string;
+      endDate: string;
+      status: string;
+      remainingPtSessions: number;
+    }>
+  > {
+    const conditions: string[] = [];
+    const values: unknown[] = [];
+    if (params.memberId) {
+      values.push(params.memberId);
+      conditions.push(`dk.MaHoiVien = $${values.length}`);
+    }
+    if (params.branchId) {
+      values.push(params.branchId);
+      conditions.push(`hd.MaChiNhanh = $${values.length}`);
+    }
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    values.push(Math.min(Math.max(params.limit ?? 50, 1), 100));
+
+    const res = await dbPool.query<{
+      subscriptionId: string;
+      memberId: string;
+      packageId: string;
+      packageName: string;
+      category: string;
+      branchId: string;
+      startDate: string;
+      endDate: string;
+      status: string;
+      remainingPtSessions: number;
+    }>(
+      `
+      SELECT
+        dk.MaDangKy AS "subscriptionId",
+        dk.MaHoiVien AS "memberId",
+        dk.MaGoi AS "packageId",
+        g.TenGoi AS "packageName",
+        g.PhanLoaiDichVu AS "category",
+        hd.MaChiNhanh AS "branchId",
+        TO_CHAR(dk.NgayBatDau, 'YYYY-MM-DD') AS "startDate",
+        TO_CHAR(dk.NgayKetThuc, 'YYYY-MM-DD') AS "endDate",
+        dk.TrangThai AS "status",
+        dk.SoBuoiConLai::int AS "remainingPtSessions"
+      FROM public.DANG_KY_GOI dk
+      JOIN public.GOI_DICH_VU g ON g.MaGoi = dk.MaGoi
+      JOIN public.HOA_DON hd ON hd.MaHoaDon = dk.MaHoaDon
+      ${whereClause}
+      ORDER BY dk.NgayKetThuc DESC, dk.MaDangKy DESC
+      LIMIT $${values.length}
+      `,
+      values,
+    );
+    return res.rows;
+  },
 };

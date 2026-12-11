@@ -515,7 +515,7 @@ export function HqHrTransfersPage() {
             }}
           >
             <Plus size={15} />
-            + Thêm nhân viên
+            Thêm nhân viên
           </Button>
         </div>
       </div>

@@ -51,7 +51,12 @@ authRouter.post(
   validateRequest({ body: refreshTokenSchema }),
   authController.refresh,
 );
-authRouter.post('/logout', validateRequest({ body: logoutSchema }), authController.logout);
+authRouter.post(
+  '/logout',
+  authRateLimiters.refresh,
+  validateRequest({ body: logoutSchema }),
+  authController.logout,
+);
 authRouter.post(
   '/forgot-password',
   authRateLimiters.forgotPassword,

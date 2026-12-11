@@ -25,7 +25,7 @@ export const inventoryController = {
   }),
 
   createTransfer: asyncHandler(async (req: Request, res: Response) => {
-    const actorId = req.user?.userId;
+    const actorId = req.user?.staffId ?? req.user?.userId;
     if (!actorId) {
       throw new AppError(401, 'UNAUTHORIZED', 'Authentication required');
     }
@@ -44,6 +44,8 @@ export const inventoryController = {
     const data = await inventoryService.createTransferRequest(
       { fromBranchId: body.fromBranchId, toBranchId: body.toBranchId, items },
       actorId,
+      req.user?.role,
+      req.user?.branchId,
     );
     res.status(201).json({ success: true, data });
   }),
@@ -58,6 +60,7 @@ export const inventoryController = {
       transferId,
       branchId,
       req.body.action as 'APPROVE' | 'REJECT',
+      req.user?.role,
     );
     res.status(200).json({ success: true, data });
   }),

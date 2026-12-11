@@ -1,5 +1,6 @@
-import { dbPool, withTransaction } from '../../config/database.js';
+import { dbPool } from '../../config/database.js';
 import { AppError } from '../../utils/appError.js';
+import { invoicesRepository } from './invoices.repository.js';
 
 export interface InvoiceListFilters {
   status?: string | undefined;
@@ -56,7 +57,7 @@ export const invoicesService = {
       params.push(filters.dateTo);
       sql += ` AND hd.NgayLap < ($${params.length}::date + INTERVAL '1 day')`;
     }
-    sql += ' ORDER BY hd.NgayLap DESC';
+    sql += ' ORDER BY hd.NgayLap DESC LIMIT 500';
 
     const { rows } = await dbPool.query(sql, params);
     return rows;
@@ -104,66 +105,55 @@ export const invoicesService = {
     return { ...rows[0], items };
   },
 
-  async cancelInvoice(invoiceId: string, branchId: string, reason: string) {
+  async cancelInvoice(
+    invoiceId: string,
+    branchId: string,
+    reason: string,
+    isHeadquarters = false,
+  ) {
     if (!reason.trim()) {
       throw new AppError(400, 'REASON_REQUIRED', 'Vui lòng nhập lý do hủy hóa đơn');
     }
 
-    return withTransaction(async (client) => {
-      const { rows } = await client.query(
-        `SELECT * FROM HOA_DON
-         WHERE MaHoaDon = $1 AND MaChiNhanh = $2
-         FOR UPDATE`,
-        [invoiceId, branchId],
-      );
-      const invoice = rows[0] as
-        | { TrangThai: string; ThanhTien: number | string }
-        | undefined;
-      if (!invoice) {
-        throw new AppError(404, 'INVOICE_NOT_FOUND', 'Không tìm thấy hóa đơn tại chi nhánh này');
-      }
-      if (invoice.TrangThai === 'Đã hủy') {
-        throw new AppError(409, 'INVOICE_ALREADY_CANCELLED', 'Hóa đơn đã được hủy trước đó');
-      }
+    const { rows } = await dbPool.query<{
+      MaChiNhanh: string;
+      TrangThai: string;
+      ThanhTien: number | string;
+    }>(
+      `SELECT
+         MaChiNhanh AS "MaChiNhanh",
+         TrangThai AS "TrangThai",
+         ThanhTien AS "ThanhTien"
+       FROM public.HOA_DON
+       WHERE MaHoaDon = $1`,
+      [invoiceId],
+    );
+    const invoice = rows[0];
+    if (!invoice || (!isHeadquarters && invoice.MaChiNhanh !== branchId)) {
+      throw new AppError(404, 'INVOICE_NOT_FOUND', 'Không tìm thấy hóa đơn tại chi nhánh này');
+    }
+    if (invoice.TrangThai === 'Đã hủy') {
+      throw new AppError(409, 'INVOICE_ALREADY_CANCELLED', 'Hóa đơn đã được hủy trước đó');
+    }
 
-      await client.query(
-        `UPDATE HOA_DON
-         SET TrangThai = 'Đã hủy', LyDoHuy = $1, NgayHuy = CURRENT_TIMESTAMP
-         WHERE MaHoaDon = $2`,
-        [reason.trim(), invoiceId],
-      );
+    const { rows: itemCountRows } = await dbPool.query<{ cnt: string }>(
+      `SELECT COUNT(*)::text AS cnt FROM public.CHI_TIET_SAN_PHAM WHERE MaHoaDon = $1`,
+      [invoiceId],
+    );
+    const restoredItemsCount =
+      invoice.TrangThai === 'Đã thanh toán' ? Number(itemCountRows[0]?.cnt ?? 0) : 0;
+    const revokedAnnualSpend =
+      invoice.TrangThai === 'Đã thanh toán' ? Number(invoice.ThanhTien) : 0;
+    const revokedPoints = Math.floor(revokedAnnualSpend / 100000);
 
-      let restoredItemsCount = 0;
-      let revokedAnnualSpend = 0;
-      let revokedPoints = 0;
-      if (invoice.TrangThai === 'Đã thanh toán') {
-        const { rows: productItems } = await client.query<{ MaSanPham: string; SoLuong: number }>(
-          `SELECT MaSanPham, SoLuong
-           FROM CHI_TIET_SAN_PHAM
-           WHERE MaHoaDon = $1`,
-          [invoiceId],
-        );
-        for (const item of productItems) {
-          await client.query(
-            `INSERT INTO TON_KHO (MaSanPham, MaChiNhanh, SoLuongTon)
-             VALUES ($1, $2, $3)
-             ON CONFLICT (MaSanPham, MaChiNhanh)
-             DO UPDATE SET SoLuongTon = TON_KHO.SoLuongTon + EXCLUDED.SoLuongTon`,
-            [item.MaSanPham, branchId, item.SoLuong],
-          );
-        }
-        restoredItemsCount = productItems.length;
-        revokedAnnualSpend = Number(invoice.ThanhTien);
-        revokedPoints = Math.floor(revokedAnnualSpend / 100000);
-      }
+    await invoicesRepository.cancelInvoice(invoiceId, reason.trim(), true);
 
-      return {
-        invoiceId,
-        status: 'Đã hủy',
-        revokedPoints,
-        revokedAnnualSpend,
-        restoredItemsCount,
-      };
-    });
+    return {
+      invoiceId,
+      status: 'Đã hủy',
+      revokedPoints,
+      revokedAnnualSpend,
+      restoredItemsCount,
+    };
   },
 };

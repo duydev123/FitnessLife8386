@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { dbPool, withTransaction } from '../../config/database.js';
+import { ROLES, type UserRole } from '../../types/roles.js';
 import { AppError } from '../../utils/appError.js';
 
 export const inventoryService = {
@@ -80,10 +81,21 @@ export const inventoryService = {
       items: Array<{ productId: string; quantity: number }>;
     },
     actorId: string,
+    actorRole?: UserRole,
+    actorBranchId?: string,
   ) {
     const { fromBranchId, toBranchId, items } = input;
     if (!fromBranchId || !toBranchId || fromBranchId === toBranchId) {
       throw new AppError(400, 'INVALID_TRANSFER_BRANCHES', 'Chi nhánh xuất và chi nhánh nhận phải khác nhau');
+    }
+    if (
+      actorRole &&
+      actorRole !== ROLES.HEADQUARTERS &&
+      actorBranchId &&
+      fromBranchId !== actorBranchId &&
+      toBranchId !== actorBranchId
+    ) {
+      throw new AppError(403, 'TRANSFER_ACCESS_DENIED', 'Bạn chỉ được tạo phiếu chuyển kho liên quan đến chi nhánh của mình');
     }
     if (items.length === 0) {
       throw new AppError(400, 'TRANSFER_EMPTY', 'Phiếu chuyển kho phải có ít nhất một sản phẩm');
@@ -97,10 +109,9 @@ export const inventoryService = {
 
     return withTransaction(async (client) => {
       for (const item of [...items].sort((a, b) => a.productId.localeCompare(b.productId))) {
-        const { rows: stockRows } = await client.query(
-          `SELECT SoLuongTon FROM TON_KHO
-           WHERE MaChiNhanh = $1 AND MaSanPham = $2
-           FOR UPDATE`,
+        const { rows: stockRows } = await client.query<{ SoLuongTon: number }>(
+          `SELECT SoLuongTon AS "SoLuongTon" FROM TON_KHO
+           WHERE MaChiNhanh = $1 AND MaSanPham = $2`,
           [fromBranchId, item.productId],
         );
         if (!stockRows[0] || Number(stockRows[0].SoLuongTon) < item.quantity) {
@@ -109,13 +120,13 @@ export const inventoryService = {
       }
 
       const transferId = `TRF-${randomUUID().replace(/-/g, '').slice(0, 16)}`;
-      await client.query(
-        `INSERT INTO PHIEU_CHUYEN_KHO
-          (MaPhieu, MaChiNhanhXuat, MaChiNhanhNhap, MaNhanVien)
-         VALUES ($1, $2, $3, $4)`,
-        [transferId, fromBranchId, toBranchId, actorId],
-      );
-      for (const item of items) {
+      await client.query(`CALL public.sp_tao_phieu_chuyen_kho($1, $2, $3, $4)`, [
+        transferId,
+        fromBranchId,
+        toBranchId,
+        actorId,
+      ]);
+      for (const item of [...items].sort((a, b) => a.productId.localeCompare(b.productId))) {
         const detailId = `CT-${randomUUID().replace(/-/g, '').slice(0, 17)}`;
         await client.query(
           `INSERT INTO CHI_TIET_PHIEU_CHUYEN_KHO
@@ -129,75 +140,48 @@ export const inventoryService = {
     });
   },
 
-  async reviewTransferRequest(transferId: string, branchId: string, action: 'APPROVE' | 'REJECT') {
+  async reviewTransferRequest(
+    transferId: string,
+    branchId: string,
+    action: 'APPROVE' | 'REJECT',
+    actorRole?: UserRole,
+  ) {
     return withTransaction(async (client) => {
-      const { rows: transferRows } = await client.query(
-        'SELECT * FROM PHIEU_CHUYEN_KHO WHERE MaPhieu = $1 FOR UPDATE',
+      const { rows: transferRows } = await client.query<{
+        TrangThai: string;
+        MaChiNhanhNhap: string;
+        MaChiNhanhXuat: string;
+      }>(
+        'SELECT TrangThai AS "TrangThai", MaChiNhanhNhap AS "MaChiNhanhNhap", MaChiNhanhXuat AS "MaChiNhanhXuat" FROM PHIEU_CHUYEN_KHO WHERE MaPhieu = $1',
         [transferId],
       );
-      const transfer = transferRows[0] as
-        | { TrangThai: string; MaChiNhanhNhap: string; MaChiNhanhXuat: string }
-        | undefined;
+      const transfer = transferRows[0];
       if (!transfer) {
         throw new AppError(404, 'TRANSFER_NOT_FOUND', 'Không tìm thấy phiếu chuyển kho');
       }
-      if (transfer.TrangThai !== 'Chờ duyệt') {
+      if (transfer.TrangThai !== 'Chờ duyệt' && transfer.TrangThai !== 'Đang chuyển') {
         throw new AppError(409, 'TRANSFER_ALREADY_REVIEWED', 'Phiếu chuyển kho đã được xử lý');
       }
-      if (transfer.MaChiNhanhNhap !== branchId && transfer.MaChiNhanhXuat !== branchId) {
+      if (
+        actorRole !== ROLES.HEADQUARTERS &&
+        transfer.MaChiNhanhNhap !== branchId &&
+        transfer.MaChiNhanhXuat !== branchId
+      ) {
         throw new AppError(403, 'TRANSFER_ACCESS_DENIED', 'Bạn không có quyền duyệt phiếu này');
       }
 
       if (action === 'REJECT') {
-        await client.query(
-          `UPDATE PHIEU_CHUYEN_KHO SET TrangThai = 'Hủy'
-           WHERE MaPhieu = $1`,
-          [transferId],
-        );
+        await client.query(`CALL public.sp_huy_phieu_chuyen_kho($1, $2)`, [
+          transferId,
+          transfer.TrangThai === 'Đang chuyển',
+        ]);
         return { transferId, status: 'Hủy' };
       }
 
-      const { rows: items } = await client.query(
-        `SELECT MaSanPham, SoLuong
-         FROM CHI_TIET_PHIEU_CHUYEN_KHO
-         WHERE MaPhieu = $1`,
-        [transferId],
-      );
-      if (items.length === 0) {
-        throw new AppError(409, 'TRANSFER_EMPTY', 'Phiếu chuyển kho không có sản phẩm');
+      if (transfer.TrangThai === 'Chờ duyệt') {
+        await client.query(`CALL public.sp_xuat_phieu_chuyen_kho($1)`, [transferId]);
       }
-
-      for (const item of items) {
-        const { rows: sourceRows } = await client.query(
-          `SELECT SoLuongTon FROM TON_KHO
-           WHERE MaChiNhanh = $1 AND MaSanPham = $2
-           FOR UPDATE`,
-          [transfer.MaChiNhanhXuat, item.MaSanPham],
-        );
-        if (!sourceRows[0] || Number(sourceRows[0].SoLuongTon) < Number(item.SoLuong)) {
-          throw new AppError(400, 'INSUFFICIENT_STOCK', 'Tồn kho chi nhánh xuất không đủ để duyệt phiếu');
-        }
-
-        await client.query(
-          `UPDATE TON_KHO
-           SET SoLuongTon = SoLuongTon - $1
-           WHERE MaChiNhanh = $2 AND MaSanPham = $3`,
-          [item.SoLuong, transfer.MaChiNhanhXuat, item.MaSanPham],
-        );
-        await client.query(
-          `INSERT INTO TON_KHO (MaSanPham, MaChiNhanh, SoLuongTon)
-           VALUES ($1, $2, $3)
-           ON CONFLICT (MaSanPham, MaChiNhanh)
-           DO UPDATE SET SoLuongTon = TON_KHO.SoLuongTon + EXCLUDED.SoLuongTon`,
-          [item.MaSanPham, transfer.MaChiNhanhNhap, item.SoLuong],
-        );
-      }
-
-      await client.query(
-        `UPDATE PHIEU_CHUYEN_KHO SET TrangThai = 'Hoàn thành'
-         WHERE MaPhieu = $1`,
-        [transferId],
-      );
+      await client.query(`CALL public.sp_nhan_phieu_chuyen_kho($1)`, [transferId]);
       return { transferId, status: 'Hoàn thành' };
     });
   },

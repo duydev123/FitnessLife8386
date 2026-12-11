@@ -159,7 +159,9 @@ export const authService = {
       }
 
       const user: AuthUser = {
-        userId: `DEMO_${input.role.toUpperCase()}`,
+        userId: input.role === ROLES.MEMBER ? 'TK_DEMO_MEMBER' : `DEMO_${input.role.toUpperCase()}`,
+        accountId: input.role === ROLES.MEMBER ? 'TK_DEMO_MEMBER' : undefined,
+        memberId: input.role === ROLES.MEMBER ? 'HV0001' : undefined,
         role: input.role,
         branchId,
         displayName: `Preview (${input.role})`,
@@ -169,6 +171,8 @@ export const authService = {
         accessToken: authService.issueToken(user),
         user: {
           userId: user.userId,
+          accountId: user.accountId,
+          memberId: user.memberId,
           role: user.role,
           branchId: user.branchId,
           branchName,

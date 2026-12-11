@@ -192,7 +192,7 @@ export function MemberOverviewPage() {
               Theo dõi gói tập đang hiệu lực, lịch hẹn huấn luyện viên và lịch sử tập luyện của bạn.
             </p>
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <Button variant="outline" size="sm" className="rounded-xl border-zinc-300 cal-shadow-btn-outline" onClick={() => navigate('/member/plans')}>
               Khám phá gói tập
             </Button>

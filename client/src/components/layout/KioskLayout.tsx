@@ -59,6 +59,7 @@ export function KioskLayout() {
 
   return (
     <div
+      className="w-full max-w-[100vw] overflow-x-hidden"
       style={{
         minHeight: '100vh',
         backgroundColor: 'var(--fl-bg-canvas)',
@@ -68,14 +69,14 @@ export function KioskLayout() {
       }}
     >
       <header
-        className="px-4 py-3 md:px-8 flex flex-wrap items-center justify-between gap-3"
+        className="w-full px-3 py-3 sm:px-4 md:px-8 flex flex-wrap items-center justify-between gap-2 sm:gap-3 min-w-0"
         style={{
           minHeight: '72px',
           backgroundColor: 'var(--fl-sidebar-surface)',
           borderBottom: '1px solid var(--fl-border)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <div
             style={{
               width: '44px',
@@ -126,6 +127,7 @@ export function KioskLayout() {
           <Button
             variant="outline"
             size="sm"
+            className="shrink-0 px-2.5 sm:px-3"
             onClick={() => {
               signOut();
               navigate('/login');
@@ -136,7 +138,7 @@ export function KioskLayout() {
           </Button>
         </div>
       </header>
-      <main className="flex-1 p-4 md:p-8 max-w-[1280px] w-full mx-auto">
+      <main className="flex-1 px-3 py-4 sm:p-4 md:p-8 max-w-[1280px] w-full mx-auto min-w-0 overflow-x-hidden">
         <Outlet />
       </main>
     </div>

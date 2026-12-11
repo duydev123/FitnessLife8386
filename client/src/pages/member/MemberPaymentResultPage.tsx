@@ -19,6 +19,7 @@ import {
   formatIsoDateVn,
   formatVnd,
 } from '../../utils/formatters';
+import { isPtPackageType } from '../../utils/membershipStatus';
 
 export function MemberPaymentResultPage() {
   const { maHoaDon = '' } = useParams<{ maHoaDon: string }>();
@@ -82,7 +83,7 @@ export function MemberPaymentResultPage() {
 
   const isPaid = invoice?.trangThai === 'Đã thanh toán';
   const hasPtPackage = Boolean(
-    invoice?.serviceItems.some((s) => s.phanLoaiDichVu === 'PT') ||
+    invoice?.serviceItems.some((s) => isPtPackageType(s.phanLoaiDichVu)) ||
       invoice?.registrations.some((r) => (r.soBuoiPTConLai ?? 0) > 0),
   );
   const hasService = (invoice?.serviceItems.length ?? 0) > 0;
@@ -224,7 +225,7 @@ export function MemberPaymentResultPage() {
                   (s) => s.maGoi === reg.maGoi,
                 );
                 const isPt =
-                  matchedService?.phanLoaiDichVu === 'PT' ||
+                  (matchedService ? isPtPackageType(matchedService.phanLoaiDichVu) : false) ||
                   (reg.soBuoiPTConLai ?? 0) > 0;
                 return (
                   <section
@@ -293,7 +294,7 @@ export function MemberPaymentResultPage() {
                     <header className="flex items-start justify-between gap-3">
                       <div className="flex flex-col gap-1 min-w-0">
                         <span className="text-[11px] font-medium text-[#676B75]">
-                          {line.phanLoaiDichVu === 'PT'
+                          {isPtPackageType(line.phanLoaiDichVu)
                             ? 'Gói huấn luyện cá nhân'
                             : 'Gói tập hội viên'}
                         </span>

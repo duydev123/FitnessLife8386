@@ -59,7 +59,8 @@ export const memberCareService = {
          AND dk.TrangThai = 'Đang hiệu lực'
          AND dk.NgayKetThuc BETWEEN CURRENT_DATE
                                 AND (CURRENT_DATE + $2::integer * INTERVAL '1 day')
-       ORDER BY dk.NgayKetThuc ASC`,
+       ORDER BY dk.NgayKetThuc ASC
+       LIMIT 200`,
       [branchId, expiringWithinDays],
     );
 
@@ -98,7 +99,8 @@ export const memberCareService = {
                 active_package."TenGoi", active_package."NgayKetThuc"
        HAVING MAX(ci.ThoiGianVao) IS NULL
           OR MAX(ci.ThoiGianVao) < (CURRENT_TIMESTAMP - $2::integer * INTERVAL '1 day')
-       ORDER BY "LanCuoiCheckIn" ASC NULLS FIRST`,
+       ORDER BY "LanCuoiCheckIn" ASC NULLS FIRST
+       LIMIT 200`,
       [branchId, inactiveDays],
     );
 
