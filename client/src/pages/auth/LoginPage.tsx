@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -12,14 +12,32 @@ import {
   User,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { Badge, Button } from '../../components/ui';
-import { ROLE_HOME_ROUTES, ROLE_LABELS } from '../../config/roles';
+import { ROLE_HOME_ROUTES } from '../../config/roles';
 import { useAuth } from '../../hooks/useAuth';
 import { authApi } from '../../services/authApi';
 import { ApiClientError } from '../../types/api.types';
-import { ROLES, type UserRole } from '../../types/auth.types';
+import { ROLES } from '../../types/auth.types';
 
 type AuthState = 'login' | 'register' | 'verify' | 'forgot' | 'reset';
+
+declare global {
+  interface Window {
+    google?: {
+      accounts?: {
+        id?: {
+          initialize: (config: {
+            client_id: string;
+            callback: (response: { credential?: string }) => void;
+          }) => void;
+          renderButton: (
+            parent: HTMLElement,
+            options: Record<string, string | number>,
+          ) => void;
+        };
+      };
+    };
+  }
+}
 
 const STATE_HEADINGS: Record<AuthState, { title: string; subtitle: string }> = {
   login: {
@@ -68,7 +86,7 @@ function GoogleLogo() {
 }
 
 export function LoginPage() {
-  const { setSession, signInDemo } = useAuth();
+  const { setSession } = useAuth();
   const navigate = useNavigate();
 
   const [authState, setAuthState] = useState<AuthState>('login');
@@ -85,20 +103,25 @@ export function LoginPage() {
   const [showRegConfirm, setShowRegConfirm] = useState(false);
 
   const [verifyToken, setVerifyToken] = useState('');
+  const [resendEmail, setResendEmail] = useState('');
+  const [resendingVerification, setResendingVerification] = useState(false);
+  const [unverifiedPrompt, setUnverifiedPrompt] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
   const [resetToken, setResetToken] = useState('');
   const [resetNewPassword, setResetNewPassword] = useState('');
   const [resetConfirmPassword, setResetConfirmPassword] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
-  const [activePreviewRole, setActivePreviewRole] = useState<UserRole | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
+  const googleBtnRef = useRef<HTMLDivElement | null>(null);
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim();
 
   function switchState(next: AuthState) {
     setAuthState(next);
     setError(null);
     setInfoMessage(null);
+    setUnverifiedPrompt(false);
   }
 
   async function handleLogin(e: FormEvent) {
@@ -106,6 +129,7 @@ export function LoginPage() {
     setSubmitting(true);
     setError(null);
     setInfoMessage(null);
+    setUnverifiedPrompt(false);
     try {
       const res = await authApi.login({ identifier: identifier.trim(), password });
       if (rememberMe) {
@@ -120,9 +144,31 @@ export function LoginPage() {
         navigate(ROLE_HOME_ROUTES[res.data.user.role]);
       }
     } catch (err) {
+      if (err instanceof ApiClientError && err.code === 'EMAIL_NOT_VERIFIED') {
+        setUnverifiedPrompt(true);
+        if (identifier.includes('@')) {
+          setResendEmail(identifier.trim());
+        }
+      }
       setError(err instanceof ApiClientError ? err.message : 'Đăng nhập thất bại');
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function handleResendVerification(e: FormEvent) {
+    e.preventDefault();
+    if (!resendEmail.trim()) return;
+    setResendingVerification(true);
+    setError(null);
+    setInfoMessage(null);
+    try {
+      const res = await authApi.resendVerification({ email: resendEmail.trim() });
+      setInfoMessage(res.data.message);
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Không thể gửi lại mã xác thực');
+    } finally {
+      setResendingVerification(false);
     }
   }
 
@@ -215,31 +261,74 @@ export function LoginPage() {
     }
   }
 
-  async function handleGoogleOAuth() {
-    setError(null);
-    setInfoMessage(null);
-    try {
-      await authApi.googleLogin('oauth-client-check');
-    } catch (err) {
-      setError(
-        err instanceof ApiClientError
-          ? err.message
-          : 'Google OAuth chưa được cấu hình trên máy chủ',
-      );
+  useEffect(() => {
+    if (authState !== 'login' || !googleClientId || !googleBtnRef.current) {
+      return;
     }
-  }
 
-  async function handlePreviewRole(role: UserRole) {
-    setActivePreviewRole(role);
-    setError(null);
-    try {
-      await signInDemo(role, 'CN01');
-      navigate(ROLE_HOME_ROUTES[role]);
-    } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : 'Không thể khởi động chế độ xem thử');
-    } finally {
-      setActivePreviewRole(null);
+    let cancelled = false;
+    let attempts = 0;
+
+    function initGoogleButton() {
+      if (cancelled || !googleBtnRef.current) return;
+      const gsi = window.google?.accounts?.id;
+      if (!gsi) {
+        if (attempts < 20) {
+          attempts += 1;
+          window.setTimeout(initGoogleButton, 150);
+        }
+        return;
+      }
+
+      gsi.initialize({
+        client_id: googleClientId!,
+        callback: async (response) => {
+          if (!response.credential) {
+            setError('Không nhận được Google ID Token');
+            return;
+          }
+          setSubmitting(true);
+          setError(null);
+          setInfoMessage(null);
+          try {
+            const res = await authApi.googleLogin(response.credential);
+            setSession(res.data);
+            if (res.data.user.role === ROLES.MEMBER && res.data.profileCompleted === false) {
+              navigate('/complete-profile');
+            } else {
+              navigate(ROLE_HOME_ROUTES[res.data.user.role]);
+            }
+          } catch (err) {
+            setError(
+              err instanceof ApiClientError
+                ? err.message
+                : 'Đăng nhập Google thất bại',
+            );
+          } finally {
+            setSubmitting(false);
+          }
+        },
+      });
+
+      googleBtnRef.current.innerHTML = '';
+      gsi.renderButton(googleBtnRef.current, {
+        theme: 'outline',
+        size: 'large',
+        text: 'signin_with',
+        shape: 'rectangular',
+        width: googleBtnRef.current.offsetWidth || 360,
+      });
     }
+
+    initGoogleButton();
+    return () => {
+      cancelled = true;
+    };
+  }, [authState, googleClientId, navigate, setSession]);
+
+  function handleGoogleFallbackClick() {
+    setError('Chưa cấu hình VITE_GOOGLE_CLIENT_ID trên client (.env)');
+    setInfoMessage(null);
   }
 
   const meta = STATE_HEADINGS[authState];
@@ -347,7 +436,18 @@ export function LoginPage() {
               className="flex items-start gap-2.5 p-3 rounded-lg border border-[#E40014] bg-[#FEF2F2] text-[#991B1B]"
             >
               <AlertCircle size={16} className="shrink-0 mt-0.5 text-[#E40014]" aria-hidden="true" />
-              <p className="m-0 text-[13px] leading-[18px]">{error}</p>
+              <div className="flex flex-col gap-1">
+                <p className="m-0 text-[13px] leading-[18px]">{error}</p>
+                {unverifiedPrompt && (
+                  <button
+                    type="button"
+                    onClick={() => switchState('verify')}
+                    className="self-start text-[12px] font-semibold underline text-[#991B1B] hover:opacity-80"
+                  >
+                    Xác thực tài khoản ngay
+                  </button>
+                )}
+              </div>
             </div>
           )}
 
@@ -471,14 +571,18 @@ export function LoginPage() {
                 <div className="flex-grow border-t border-[#E5E7EB]" />
               </div>
 
-              <button
-                type="button"
-                onClick={() => void handleGoogleOAuth()}
-                className="w-full h-12 inline-flex items-center justify-center gap-2 px-4 rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] text-[#242424] text-[14px] font-medium hover:bg-[#F3F4F6] transition-colors"
-              >
-                <GoogleLogo />
-                <span>Đăng nhập bằng Google</span>
-              </button>
+              {googleClientId ? (
+                <div ref={googleBtnRef} className="w-full min-h-[44px] flex justify-center" />
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleGoogleFallbackClick}
+                  className="w-full h-12 inline-flex items-center justify-center gap-2 px-4 rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] text-[#242424] text-[14px] font-medium hover:bg-[#F3F4F6] transition-colors"
+                >
+                  <GoogleLogo />
+                  <span>Đăng nhập bằng Google</span>
+                </button>
+              )}
 
               <p className="text-center text-[14px] text-[#676B75] m-0">
                 Chưa có tài khoản?{' '}
@@ -488,6 +592,14 @@ export function LoginPage() {
                   className="font-semibold text-[#242424] hover:underline"
                 >
                   Đăng ký ngay
+                </button>
+                {' · '}
+                <button
+                  type="button"
+                  onClick={() => switchState('verify')}
+                  className="font-medium text-[#242424] hover:underline"
+                >
+                  Xác thực email
                 </button>
               </p>
             </form>
@@ -594,14 +706,18 @@ export function LoginPage() {
                 <div className="flex-grow border-t border-[#E5E7EB]" />
               </div>
 
-              <button
-                type="button"
-                onClick={() => void handleGoogleOAuth()}
-                className="w-full h-12 inline-flex items-center justify-center gap-2 px-4 rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] text-[#242424] text-[14px] font-medium hover:bg-[#F3F4F6] transition-colors"
-              >
-                <GoogleLogo />
-                <span>Đăng nhập bằng Google</span>
-              </button>
+              {googleClientId ? (
+                <div ref={googleBtnRef} className="w-full min-h-[44px] flex justify-center" />
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleGoogleFallbackClick}
+                  className="w-full h-12 inline-flex items-center justify-center gap-2 px-4 rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] text-[#242424] text-[14px] font-medium hover:bg-[#F3F4F6] transition-colors"
+                >
+                  <GoogleLogo />
+                  <span>Đăng nhập bằng Google</span>
+                </button>
+              )}
 
               <p className="text-center text-[14px] text-[#676B75] m-0">
                 Đã có tài khoản?{' '}
@@ -617,29 +733,57 @@ export function LoginPage() {
           )}
 
           {authState === 'verify' && (
-            <form onSubmit={handleVerifyEmail} className="flex flex-col gap-4">
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="verify-token" className="text-[14px] font-medium text-[#242424]">
-                  Mã xác thực email
-                </label>
-                <input
-                  id="verify-token"
-                  type="text"
-                  value={verifyToken}
-                  onChange={(e) => setVerifyToken(e.target.value)}
-                  placeholder="Nhập mã token xác thực"
-                  required
-                  className="w-full h-12 px-3 rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] text-[#242424] font-mono text-[14px] placeholder:text-[#676B75] focus:outline-none focus:border-[#242424] focus:ring-1 focus:ring-[#9CA3AF]"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={submitting}
-                className="w-full h-12 inline-flex items-center justify-center gap-2 px-4 rounded-lg bg-[#242424] text-[#FFFFFF] text-[14px] font-medium hover:opacity-90 disabled:opacity-60"
+            <div className="flex flex-col gap-5">
+              <form onSubmit={handleVerifyEmail} className="flex flex-col gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="verify-token" className="text-[14px] font-medium text-[#242424]">
+                    Mã xác thực email
+                  </label>
+                  <input
+                    id="verify-token"
+                    type="text"
+                    value={verifyToken}
+                    onChange={(e) => setVerifyToken(e.target.value)}
+                    placeholder="Nhập mã token xác thực"
+                    required
+                    className="w-full h-12 px-3 rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] text-[#242424] font-mono text-[14px] placeholder:text-[#676B75] focus:outline-none focus:border-[#242424] focus:ring-1 focus:ring-[#9CA3AF]"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full h-12 inline-flex items-center justify-center gap-2 px-4 rounded-lg bg-[#242424] text-[#FFFFFF] text-[14px] font-medium hover:opacity-90 disabled:opacity-60"
+                >
+                  <span>{submitting ? 'Đang xác thực...' : 'Xác thực'}</span>
+                </button>
+              </form>
+
+              <form
+                onSubmit={handleResendVerification}
+                className="pt-4 border-t border-[#E5E7EB] flex flex-col gap-2.5"
               >
-                <span>{submitting ? 'Đang xác thực...' : 'Xác thực'}</span>
-              </button>
-            </form>
+                <p className="m-0 text-[13px] font-medium text-[#676B75]">
+                  Chưa nhận được mã hoặc mã đã hết hạn?
+                </p>
+                <div className="flex gap-2">
+                  <input
+                    type="email"
+                    value={resendEmail}
+                    onChange={(e) => setResendEmail(e.target.value)}
+                    placeholder="Nhập email đã đăng ký"
+                    required
+                    className="flex-1 h-10 px-3 rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] text-[#242424] text-[13px] placeholder:text-[#676B75] focus:outline-none focus:border-[#242424] focus:ring-1 focus:ring-[#9CA3AF]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={resendingVerification}
+                    className="h-10 px-3.5 rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] text-[#242424] text-[13px] font-medium hover:bg-[#F3F4F6] disabled:opacity-60 whitespace-nowrap"
+                  >
+                    {resendingVerification ? 'Đang gửi...' : 'Gửi lại mã'}
+                  </button>
+                </div>
+              </form>
+            </div>
           )}
 
           {authState === 'forgot' && (
@@ -727,29 +871,6 @@ export function LoginPage() {
                 <span>{submitting ? 'Đang cập nhật...' : 'Đặt lại mật khẩu'}</span>
               </button>
             </form>
-          )}
-
-          {import.meta.env.MODE !== 'production' && (
-            <div className="pt-3 mt-1 border-t border-[#E5E7EB] flex flex-col gap-2">
-              <p className="m-0 text-[12px] font-medium text-[#676B75]">
-                Chế độ xem thử nhanh (Dev Preview)
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {(Object.values(ROLES) as UserRole[]).map((role) => (
-                  <Button
-                    key={role}
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    aria-label={`Enter ${ROLE_LABELS[role]}`}
-                    disabled={activePreviewRole !== null}
-                    onClick={() => void handlePreviewRole(role)}
-                  >
-                    <Badge tone="neutral">{ROLE_LABELS[role]}</Badge>
-                  </Button>
-                ))}
-              </div>
-            </div>
           )}
         </div>
       </main>

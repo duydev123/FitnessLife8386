@@ -55,7 +55,22 @@ export const memberPortalService = {
     if (!overview) {
       throw new AppError(404, 'MEMBER_NOT_FOUND', 'Không tìm thấy hồ sơ hội viên');
     }
-    return issueMemberQrPass(overview.profile.maHoiVien, 300);
+    const eligibility = overview.qrEligibility ?? {
+      eligible: false,
+      mode: 'NONE' as const,
+    };
+    if (!eligibility.eligible || eligibility.mode === 'NONE') {
+      throw new AppError(
+        403,
+        'NO_ELIGIBLE_MEMBERSHIP',
+        'Bạn chưa có gói tập hợp lệ. Đăng ký gói tập để sử dụng tính năng check-in tại phòng tập.',
+      );
+    }
+    const pass = await issueMemberQrPass(overview.profile.maHoiVien, 300);
+    return {
+      ...pass,
+      action: eligibility.mode,
+    };
   },
 
   async getMemberships(

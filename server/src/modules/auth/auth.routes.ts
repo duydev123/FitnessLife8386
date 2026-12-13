@@ -33,6 +33,12 @@ authRouter.post(
   authController.verifyEmail,
 );
 authRouter.post(
+  '/resend-verification',
+  authRateLimiters.verifyEmail,
+  validateRequest({ body: forgotPasswordSchema }),
+  authController.resendVerification,
+);
+authRouter.post(
   '/complete-profile',
   requireAuth,
   requireRole(ROLES.MEMBER),

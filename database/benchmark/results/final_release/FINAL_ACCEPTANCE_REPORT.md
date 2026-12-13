@@ -106,3 +106,4 @@ Comparing `information_schema.role_table_grants` between `fitnesslife_dev` (`45/
 ## 6. Preservation & Staging Hygiene
 - `fitnesslife_dev` and historical `database/benchmark/results/final/` remain 100% unaltered.
 - `git diff --check` passed cleanly; zero `.env`, database dumps, or credentials in staging.
+

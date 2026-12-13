@@ -1,8 +1,10 @@
+import { OAuth2Client } from 'google-auth-library';
 import jwt from 'jsonwebtoken';
 import { env } from '../../config/env.js';
 import type { AuthUser } from '../../types/auth.types.js';
 import { ROLES } from '../../types/roles.js';
 import { AppError } from '../../utils/appError.js';
+import { isEmailConfigured, sendMail } from '../../utils/mailer.js';
 import { generateEntityId } from '../../utils/moduleHelpers.js';
 import {
   generateOpaqueToken,
@@ -39,6 +41,43 @@ function buildAuthUserFromAccount(acc: AccountRow): AuthUser {
   };
 }
 
+async function createSessionForAccount(
+  account: AccountRow,
+  meta?: { ip?: string | undefined; userAgent?: string | undefined },
+): Promise<AuthSessionDto> {
+  const user = buildAuthUserFromAccount(account);
+  const maPhien = generateEntityId('SES', 36);
+  const refreshToken = generateOpaqueToken(32);
+  const refreshTokenHash = sha256Hex(refreshToken);
+  const expiresAt = new Date(Date.now() + env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000);
+
+  await authRepository.createSession({
+    maPhien,
+    maTaiKhoan: account.mataikhoan,
+    refreshTokenHash,
+    ip: meta?.ip,
+    userAgent: meta?.userAgent,
+    expiresAt,
+  });
+
+  return {
+    accessToken: authService.issueToken(user),
+    refreshToken,
+    sessionId: maPhien,
+    profileCompleted: account.vaitro !== ROLES.MEMBER || Boolean(account.mahoivien),
+    user: {
+      userId: user.userId,
+      accountId: account.mataikhoan,
+      memberId: account.mahoivien ?? undefined,
+      staffId: account.manhanvien ?? undefined,
+      role: user.role,
+      branchId: user.branchId,
+      branchName: account.cn_tenchinhanh ?? undefined,
+      displayName: user.displayName ?? account.email,
+    },
+  };
+}
+
 export const authService = {
   async registerMember(input: RegisterInput): Promise<RegisterResultDto> {
     const maTaiKhoan = generateEntityId('TK', 25);
@@ -65,7 +104,16 @@ export const authService = {
       throw err;
     }
 
-    const emailServiceConfigured = Boolean(env.SMTP_HOST);
+    const emailServiceConfigured = isEmailConfigured();
+    if (emailServiceConfigured) {
+      await sendMail({
+        to: input.email.trim().toLowerCase(),
+        subject: '[FitnessLife] Mã xác thực tài khoản hội viên',
+        text: `Mã xác thực email của bạn là: ${rawToken} (hiệu lực 24 giờ).`,
+        html: `<p>Chào mừng bạn đến với <strong>FitnessLife</strong>.</p><p>Mã xác thực email của bạn là: <code style="font-size:16px;font-weight:bold;">${rawToken}</code></p><p>Mã có hiệu lực trong 24 giờ.</p>`,
+      });
+    }
+
     return {
       maTaiKhoan,
       email: input.email.trim().toLowerCase(),
@@ -98,6 +146,48 @@ export const authService = {
     }
 
     return { verified: true, accountId: result.p_mataikhoan };
+  },
+
+  async resendVerification(emailInput: string): Promise<{
+    accepted: boolean;
+    emailServiceConfigured: boolean;
+    message: string;
+  }> {
+    const email = emailInput.trim().toLowerCase();
+    const account = await authRepository.findAccountByEmail(email);
+    const emailServiceConfigured = isEmailConfigured();
+
+    if (
+      account &&
+      account.trangthai !== 'Tạm khóa' &&
+      (!account.emaildaxacthuc || account.trangthai === 'Chờ xác thực')
+    ) {
+      const maToken = generateEntityId('TOK', 36);
+      const rawToken = generateOpaqueToken(24);
+      const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      await authRepository.createEmailVerificationToken({
+        maToken,
+        maTaiKhoan: account.mataikhoan,
+        tokenHash: sha256Hex(rawToken),
+        expiresAt,
+      });
+      if (emailServiceConfigured) {
+        await sendMail({
+          to: account.email,
+          subject: '[FitnessLife] Mã xác thực tài khoản hội viên',
+          text: `Mã xác thực email của bạn là: ${rawToken} (hiệu lực 24 giờ).`,
+          html: `<p>Bạn đã yêu cầu gửi lại mã xác thực tại <strong>FitnessLife</strong>.</p><p>Mã xác thực email của bạn là: <code style="font-size:16px;font-weight:bold;">${rawToken}</code></p><p>Mã có hiệu lực trong 24 giờ.</p>`,
+        });
+      }
+    }
+
+    return {
+      accepted: true,
+      emailServiceConfigured,
+      message: emailServiceConfigured
+        ? 'Nếu tài khoản chưa xác thực tồn tại, mã xác thực mới đã được gửi tới email.'
+        : 'Yêu cầu đã được ghi nhận, nhưng dịch vụ gửi email chưa được cấu hình trên máy chủ.',
+    };
   },
 
   async completeMemberProfile(
@@ -206,37 +296,7 @@ export const authService = {
       throw new AppError(403, 'EMAIL_NOT_VERIFIED', 'Vui lòng xác thực email trước khi đăng nhập');
     }
 
-    const user = buildAuthUserFromAccount(account);
-    const maPhien = generateEntityId('SES', 36);
-    const refreshToken = generateOpaqueToken(32);
-    const refreshTokenHash = sha256Hex(refreshToken);
-    const expiresAt = new Date(Date.now() + env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000);
-
-    await authRepository.createSession({
-      maPhien,
-      maTaiKhoan: account.mataikhoan,
-      refreshTokenHash,
-      ip: meta?.ip,
-      userAgent: meta?.userAgent,
-      expiresAt,
-    });
-
-    return {
-      accessToken: authService.issueToken(user),
-      refreshToken,
-      sessionId: maPhien,
-      profileCompleted: account.vaitro !== ROLES.MEMBER || Boolean(account.mahoivien),
-      user: {
-        userId: user.userId,
-        accountId: account.mataikhoan,
-        memberId: account.mahoivien ?? undefined,
-        staffId: account.manhanvien ?? undefined,
-        role: user.role,
-        branchId: user.branchId,
-        branchName: account.cn_tenchinhanh ?? undefined,
-        displayName: user.displayName ?? account.email,
-      },
-    };
+    return createSessionForAccount(account, meta);
   },
 
   async refresh(
@@ -306,7 +366,7 @@ export const authService = {
     message: string;
   }> {
     const account = await authRepository.findAccountByEmail(input.email);
-    const emailServiceConfigured = Boolean(env.SMTP_HOST);
+    const emailServiceConfigured = isEmailConfigured();
 
     if (account && account.trangthai !== 'Tạm khóa') {
       const maToken = generateEntityId('PWD', 36);
@@ -318,6 +378,14 @@ export const authService = {
         tokenHash: sha256Hex(rawToken),
         expiresAt,
       });
+      if (emailServiceConfigured) {
+        await sendMail({
+          to: account.email,
+          subject: '[FitnessLife] Mã đặt lại mật khẩu',
+          text: `Mã đặt lại mật khẩu của bạn là: ${rawToken} (hiệu lực 1 giờ).`,
+          html: `<p>Bạn đã yêu cầu đặt lại mật khẩu tại <strong>FitnessLife</strong>.</p><p>Mã xác thực của bạn là: <code style="font-size:16px;font-weight:bold;">${rawToken}</code></p><p>Mã có hiệu lực trong 1 giờ.</p>`,
+        });
+      }
     }
 
     return {
@@ -354,7 +422,10 @@ export const authService = {
     return { reset: true };
   },
 
-  async googleLogin(_idToken: string): Promise<AuthSessionDto> {
+  async googleLogin(
+    idToken: string,
+    meta?: { ip?: string | undefined; userAgent?: string | undefined },
+  ): Promise<AuthSessionDto> {
     if (!env.GOOGLE_CLIENT_ID) {
       throw new AppError(
         503,
@@ -363,11 +434,43 @@ export const authService = {
       );
     }
 
-    throw new AppError(
-      501,
-      'GOOGLE_OAUTH_VERIFIER_REQUIRED',
-      'Cần tích hợp thư viện xác minh chữ ký Google ID Token khi triển khai production',
-    );
+    const client = new OAuth2Client(env.GOOGLE_CLIENT_ID);
+    let payload;
+    try {
+      const ticket = await client.verifyIdToken({
+        idToken,
+        audience: env.GOOGLE_CLIENT_ID,
+      });
+      payload = ticket.getPayload();
+    } catch {
+      throw new AppError(401, 'INVALID_GOOGLE_TOKEN', 'Google ID Token không hợp lệ hoặc đã hết hạn');
+    }
+
+    const email = payload?.email?.trim().toLowerCase();
+    if (!email || !payload?.email_verified) {
+      throw new AppError(401, 'GOOGLE_EMAIL_NOT_VERIFIED', 'Tài khoản Google chưa xác thực email');
+    }
+
+    let account = await authRepository.findAccountByEmail(email);
+    if (!account) {
+      const maTaiKhoan = generateEntityId('TK', 25);
+      await authRepository.createGoogleMemberAccount({
+        maTaiKhoan,
+        email,
+        passwordHash: hashPassword(generateOpaqueToken(32)),
+      });
+      account = await authRepository.findAccountById(maTaiKhoan);
+      if (!account) {
+        throw new AppError(500, 'ACCOUNT_CREATION_FAILED', 'Không thể tạo tài khoản từ Google');
+      }
+    } else if (account.trangthai === 'Tạm khóa') {
+      throw new AppError(403, 'ACCOUNT_DISABLED', 'Tài khoản của bạn đã bị tạm khóa');
+    } else if (!account.emaildaxacthuc || account.trangthai === 'Chờ xác thực') {
+      await authRepository.activateGoogleVerifiedAccount(account.mataikhoan);
+      account = (await authRepository.findAccountById(account.mataikhoan)) ?? account;
+    }
+
+    return createSessionForAccount(account, meta);
   },
 
   async authenticateKioskDevice(input: KioskAuthInput): Promise<AuthSessionDto> {

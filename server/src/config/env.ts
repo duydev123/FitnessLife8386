@@ -29,6 +29,14 @@ const envSchema = z
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(7),
     GOOGLE_CLIENT_ID: z.string().optional(),
     SMTP_HOST: z.string().optional(),
+    SMTP_PORT: z.coerce.number().int().positive().default(587),
+    SMTP_SECURE: z
+      .string()
+      .optional()
+      .transform((v) => v?.trim().toLowerCase() === 'true'),
+    SMTP_USER: z.string().optional(),
+    SMTP_PASS: z.string().optional(),
+    SMTP_FROM: z.string().default('FitnessLife <no-reply@fitnesslife.local>'),
     VNPAY_WEBHOOK_SECRET: z.string().optional(),
   })
   .superRefine((data, ctx) => {
