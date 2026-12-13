@@ -94,11 +94,13 @@ export function MemberOverviewPage() {
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [qrLoading, setQrLoading] = useState(false);
   const [qrError, setQrError] = useState<string | null>(null);
+  const [qrIneligible, setQrIneligible] = useState(false);
   const [qrRemainingSec, setQrRemainingSec] = useState(0);
 
   const loadQrPass = async () => {
     setQrLoading(true);
     setQrError(null);
+    setQrIneligible(false);
     try {
       const res = await memberPortalApi.getQrPass();
       setQrPass(res.data);
@@ -111,7 +113,13 @@ export function MemberOverviewPage() {
       const expMs = new Date(res.data.expiresAt).getTime();
       setQrRemainingSec(Math.max(0, Math.floor((expMs - Date.now()) / 1000)));
     } catch (err) {
-      setQrError(err instanceof ApiClientError ? err.message : 'Không thể tạo mã QR check-in');
+      if (err instanceof ApiClientError && err.code === 'NO_ELIGIBLE_MEMBERSHIP') {
+        setQrIneligible(true);
+        setQrPass(null);
+        setQrDataUrl(null);
+      } else {
+        setQrError(err instanceof ApiClientError ? err.message : 'Không thể tạo mã QR check-in');
+      }
     } finally {
       setQrLoading(false);
     }
@@ -128,6 +136,13 @@ export function MemberOverviewPage() {
 
   const handleOpenQr = () => {
     setQrOpen(true);
+    if (data?.qrEligibility?.mode === 'NONE') {
+      setQrIneligible(true);
+      setQrPass(null);
+      setQrDataUrl(null);
+      setQrError(null);
+      return;
+    }
     void loadQrPass();
   };
 
@@ -246,7 +261,7 @@ export function MemberOverviewPage() {
               onClick={handleOpenQr}
             >
               <QrCode size={14} aria-hidden="true" />
-              Thẻ QR Check-in
+              {data.qrEligibility?.mode === 'CHECKOUT' ? 'Thẻ QR Check-out' : 'Thẻ QR Check-in'}
             </Button>
             <Button variant="outline" size="sm" className="rounded-xl border-zinc-300 cal-shadow-btn-outline" onClick={() => navigate('/member/plans')}>
               Khám phá gói tập
@@ -367,7 +382,7 @@ export function MemberOverviewPage() {
           onClick={handleOpenQr}
         >
           <QrCode size={15} aria-hidden="true" />
-          Hiển thị mã QR
+          {data.qrEligibility?.mode === 'CHECKOUT' ? 'Tạo QR Check-out' : 'Hiển thị mã QR'}
         </Button>
       </section>
 
@@ -726,7 +741,15 @@ export function MemberOverviewPage() {
         </form>
       </Modal>
 
-      <Modal open={qrOpen} title="Thẻ hội viên & Mã QR Check-in" onClose={() => setQrOpen(false)}>
+      <Modal
+        open={qrOpen}
+        title={
+          qrPass?.action === 'CHECKOUT' || data.qrEligibility?.mode === 'CHECKOUT'
+            ? 'Thẻ hội viên & Mã QR Check-out'
+            : 'Thẻ hội viên & Mã QR Check-in'
+        }
+        onClose={() => setQrOpen(false)}
+      >
         <div className="flex flex-col items-center text-center gap-4">
           <div className="w-full rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 flex items-center justify-between gap-2 text-left">
             <div className="min-w-0">
@@ -738,13 +761,40 @@ export function MemberOverviewPage() {
 
           {qrLoading ? (
             <LoadingState message="Đang tạo mã QR bảo mật..." />
+          ) : qrIneligible || data.qrEligibility?.mode === 'NONE' ? (
+            <div className="w-full rounded-2xl border border-zinc-200 bg-zinc-50 p-5 flex flex-col items-center gap-3">
+              <div className="w-11 h-11 rounded-full bg-zinc-200/80 text-zinc-700 inline-flex items-center justify-center">
+                <QrCode size={20} aria-hidden="true" />
+              </div>
+              <div className="space-y-1">
+                <h4 className="m-0 text-sm font-bold text-zinc-950">Bạn chưa có gói tập hợp lệ</h4>
+                <p className="m-0 text-xs text-zinc-600">
+                  Đăng ký gói tập để sử dụng tính năng check-in tại phòng tập.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                className="rounded-xl cal-shadow-btn-primary"
+                onClick={() => {
+                  setQrOpen(false);
+                  navigate('/member/plans');
+                }}
+              >
+                Khám phá gói tập
+              </Button>
+            </div>
           ) : qrError ? (
             <ErrorState message={qrError} retryLabel="Thử lại" onRetry={() => void loadQrPass()} />
           ) : qrDataUrl ? (
             <div className="p-3 rounded-2xl border border-zinc-200 bg-white inline-flex flex-col items-center gap-2">
+              {(qrPass?.action === 'CHECKOUT' || data.qrEligibility?.mode === 'CHECKOUT') && (
+                <Badge tone="warning">Phiên đang tập — Quét để Check-out</Badge>
+              )}
               <img
                 src={qrDataUrl}
-                alt={`Mã QR Check-in của ${data.profile.maHoiVien}`}
+                alt={`Mã QR ${qrPass?.action === 'CHECKOUT' ? 'Check-out' : 'Check-in'} của ${data.profile.maHoiVien}`}
                 className="w-56 h-56 object-contain"
               />
               <span className="text-xs font-mono text-zinc-600 tabular-nums">
@@ -755,22 +805,26 @@ export function MemberOverviewPage() {
             </div>
           ) : null}
 
-          <p className="m-0 text-xs text-zinc-600 flex items-center justify-center gap-1.5">
-            <ShieldCheck size={14} className="shrink-0 text-emerald-700" aria-hidden="true" />
-            <span>Mã QR có hiệu lực trong 5 phút. Vui lòng không chia sẻ mã này với người khác.</span>
-          </p>
+          {!qrIneligible && data.qrEligibility?.mode !== 'NONE' && (
+            <p className="m-0 text-xs text-zinc-600 flex items-center justify-center gap-1.5">
+              <ShieldCheck size={14} className="shrink-0 text-emerald-700" aria-hidden="true" />
+              <span>Mã QR có hiệu lực trong 5 phút. Vui lòng không chia sẻ mã này với người khác.</span>
+            </p>
+          )}
 
           <div className="w-full flex items-center justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              loading={qrLoading}
-              onClick={() => void loadQrPass()}
-            >
-              <RefreshCw size={14} aria-hidden="true" />
-              Làm mới mã QR
-            </Button>
+            {!qrIneligible && data.qrEligibility?.mode !== 'NONE' && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                loading={qrLoading}
+                onClick={() => void loadQrPass()}
+              >
+                <RefreshCw size={14} aria-hidden="true" />
+                Làm mới mã QR
+              </Button>
+            )}
             <Button type="button" variant="primary" size="sm" onClick={() => setQrOpen(false)}>
               Đóng
             </Button>

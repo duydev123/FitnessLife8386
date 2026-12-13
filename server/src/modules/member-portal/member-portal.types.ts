@@ -48,6 +48,10 @@ export interface MemberOverviewDto {
   profile: MemberProfileDto;
   activePackages: MemberActivePackageDto[];
   activePackagesTotal?: number;
+  qrEligibility?: {
+    eligible: boolean;
+    mode: 'CHECKIN' | 'CHECKOUT' | 'NONE';
+  };
   upcomingAppointments: Array<{
     maLichHen: string;
     maChiNhanh: string;

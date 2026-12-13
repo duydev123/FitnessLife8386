@@ -32,6 +32,40 @@ function isoDate(v: Date | string): string {
 }
 
 export const memberPortalRepository = {
+  async getQrEligibility(memberId: string): Promise<{
+    hasOpenSession: boolean;
+    hasEligibleMembership: boolean;
+  }> {
+    const res = await dbPool.query<{
+      has_open_session: boolean;
+      has_eligible_membership: boolean;
+    }>(
+      `
+      SELECT
+        EXISTS(
+          SELECT 1
+          FROM public.CHECK_IN_ACTIVE
+          WHERE MaHoiVien = $1
+        ) AS has_open_session,
+        EXISTS(
+          SELECT 1
+          FROM public.DANG_KY_GOI d
+          JOIN public.GOI_DICH_VU g ON g.MaGoi = d.MaGoi
+          WHERE d.MaHoiVien = $1
+            AND d.TrangThai = 'Đang hiệu lực'
+            AND CURRENT_DATE BETWEEN d.NgayBatDau AND d.NgayKetThuc
+            AND g.PhanLoaiDichVu IN ('Gym', 'Yoga', 'PT 1-1')
+        ) AS has_eligible_membership
+      `,
+      [memberId],
+    );
+    const row = res.rows[0];
+    return {
+      hasOpenSession: Boolean(row?.has_open_session),
+      hasEligibleMembership: Boolean(row?.has_eligible_membership),
+    };
+  },
+
   async getOverview(memberId: string): Promise<MemberOverviewDto | null> {
     const profileRes = await dbPool.query<{
       mahoivien: string;
@@ -73,7 +107,7 @@ export const memberPortalRepository = {
     const p = profileRes.rows[0];
     if (!p) return null;
 
-    const [tiersRes, pkgRes, ptRes, ciRes] = await Promise.all([
+    const [tiersRes, pkgRes, ptRes, ciRes, eligRes] = await Promise.all([
       dbPool.query<{ mahang: string; tenhang: string; dieukienchitieu: number }>(
         `
         SELECT MaHang AS mahang, TenHang AS tenhang, DieuKienChiTieu::float8 AS dieukienchitieu
@@ -182,6 +216,7 @@ export const memberPortalRepository = {
         `,
         [memberId],
       ),
+      this.getQrEligibility(memberId),
     ]);
 
     const nextTierRow = tiersRes.rows[0];
@@ -233,6 +268,14 @@ export const memberPortalRepository = {
       profile,
       activePackages,
       activePackagesTotal,
+      qrEligibility: {
+        eligible: eligRes.hasOpenSession || eligRes.hasEligibleMembership,
+        mode: eligRes.hasOpenSession
+          ? 'CHECKOUT'
+          : eligRes.hasEligibleMembership
+            ? 'CHECKIN'
+            : 'NONE',
+      },
       upcomingAppointments: ptRes.rows.map((r) => ({
         maLichHen: r.malichhen,
         maChiNhanh: r.machinhanh,

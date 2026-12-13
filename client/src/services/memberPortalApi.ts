@@ -6,6 +6,7 @@ export interface MemberQrPassDto {
   issuedAt: string;
   expiresAt: string;
   ttlSeconds: number;
+  action?: 'CHECKIN' | 'CHECKOUT';
 }
 
 export interface MemberOverviewDto {
@@ -44,6 +45,10 @@ export interface MemberOverviewDto {
     soBuoiPTCoTheDat?: number;
   }>;
   activePackagesTotal?: number;
+  qrEligibility?: {
+    eligible: boolean;
+    mode: 'CHECKIN' | 'CHECKOUT' | 'NONE';
+  };
   upcomingAppointments: Array<{
     maLichHen: string;
     maChiNhanh: string;

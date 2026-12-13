@@ -24,6 +24,12 @@ export const authController = {
     res.status(200).json({ success: true, data: result });
   }),
 
+  resendVerification: asyncHandler(async (req: Request, res: Response) => {
+    const { email } = req.body as ForgotPasswordInput;
+    const result = await authService.resendVerification(email);
+    res.status(200).json({ success: true, data: result });
+  }),
+
   completeProfile: asyncHandler(async (req: Request, res: Response) => {
     const result = await authService.completeMemberProfile(
       req.user!,
@@ -65,7 +71,10 @@ export const authController = {
 
   googleLogin: asyncHandler(async (req: Request, res: Response) => {
     const { idToken } = req.body as { idToken: string };
-    const session = await authService.googleLogin(idToken);
+    const session = await authService.googleLogin(idToken, {
+      ip: req.ip,
+      userAgent: req.get('user-agent'),
+    });
     res.status(200).json({ success: true, data: session });
   }),
 

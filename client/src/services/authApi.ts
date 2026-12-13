@@ -20,6 +20,12 @@ export const authApi = {
   verifyEmail: (payload: { token: string }) =>
     apiClient.post<{ verified: boolean; accountId: string }>('/auth/verify-email', payload),
 
+  resendVerification: (payload: { email: string }) =>
+    apiClient.post<{ accepted: boolean; emailServiceConfigured: boolean; message: string }>(
+      '/auth/resend-verification',
+      payload,
+    ),
+
   completeProfile: (payload: {
     hoTen: string;
     sdt: string;

@@ -64,6 +64,33 @@ export const authRepository = {
     return res.rows[0] ?? null;
   },
 
+  async createGoogleMemberAccount(params: {
+    maTaiKhoan: string;
+    email: string;
+    passwordHash: string;
+  }): Promise<void> {
+    await authPool.query(
+      `
+      INSERT INTO public.TAI_KHOAN (
+        MaTaiKhoan, Email, PasswordHash, VaiTro, EmailDaXacThuc, TrangThai
+      ) VALUES ($1, $2, $3, 'member', TRUE, 'Hoạt động')
+      `,
+      [params.maTaiKhoan, params.email, params.passwordHash],
+    );
+  },
+
+  async activateGoogleVerifiedAccount(maTaiKhoan: string): Promise<void> {
+    await authPool.query(
+      `
+      UPDATE public.TAI_KHOAN
+      SET EmailDaXacThuc = TRUE,
+          TrangThai = 'Hoạt động'
+      WHERE MaTaiKhoan = $1
+      `,
+      [maTaiKhoan],
+    );
+  },
+
   async registerMemberAccount(params: {
     maTaiKhoan: string;
     email: string;
@@ -170,6 +197,21 @@ export const authRepository = {
       WHERE RefreshTokenHash = $1 AND ThuHoiLuc IS NULL
       `,
       [refreshTokenHash, reason],
+    );
+  },
+
+  async createEmailVerificationToken(params: {
+    maToken: string;
+    maTaiKhoan: string;
+    tokenHash: string;
+    expiresAt: Date;
+  }): Promise<void> {
+    await authPool.query(
+      `
+      INSERT INTO public.TOKEN_XAC_THUC (MaToken, MaTaiKhoan, LoaiToken, TokenHash, HetHanLuc)
+      VALUES ($1, $2, 'EMAIL_VERIFY', $3, $4::timestamp)
+      `,
+      [params.maToken, params.maTaiKhoan, params.tokenHash, params.expiresAt.toISOString()],
     );
   },
 
