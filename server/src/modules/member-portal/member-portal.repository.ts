@@ -1222,12 +1222,14 @@ export const memberPortalRepository = {
       }
     }
 
-    await dbPool.query(
-      'UPDATE public.HOA_DON SET HinhThucThanhToan = COALESCE($2, HinhThucThanhToan), NgayLap = CURRENT_TIMESTAMP WHERE MaHoaDon = $1 AND TrangThai = $3',
-      [params.maHoaDon, params.paymentMethod ?? null, 'Chưa thanh toán'],
-    );
-
-    return this.getMemberInvoiceDetail(params.memberId, params.maHoaDon);
+    const refreshedDetail = await this.getMemberInvoiceDetail(params.memberId, params.maHoaDon);
+    if (!refreshedDetail) {
+      return detail;
+    }
+    if (params.paymentMethod) {
+      refreshedDetail.hinhThucThanhToan = params.paymentMethod;
+    }
+    return refreshedDetail;
   },
 
   async cancelPendingPayment(params: {

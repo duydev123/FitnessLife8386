@@ -18,7 +18,7 @@ import { authApi } from '../../services/authApi';
 import { ApiClientError } from '../../types/api.types';
 import { ROLES } from '../../types/auth.types';
 
-type AuthState = 'login' | 'register' | 'verify' | 'forgot' | 'reset';
+type AuthState = 'login' | 'register' | 'verify' | 'forgot' | 'reset' | 'kiosk';
 
 declare global {
   interface Window {
@@ -59,6 +59,10 @@ const STATE_HEADINGS: Record<AuthState, { title: string; subtitle: string }> = {
   reset: {
     title: 'Đặt lại mật khẩu',
     subtitle: 'Nhập mã xác thực và mật khẩu mới cho tài khoản của bạn.',
+  },
+  kiosk: {
+    title: 'Đăng nhập thiết bị Kiosk',
+    subtitle: 'Nhập mã thiết bị và mã bí mật để mở màn hình tự động tại chi nhánh.',
   },
 };
 
@@ -110,6 +114,8 @@ export function LoginPage() {
   const [resetToken, setResetToken] = useState('');
   const [resetNewPassword, setResetNewPassword] = useState('');
   const [resetConfirmPassword, setResetConfirmPassword] = useState('');
+  const [kioskDeviceId, setKioskDeviceId] = useState('KIOSK-CN01-01');
+  const [kioskSecret, setKioskSecret] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -256,6 +262,31 @@ export function LoginPage() {
       setResetConfirmPassword('');
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : 'Không thể đặt lại mật khẩu');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleKioskLogin(e: FormEvent) {
+    e.preventDefault();
+    if (submitting) return;
+    setError(null);
+    setInfoMessage(null);
+    if (!kioskDeviceId.trim() || !kioskSecret) {
+      setError('Vui lòng nhập mã thiết bị Kiosk và mã bí mật.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await authApi.kioskLogin({
+        maThietBi: kioskDeviceId.trim(),
+        deviceSecret: kioskSecret,
+      });
+      setSession(res.data);
+      navigate('/kiosk');
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : 'Không thể đăng nhập thiết bị Kiosk');
     } finally {
       setSubmitting(false);
     }
@@ -602,6 +633,15 @@ export function LoginPage() {
                   Xác thực email
                 </button>
               </p>
+              <p className="text-center text-[13px] text-[#676B75] m-0">
+                <button
+                  type="button"
+                  onClick={() => switchState('kiosk')}
+                  className="font-medium text-[#242424] hover:underline"
+                >
+                  Đăng nhập thiết bị Kiosk
+                </button>
+              </p>
             </form>
           )}
 
@@ -870,6 +910,56 @@ export function LoginPage() {
               >
                 <span>{submitting ? 'Đang cập nhật...' : 'Đặt lại mật khẩu'}</span>
               </button>
+            </form>
+          )}
+
+          {authState === 'kiosk' && (
+            <form onSubmit={handleKioskLogin} className="flex flex-col gap-3.5">
+              <div className="flex flex-col gap-1">
+                <label htmlFor="kiosk-device-id" className="text-[13px] font-medium text-[#242424]">
+                  Mã thiết bị Kiosk
+                </label>
+                <input
+                  id="kiosk-device-id"
+                  type="text"
+                  value={kioskDeviceId}
+                  onChange={(e) => setKioskDeviceId(e.target.value)}
+                  placeholder="Ví dụ: KIOSK-CN01-01"
+                  required
+                  className="w-full h-11 px-3 rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] text-[#242424] font-mono text-[14px] focus:outline-none focus:border-[#242424] focus:ring-1 focus:ring-[#9CA3AF]"
+                />
+              </div>
+              <div className="flex flex-col gap-1">
+                <label htmlFor="kiosk-secret" className="text-[13px] font-medium text-[#242424]">
+                  Mã bí mật thiết bị
+                </label>
+                <input
+                  id="kiosk-secret"
+                  type="password"
+                  value={kioskSecret}
+                  onChange={(e) => setKioskSecret(e.target.value)}
+                  placeholder="Nhập mã bí mật thiết bị Kiosk"
+                  required
+                  className="w-full h-11 px-3 rounded-lg border border-[#E5E7EB] bg-[#FFFFFF] text-[#242424] text-[14px] focus:outline-none focus:border-[#242424] focus:ring-1 focus:ring-[#9CA3AF]"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full h-12 inline-flex items-center justify-center gap-2 px-4 rounded-lg bg-[#242424] text-[#FFFFFF] text-[14px] font-medium hover:opacity-90 disabled:opacity-60"
+              >
+                <span>{submitting ? 'Đang kết nối...' : 'Mở màn hình Kiosk'}</span>
+                <ArrowRight size={16} aria-hidden="true" />
+              </button>
+              <p className="text-center text-[13px] text-[#676B75] m-0">
+                <button
+                  type="button"
+                  onClick={() => switchState('login')}
+                  className="font-medium text-[#242424] hover:underline"
+                >
+                  Quay lại đăng nhập tài khoản
+                </button>
+              </p>
             </form>
           )}
         </div>
